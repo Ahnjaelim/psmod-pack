@@ -124,7 +124,7 @@ namespace UiEnhancer
                     bool hover = false;
                     try { hover = Traverse.Create(b).Field("hovered").GetValue() is bool h && h && b.Interactable; } catch { }
                     Hide(b.background);
-                    SetColor(b.face, hover ? ButtonHoverColor : new Color(0f, 0f, 0f, 0f));
+                    SetColor(b.face, hover ? ButtonHoverColor : ButtonBgColor);
                     SetColor(b.outer, Mint);
                     SetColor(b.inner, Mint);
                     SetText(b.label, Mint, pixel);

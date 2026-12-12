@@ -98,13 +98,11 @@ namespace UiEnhancer
             return tex;
         }
 
-        // 거래창이 켜져 있으면 내려오고, 꺼지면 올라간다 (외출 중은 제외)
+        // 거래창이 켜져 있으면 내려오고, 꺼지면 올라간다 (0.10.22: 외출 중 상인 거래(잭슨 박사 등)도 포함)
         private static bool TabletOpen()
         {
             try
             {
-                MapUIManager map = MapUIManager.Instance;
-                if (map != null && map.isOutside) return false;
                 GameObject ui = NegociationUIManager.Instance != null ? NegociationUIManager.Instance.uiObject : null;
                 return ui != null && ui.activeInHierarchy;
             }
@@ -143,6 +141,13 @@ namespace UiEnhancer
                 Debug.Log("[UiEnhancer] window moved next to the trade window (" + parent.name + ")");
             }
             int mine = transform.GetSiblingIndex(), tabIndex = tab.GetSiblingIndex();
+            // 게임 흥정 창도 거래창 바로 앞에 붙는다 → 그때 윈도우는 그 앞 (서로 자리 뺏기 방지, 흥정 창이 윈도우 위에 그려짐)
+            GameObject bp = BargainUIManager.Instance != null ? BargainUIManager.Instance.uiObject : null;
+            if (bp != null && bp.transform.parent == parent && tabIndex > 0 && parent.GetChild(tabIndex - 1) == bp.transform)
+            {
+                if (mine != tabIndex - 2) transform.SetSiblingIndex(mine < tabIndex ? tabIndex - 2 : tabIndex - 1);
+                return;
+            }
             if (mine != tabIndex - 1)
                 transform.SetSiblingIndex(mine < tabIndex ? tabIndex - 1 : tabIndex); // 내가 앞에 있으면 거래창 번호가 하나 당겨지는 것 고려
         }

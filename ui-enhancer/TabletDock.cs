@@ -52,6 +52,8 @@ namespace UiEnhancer
             if (full) Restyle(prt);
             StyleTablet(f, full);
             LayoutColumns(prt, f, full);
+            try { PlaceStockPages(prt, f); } catch (System.Exception ex) { Debug.LogWarning("[UiEnhancer] stock pages: " + ex.Message); }
+            try { UpdateBargainButton(prt, f); } catch (System.Exception ex) { Debug.LogWarning("[UiEnhancer] bargain button: " + ex.Message); }
             DrawDebugBorder(prt);
             try { KeepWindowsAbove(); } catch { }
 
@@ -153,6 +155,7 @@ namespace UiEnhancer
             foreach (PixelWindow w in wh.visibleWindows)
             {
                 if (w == null || !w.canMove || w.rectTransform == null) continue;
+                if (BargainUIManager.Instance != null && w.rectTransform.gameObject == BargainUIManager.Instance.uiObject) continue; // 흥정 창은 거래창 옆에 붙어 있어야 함
                 if (floatingRoot != null && w.rectTransform.parent == floatingRoot) continue;
                 if (floatingRoot == null)
                 {
@@ -238,6 +241,7 @@ namespace UiEnhancer
             if (crtFlash != null) Destroy(crtFlash.gameObject);
             crtFlash = null;
             crtDone = true;
+            DestroyBargainButton();
             Unstyle();
             if (hiddenArt != null) hiddenArt.enabled = true;
             hiddenArt = null;

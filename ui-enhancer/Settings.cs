@@ -41,6 +41,17 @@ namespace UiEnhancer
         private const float ButtonsW = 562f;                  // 버튼 줄 너비 (게임 원래 562 → 버튼은 그 안 가운데)
         private const float ButtonsY = TabletH - 55f;         // 버튼 줄 위치 = 거래창 바닥에서 55 위
 
+        // ---- 흥정 버튼 (거래창 오른쪽 위) / 흥정 창 ----
+        private const float BargainBtnW = 110f, BargainBtnH = 32f;  // 버튼 크기 (거래창 단위)
+        private const float BargainBtnRight = 24f;                  // 거래창 오른쪽 끝에서 안쪽으로
+        private const float BargainBtnY = 4f;                       // 거래창 위에서 아래로
+        private const float BargainBtnFont = 20f;                   // 버튼 글자 크기
+        private const float BargainPanelGap = 60f;                  // 흥정 창 = 거래창 오른쪽 + 이만큼 (윈도우 테두리 밖으로)
+        private const float BargainPanelTop = 0f;                   // 흥정 창 위쪽 = 거래창 위쪽에서 이만큼 아래
+        private static readonly Color BargainOpenTextColor = new Color32(0x10, 0x1c, 0x1c, 0xff); // 흥정 창 열렸을 때 버튼 글자 (바탕 민트)
+
+        private const float StockPagesY = ButtonsY - 32f;          // 재고 페이지 선택기(< 재고 페이지 1/2 >) 위쪽 = 버튼 줄 바로 위, 좌우 가운데
+
         // ---- 거래창 글자 ----
         private const float NameTextScale = 1.35f;  // 손님 이름 글자 배율
         private const float TotalTextScale = 1.5f;  // 합계 금액 글자 배율
@@ -58,6 +69,7 @@ namespace UiEnhancer
         private static readonly Color RowLineColor = new Color(1f, 1f, 1f, 0f);                                // 목록 줄 사이 선
         private static readonly Color OverBudgetColor = new Color32(0xe0, 0x4a, 0x3c, 0xff);                     // 합계가 손님 예산보다 클 때 합계 숫자
         private static readonly Color ButtonHoverColor = new Color(Mint.r, Mint.g, Mint.b, 0.18f);             // 버튼에 마우스 올렸을 때 바탕
+        private static readonly Color ButtonBgColor = new Color(0f, 0f, 0f, 0.2f);                               // 버튼 평소 바탕 (검정 20%)
 
         // ---- 거래창 열 때 효과 (브라운관 켜지듯) ----
         private const float CrtTime = 0.35f;     // 효과 길이 (초). 0 이면 효과 없음
