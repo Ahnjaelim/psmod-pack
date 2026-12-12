@@ -20,6 +20,8 @@ namespace KoreanPatch
         {
             Debug.Log("[KoreanPatch] init v" + (manifest != null ? manifest.ModVersion : "?"));
             Translation.KoreanMod.Init(manifest); // 한국어 번역 (원본 Korean Translation by Gangmin(RNIN))
+            Translation.JosaPatch.Apply();        // 조사 교정 (0.4.1: 속성 대신 직접 패치)
+            ArtisanWorkshopKo.Init();            // 창작마당 Artisan Workshop 한국어 (0.4.0)
         }
 
         public void OnEnable()

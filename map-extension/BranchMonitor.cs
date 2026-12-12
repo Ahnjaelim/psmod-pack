@@ -601,8 +601,8 @@ namespace MapExtension
             try
             {
                 if (CustomUIManager.Instance == null) return;
-                if (prewarm != null) CustomUIManager.Instance.StopCoroutine(prewarm);
-                prewarm = CustomUIManager.Instance.StartCoroutine(PrewarmRoutine());
+                CoroutineHost.Stop(prewarm);
+                prewarm = CoroutineHost.Run(PrewarmRoutine());
             }
             catch (Exception ex)
             {

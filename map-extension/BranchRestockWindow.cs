@@ -179,7 +179,7 @@ namespace MapExtension
             else if (!ItemIndex.Ready)
             {
                 ui.AddLabel("<color=#9a9aa8>아이템 목록 준비 중… (" + ItemIndex.Progress + ")</color>");
-                CustomUIManager.Instance.StartCoroutine(RetryWhenReady());
+                CoroutineHost.Run(RetryWhenReady());
             }
             else
             {
@@ -343,7 +343,7 @@ namespace MapExtension
         {
             if (entries != null || building || CustomUIManager.Instance == null) return;
             building = true;
-            CustomUIManager.Instance.StartCoroutine(Build());
+            CoroutineHost.Run(Build());
         }
 
         private static IEnumerator Build()

@@ -33,6 +33,9 @@
     <Copy SourceFiles="$(MSBuildThisFileDirectory)manifest.xml" DestinationFolder="$(ModOut)" />
     <Copy SourceFiles="$(MSBuildThisFileDirectory)Fonts\Mulmaru.ttf" DestinationFolder="$(ModOut)\Fonts" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(MSBuildThisFileDirectory)data\ko.tsv;$(MSBuildThisFileDirectory)data\ko-hardcoded.tsv" DestinationFolder="$(ModOut)\data" SkipUnchangedFiles="true" />
+    <!-- Artisan Workshop (Workshop 3844812991): 우리 모드 폴더에서 읽는다 (ArtisanWorkshopKo.cs) -->
+    <MakeDir Directories="$(ModOut)\data\mod-translations" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)data\mod-translations\artisan-workshop-ko.tsv;$(MSBuildThisFileDirectory)data\mod-translations\artisan-workshop-guide-ko.json" DestinationFolder="$(ModOut)\data\mod-translations" SkipUnchangedFiles="true" />
   </Target>
 
   <!-- 다른 모드 번역: 그 모드 폴더의 Localization/ko.csv 로 복사 (모드가 설치돼 있을 때만).

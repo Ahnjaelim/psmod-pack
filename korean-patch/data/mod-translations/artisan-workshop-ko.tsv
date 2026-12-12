@@ -1,0 +1,68 @@
+# Artisan Workshop (workshop 3844812991, artisan_workshop) Korean text for korean-patch ArtisanWorkshopKo.
+# kind<TAB>english<TAB>korean. kind "=" = whole string, "~" = piece inside option descriptions (built with Warn() colour tags).
+# English is the exact source text (\n = line break). Regenerate after a mod update if strings change.
+=	Coffee	커피
+=	Yeast Component	효모 성분
+=	Steroid Intermediate	스테로이드 중간체
+=	Activate to unpack all contents.	사용하면 안에 든 물건을 모두 꺼냅니다.
+=	I built a little machine for bagging loose goods. I brought one along if you'd like a look.	낱개 물건을 한 봉지로 담아 주는 작은 기계를 만들었어. 오늘 한 대 가져왔는데, 한번 볼래?
+=	Load the input, then press the center button when you have enough for a batch. The pack comes out on the right.	포장할 물건을 투입 칸에 넣고, 한 묶음 분량이 되면 가운데 버튼을 눌러. 완성품은 오른쪽으로 나와.
+=	I'll put this one on the counter. You can also check my shop after closing to see if I have another.	이건 카운터 위에 놓아 둘게. 앞으로 가게 문 닫은 뒤에 내 가게에 들러서 또 들어왔는지 봐도 되고.
+=	Large Water Filter	대형 정수 필터
+=	Packed from 6 water filters with 9x max durability. Cannot be unpacked.	정수 필터 6개를 묶어 만든 필터입니다. 최대 내구도가 일반 정수 필터의 9배이며, 다시 나눌 수 없습니다.
+=	Artisan Workshop	장인 공방
+=	Absolute Pure Medicine Grade	의약품 「최상 순도」 등급
+=	Zyanide & Birth Control Crafting	자이아나이드 알약·피임약 제조
+=	Multi-Filter Water Containers	다중 필터 물 용기
+=	RAS Water Tank Expansion	RAS 물탱크 확장
+=	Double-Click to Unpack New Packs	새 묶음 더블클릭으로 풀기
+=	When enabled, newly produced packs empty all contents on double-click instead of opening a content window; existing packs keep their original behavior. Changes apply immediately.	켜면 이후 새로 만든 묶음은 내용물 창을 여는 대신 더블클릭으로 안의 물건을 모두 꺼냅니다. 이미 있던 묶음은 원래 방식 그대로입니다. 적용하면 바로 반영됩니다.
+=	Discard Empty Packs	빈 묶음 버리기
+=	Hardcore Packaging	포장기 하드코어 모드
+=	Automatically discards Artisan Workshop packs after the last item is removed or used. Turn off to keep empty packs. Changes apply immediately.	마지막 물건을 꺼내거나 쓰면 장인 공방 묶음을 자동으로 없앱니다. 끄면 빈 묶음이 남습니다. 적용하면 바로 반영됩니다.
+=	Chemical Finisher Pack Recipes	화학 완성기 묶음 제조법
+=	Adds pack recipes to the Chemical Finisher. While disabled, selected pack recipes produce their single-item equivalents. Changes apply immediately.	화학 완성기에 묶음 제조법을 추가합니다. 꺼 두면 묶음 제조법을 고른 완성기는 같은 물건을 낱개로 만듭니다. 적용하면 바로 반영됩니다.
+=	Optimize Container Tooltip Values	보관함 툴팁 가치 계산 최적화
+=	Avoids repeated value calculations when hovering over containers with item inventories. Changes apply immediately.	물건이 든 보관함에 마우스를 올렸을 때 가치를 반복해서 계산하지 않게 합니다. 적용하면 바로 반영됩니다.
+=	Container Estimates on Demand	보관함 가치 필요할 때만 계산
+=	Hold Left Alt (the game's advanced tooltip key) while hovering over a container to calculate and show its estimated value. Release the key or move off the item to refresh it next time. Barter quotes still show normally. Changes apply immediately.	보관함에 마우스를 올린 채 왼쪽 Alt(게임의 자세히 보기 키)를 누르고 있을 때만 예상 가치를 계산해 보여 줍니다. 키를 떼거나 마우스를 옮기면 다음에 볼 때 다시 계산합니다. 흥정 화면의 제시가는 그대로 보입니다. 적용하면 바로 반영됩니다.
+=	item is blacklisted	판매 금지로 지정한 물건
+=	item is not owned	내 물건이 아님
+=	item is contraband	밀수품
+=	machines are refused	기계는 받지 않음
+=	containers inside packs are refused	묶음 안의 보관함은 받지 않음
+=	non-wine liquid containers are refused	와인이 아닌 액체 용기는 받지 않음
+=	pack is empty	묶음이 비어 있음
+=	item is refused by the vending machine	자판기가 받지 않는 물건
+=	Pack	포장
+=	Input	투입
+=	Output	완성품
+=	Packaging Machine	포장기
+=	Load compatible goods, then press Pack.	포장할 수 있는 물건을 넣고 [포장]을 누르세요.
+=	Uses 2 power per pack. Use a Metal Ingot on the machine to expand both grids.	묶음 하나에 전력 2를 씁니다. 기계에 금속 주괴를 쓰면 투입 칸과 완성품 칸이 함께 넓어집니다.
+=	Insert a battery with at least 2 energy per pack.	묶음 하나에 전력 2 이상이 남은 배터리를 넣으세요.
+=	Open to remove the contents.	열어서 안의 물건을 꺼낼 수 있습니다.
+=	Absolute Pure	최상 순도
+=	Step 1: Recover slag\n- Fit a Slag Recovery Chip to the furnace. Smelt common ore and collect the yellow crystal slag.\nStep 2: Acid extraction\n- Blend the slag, add acid, and heat to 85–95°C to make Yellow Crystal Extract.\nStep 3: Conversion\n- Cool to 45–55°C and add base. Some base must remain after neutralizing the leftover acid.\nStep 4: Filter and evaporate\n- Filter out insoluble debris with kotton fabric. Dry the mixture in the evaporator.\nStep 5: Press\n- Select Zyanide Pill on the chemical finisher. Each pill takes 0.6 mL of dry material.	1단계: 슬래그 회수\n- 용광로에 슬래그 회수 칩을 끼우고 일반 광석을 제련해 노란 결정 슬래그를 꺼냅니다.\n2단계: 산 추출\n- 슬래그를 블렌더로 갈고 산을 넣은 뒤 85–95°C로 가열해 노란 결정 추출액을 만듭니다.\n3단계: 전환\n- 45–55°C로 식히고 염기를 넣습니다. 남은 산을 중화한 뒤에도 염기가 남아 있어야 합니다.\n4단계: 거르기와 증발\n- 코튼 직물로 녹지 않는 찌꺼기를 걸러 내고, 증발기로 혼합물을 말립니다.\n5단계: 찍어 내기\n- 화학 완성기에서 자이아나이드 알약을 고릅니다. 알약 하나에 마른 재료 0.6mL가 듭니다.
+=	Step 1: Prepare ingredients\n- Blend yeast or superyeast. Prepare a mixture containing plant matter, such as blended meal caps.\nStep 2: Ferment\n- Mix plant matter and yeast component at about 8:1 by volume. Hold at 28–40°C to make the steroid intermediate.\nStep 3: Convert\n- Heat the same container to 45–55°C to turn the intermediate into contraceptive.\nStep 4: Filter and evaporate\n- Remove debris and leftover yeast component with a standard water filter. Dry the mixture in the evaporator.\nStep 5: Press\n- Select Birth Control Pill on the chemical finisher. Each pill takes 0.1 mL of dry material.	1단계: 재료 준비\n- 효모나 슈퍼 효모를 블렌더로 갑니다. 갈아 낸 밀 캡처럼 식물성 성분이 든 혼합물을 준비합니다.\n2단계: 발효\n- 식물성 성분과 효모 성분을 부피 약 8:1로 섞습니다. 28–40°C를 유지하면 스테로이드 중간체가 만들어집니다.\n3단계: 전환\n- 같은 용기를 45–55°C로 데워 중간체를 피임 성분으로 바꿉니다.\n4단계: 거르기와 증발\n- 일반 정수 필터로 찌꺼기와 남은 효모 성분을 걸러 내고, 증발기로 혼합물을 말립니다.\n5단계: 찍어 내기\n- 화학 완성기에서 피임약을 고릅니다. 알약 하나에 마른 재료 0.1mL가 듭니다.
+=	Pack of Restricted Chemical Supplies	규제 화학 용품 묶음
+=	Activate to unpack a 2 L precursor bottle and a 1 L reducing agent bottle. Leave room for both.	사용하면 2L 전구물질 병 하나와 1L 환원제 병 하나를 꺼냅니다. 두 병이 놓일 자리를 비워 두세요.
+=	Large Precursor Bottle	대형 전구물질 병
+=	Large Reducing Agent Bottle	대형 환원제 병
+=	Yellow Crystal Powder	노란 결정 가루
+=	Yellow Crystal Extract	노란 결정 추출액
+=	Slag Recovery Chip	슬래그 회수 칩
+=	Install in a furnace to recover yellow crystal slag from common ore.	용광로에 넣으면 일반 광석에서 노란 결정 슬래그를 회수합니다.
+=	Yellow Crystal Slag	노란 결정 슬래그
+=	Process in a blender.	블렌더로 갈 수 있습니다.
+=	Workers used to pick yellow crystals out of the slag bin for their kids to play with as pretend gems.	예전에는 노동자들이 슬래그 통에서 노란 결정이 박힌 조각을 골라 아이들에게 보석 놀이 하라고 주곤 했다.
+~	100% pure medicine can earn the Absolute Pure grade (+250% value, tagged as Luxury). Main menu changes apply on load; in-game changes require 	순도 100% 의약품이 「최상 순도」 등급(가치 +250%, 사치품 태그)을 받을 수 있습니다. 메인 메뉴에서 바꾸면 세이브를 불러올 때 적용되고, 게임 중에 바꾸면 
+~	restarting the game	게임을 다시 시작해야 적용됩니다
+~	Enables Slag Recovery Chip, Yellow Crystal Slag, yeast blending/scanning, chemical reactions, and recipe notes. 	슬래그 회수 칩, 노란 결정 슬래그, 효모 갈기·스캔, 두 가지 화학 반응과 제조법 쪽지를 켭니다. 
+~	(Clear related items and liquids before disabling on an existing save.)	(기존 세이브에서 끄기 전에 관련 물건과 액체를 정리하세요.)
+~	 Main menu changes apply on load; in-game changes require 	 메인 메뉴에서 바꾸면 세이브를 불러올 때 적용되고, 게임 중에 바꾸면 
+~	Adds filter slots to the Jug of Water (2) and Water Tank (3) for chained filtration when filling or pouring. 	물통(2칸)과 물탱크(3칸)에 필터 칸을 더해, 물을 받거나 부을 때 차례로 거릅니다. 
+~	(Remove installed filters before disabling on an existing save.)	(기존 세이브에서 끄기 전에 끼운 필터를 빼세요.)
+~	Allows expanding the RAS Water Tank up to 50 L using Scrap Metal or Metal Ingots. Already expanded tanks keep their capacity. Main menu changes apply on load; in-game changes require 	고철이나 금속 주괴로 RAS 물탱크를 최대 50L까지 늘릴 수 있습니다. 이미 늘린 물탱크는 용량이 그대로 유지됩니다. 메인 메뉴에서 바꾸면 세이브를 불러올 때 적용되고, 게임 중에 바꾸면 
+~	The machine costs 550, uses 2 power per pack, and starts with 6×6 input and output grids. Upgrade both with metal ingots. 	포장기 가격 550, 묶음 하나에 전력 2를 쓰며 투입·완성품 칸이 6×6에서 시작합니다. 금속 주괴로 둘 다 넓힐 수 있습니다. 
+~	Before enabling or disabling, empty the input, output, battery and manual slots of every Packaging Machine and save.	켜거나 끄기 전에 모든 포장기의 투입·완성품·배터리·설명서 칸을 비우고 저장하세요.
