@@ -4,13 +4,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace AppraisalPresets
+namespace AppraisalEnhancer
 {
     // 감정 서비스 입력 창: 원래의 가격 +/- 버튼 줄 바로 밑에 "기본 N" / "최저 N" 버튼 줄을 붙인다.
     // 누르면 지금 보는 감정 품목 종류의 기본값/최저값이 입력 칸에 들어간다.
     //   의수 100 / 50, 립위치 150 / 40, 플라즈마 연료 300 / 90  (게임 GetCorrectValue 의 시작값 / 하한)
     // 버튼은 게임의 +/- 버튼 줄을 복제해서 모양을 맞춘다. 종류를 모르는(다른 모드가 추가한) 품목이면 줄을 숨긴다.
-    // Merged into the Personal QoL Tweaks DLL; patches are applied by the loader's PatchAll.
+    // 감정 개선 모드 (개인 편의성 패치에서 분리, 2.27.8). Harmony 패치는 모드 로더가 PatchAll 로 적용한다.
 
     [HarmonyPatch(typeof(InspectionUIManager), nameof(InspectionUIManager.UpdateAppraisalPanel))]
     internal static class UpdateAppraisalPanelPatch
@@ -46,13 +46,14 @@ namespace AppraisalPresets
                 _lastItem = item;
                 if (_row == null && !Build(__instance)) return;
                 AppraisalCalculator.Tick(__instance, TypeIdOf(item), changed, _row, RefFontSize);
+                AppraisalLayout.Apply(__instance, AppraisalCalculator.ActiveRect, _row);
                 if (!changed) return;
 
                 int[] v = ValuesFor(item);
                 _row.SetActive(v != null);
                 if (v == null) return;
-                SetLabel(_baseBtn, PenLabelerAssist.Text.Get("appraisal_btn_base", v[0]));
-                SetLabel(_minBtn, PenLabelerAssist.Text.Get("appraisal_btn_min", v[1]));
+                SetLabel(_baseBtn, Txt.Get("appraisal_btn_base", v[0]));
+                SetLabel(_minBtn, Txt.Get("appraisal_btn_min", v[1]));
             }
             catch (System.Exception ex)
             {

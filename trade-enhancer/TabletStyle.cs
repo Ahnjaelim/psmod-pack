@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace UiEnhancer
+namespace TradeEnhancer
 {
     // 거래창 모양 (민트 + 흰색, 색/배율은 Settings.cs)
     //  - Restyle: 베이지 배경판은 투명, 진한 글자는 흰색 (새로 생긴 줄/글자도 매 프레임)

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace UiEnhancer
+namespace TradeEnhancer
 {
     // 레이어 1: 윈도우 배경 (img/window.png)
     //  - 게임 거래창이 켜지면 화면 위에서 스르륵 내려오고, 꺼지면 올라간다 (게임에 열림/닫힘 이벤트가 없어서 매 프레임 확인)
@@ -28,19 +28,19 @@ namespace UiEnhancer
                 if (!instance.gameObject.activeSelf)
                 {
                     instance.gameObject.SetActive(true);
-                    Debug.Log("[UiEnhancer] window was switched off, switched back on");
+                    Debug.Log("[TradeEnhancer] window was switched off, switched back on");
                 }
                 return;
             }
             // 지워진 오브젝트는 Unity 에서 null 로 취급 → 다시 만든다
-            if (createdOnce) Debug.Log("[UiEnhancer] window was gone, recreating");
+            if (createdOnce) Debug.Log("[TradeEnhancer] window was gone, recreating");
             createdOnce = true;
             Transform host = AdvCalendarUIManager.Instance != null && AdvCalendarUIManager.Instance.UIPanel != null
                 ? AdvCalendarUIManager.Instance.UIPanel.transform.parent : null; // 처음 자리 (곧 거래창 옆으로 옮김)
-            if (host == null) { Debug.LogWarning("[UiEnhancer] no store UI canvas"); return; }
+            if (host == null) { Debug.LogWarning("[TradeEnhancer] no store UI canvas"); return; }
 
             Texture2D src = Load("img/window.png");
-            if (src == null) { Debug.LogWarning("[UiEnhancer] img/window.png not found"); return; }
+            if (src == null) { Debug.LogWarning("[TradeEnhancer] img/window.png not found"); return; }
             // 화면 크기 = 원래 × Scale, 그 크기에서 블록 하나가 PixelSize 픽셀이 되게 줄인다
             int lowW = Mathf.Max(1, Mathf.RoundToInt(src.width * Scale / PixelSize));
             int lowH = Mathf.Max(1, Mathf.RoundToInt(src.height * Scale / PixelSize));
@@ -69,7 +69,7 @@ namespace UiEnhancer
 
         private static Texture2D Load(string path)
         {
-            byte[] bytes = ModHelper.ReadModFileBytes(UiEnhancerMod.ModId, path);
+            byte[] bytes = ModHelper.ReadModFileBytes(TradeEnhancerMod.ModId, path);
             if (bytes == null || bytes.Length == 0) return null;
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (!tex.LoadImage(bytes)) return null;
@@ -115,7 +115,7 @@ namespace UiEnhancer
         // 게임이 이번 프레임에 거래창을 고친(버튼 다시 만들기, 위치 바꾸기) 다음에 적용해야 깜빡이지 않는다
         private void LateUpdate()
         {
-            try { StickToTablet(); } catch (Exception ex) { Debug.LogWarning("[UiEnhancer] stick: " + ex.Message); }
+            try { StickToTablet(); } catch (Exception ex) { Debug.LogWarning("[TradeEnhancer] stick: " + ex.Message); }
             shown = TabletOpen();
             float target = shown ? 1f : 0f;
             if (!Mathf.Approximately(t, target))
@@ -124,7 +124,7 @@ namespace UiEnhancer
                 t = Mathf.MoveTowards(t, target, speed * Time.unscaledDeltaTime);
             }
             Apply();
-            try { DockTablet(); } catch (Exception ex) { Debug.LogWarning("[UiEnhancer] dock: " + ex.Message); Undock(); }
+            try { DockTablet(); } catch (Exception ex) { Debug.LogWarning("[TradeEnhancer] dock: " + ex.Message); Undock(); }
         }
 
         // 윈도우는 거래창과 붙어 다닌다: 거래창과 같은 부모, 거래창 바로 앞 순서(= 한 단계 뒤에 그려짐)
@@ -138,7 +138,7 @@ namespace UiEnhancer
             {
                 transform.SetParent(parent, false);
                 hostCanvas = parent.GetComponentInParent<Canvas>()?.rootCanvas;
-                Debug.Log("[UiEnhancer] window moved next to the trade window (" + parent.name + ")");
+                Debug.Log("[TradeEnhancer] window moved next to the trade window (" + parent.name + ")");
             }
             int mine = transform.GetSiblingIndex(), tabIndex = tab.GetSiblingIndex();
             // 게임 흥정 창도 거래창 바로 앞에 붙는다 → 그때 윈도우는 그 앞 (서로 자리 뺏기 방지, 흥정 창이 윈도우 위에 그려짐)

@@ -2,14 +2,14 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <AssemblyName>UiEnhancer</AssemblyName>
+    <AssemblyName>AppraisalEnhancer</AssemblyName>
     <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
     <LangVersion>12.0</LangVersion>
     <Nullable>disable</Nullable>
     <DebugType>none</DebugType>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GameManaged>$(MSBuildThisFileDirectory)..\..\Probably Stolen_Data\Managed</GameManaged>
-    <ModOut>$(MSBuildThisFileDirectory)..\..\Mods\UiEnhancer</ModOut>
+    <ModOut>$(MSBuildThisFileDirectory)..\..\Mods\AppraisalEnhancer</ModOut>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,12 +28,12 @@
 
   <Target Name="CopyToMods" AfterTargets="Build">
     <ItemGroup>
-      <ImgFiles Include="$(MSBuildThisFileDirectory)img\**\*" />
+      <LocFiles Include="$(MSBuildThisFileDirectory)Localization\**\*" />
     </ItemGroup>
     <MakeDir Directories="$(ModOut)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModOut)" />
     <Copy SourceFiles="$(MSBuildThisFileDirectory)manifest.xml" DestinationFolder="$(ModOut)" />
-    <Copy SourceFiles="@(ImgFiles)" DestinationFolder="$(ModOut)\img\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(LocFiles)" DestinationFolder="$(ModOut)\Localization\%(RecursiveDir)" />
   </Target>
 
 </Project>

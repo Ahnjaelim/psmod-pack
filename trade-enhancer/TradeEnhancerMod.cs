@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace UiEnhancer
+namespace TradeEnhancer
 {
     // UI 개선 모드: 손님 거래창 꾸미기 (ClientWindow.cs 와 Tablet*.cs, 숫자 설정은 Settings.cs).
     // Harmony 패치는 모드 로더가 이 어셈블리에 PatchAll 로 적용한다.
@@ -8,7 +8,7 @@ namespace UiEnhancer
     [HarmonyLib.HarmonyPatch(typeof(NegociationUIManager), nameof(NegociationUIManager.OpenUI))]
     internal static class OpenTabletPatch
     {
-        private static void Postfix() => UiEnhancerMod.EnsureWindow();
+        private static void Postfix() => TradeEnhancerMod.EnsureWindow();
     }
 
     // 게임이 거래창 내용(목록, 관심사 등)을 새로 만들 때 부르는 함수.
@@ -44,13 +44,13 @@ namespace UiEnhancer
         }
     }
 
-    public class UiEnhancerMod : IMod
+    public class TradeEnhancerMod : IMod
     {
-        internal const string ModId = "ui-enhancer";
+        internal const string ModId = "trade-enhancer";
 
         public void Init(ModManifest manifest)
         {
-            Debug.Log("[UiEnhancer] init v" + (manifest != null ? manifest.ModVersion : "?"));
+            Debug.Log("[TradeEnhancer] init v" + (manifest != null ? manifest.ModVersion : "?"));
         }
 
         public void OnEnable()
@@ -60,18 +60,31 @@ namespace UiEnhancer
             ModHook.OnWakingUpLate += EnsureWindow;
             ModHook.OnShutterOpenedLate += EnsureWindow;
             ModHook.OnReturningStoreLate += EnsureWindow;
+            ModHook.OnShutterClosedEarly += CloseTablet;
+        }
+
+        // 셔터를 닫으면 거래창(+흥정 창)도 닫는다 → 윈도우는 거래창을 따라 올라간다 (0.11.1)
+        private static void CloseTablet()
+        {
+            try
+            {
+                if (BargainUIManager.Instance != null) BargainUIManager.Instance.CloseUI();
+                if (NegociationUIManager.Instance != null && NegociationUIManager.Instance.uiObject != null && NegociationUIManager.Instance.uiObject.activeSelf)
+                    NegociationUIManager.Instance.CloseUI();
+            }
+            catch (System.Exception ex) { Debug.LogWarning("[TradeEnhancer] close on shutter: " + ex.Message); }
         }
 
         internal static void EnsureWindow()
         {
             try { ClientWindow.Ensure(); }
-            catch (System.Exception ex) { Debug.LogWarning("[UiEnhancer] client window: " + ex.Message); }
+            catch (System.Exception ex) { Debug.LogWarning("[TradeEnhancer] client window: " + ex.Message); }
         }
 
         private static void OnGameLoaded()
         {
             try { ClientWindow.Ensure(); }
-            catch (System.Exception ex) { Debug.LogWarning("[UiEnhancer] client window: " + ex.Message); }
+            catch (System.Exception ex) { Debug.LogWarning("[TradeEnhancer] client window: " + ex.Message); }
         }
 
         public void OnDisable()
@@ -80,6 +93,7 @@ namespace UiEnhancer
             ModHook.OnWakingUpLate -= EnsureWindow;
             ModHook.OnShutterOpenedLate -= EnsureWindow;
             ModHook.OnReturningStoreLate -= EnsureWindow;
+            ModHook.OnShutterClosedEarly -= CloseTablet;
             ClientWindow.Remove();
         }
     }

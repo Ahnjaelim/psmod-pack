@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace UiEnhancer
+namespace TradeEnhancer
 {
     // ===== 조정용 숫자 모음 =====
     // 여기 숫자만 바꾸고 게임을 끈 뒤 `dotnet build -c Release` 하면 반영된다.
@@ -9,13 +9,17 @@ namespace UiEnhancer
         // ---- 윈도우 (레이어 1: img/window.png 배경) ----
         private const float Scale = 0.57f;        // 윈도우 크기 (원래 그림 대비)
         private const int PixelSize = 2;          // 픽셀아트 블록 크기 (2560x1440 화면 픽셀). 1 이면 필터 없음
-        private const float TopMargin = 40f;      // 다 내려왔을 때 화면 위에서 떨어진 거리 (기준 픽셀)
+        // 그림 위쪽 지지대 (0.10.27): 그림 1158 높이 중 위 184 픽셀이 지지대, 그 아래가 예전 그림(974)과 같은 틀
+        private const float SupportPx = 184f, ImagePx = 1158f;
+        private const float FrameTop = SupportPx / ImagePx;  // 틀 위쪽 (그림 높이 대비 비율)
+        private const float FrameMargin = 30f;    // 다 내려왔을 때 틀 위쪽이 화면 위에서 떨어진 거리 (기준 픽셀, 예전 TopMargin)
+        private const float TopMargin = FrameMargin - SupportPx * Scale; // 그림 맨 위 기준 (음수 = 지지대가 화면 위로 넘어감)
         private const float DownTime = 0.45f;     // 내려오는 시간 (초)
         private const float UpTime = 0.3f;        // 올라가는 시간 (초)
         private const float RefHeight = 1440f;    // 기준 화면 높이: 그림 픽셀 = 이 높이일 때 1:1 (바꾸지 말 것)
 
         // 윈도우 그림에서 회색 칸 위치 (그림 크기 대비 비율, 위가 0). 그림을 바꾸면 맞춰 줄 것
-        private const float InnerLeft = 0.036f, InnerRight = 0.964f, InnerTop = 0.040f, InnerBottom = 0.855f;
+        private const float InnerLeft = 0.036f, InnerRight = 0.964f, InnerTop = 0.1925f, InnerBottom = 0.8780f; // 0.10.27: 지지대 그림 기준으로 다시 잼 (예전 0.040 / 0.855)
 
         // ---- 거래창 (레이어 2: 게임 거래창) 크기/위치 ----
         private const float TabletScale = 1.4f;   // 회색 칸 높이에 맞춘 크기에서 더 키우기 (글자/칸/버튼 전부)
@@ -33,13 +37,13 @@ namespace UiEnhancer
         private const float InfoTagGap = 8f;                  // 태그 사이 (가로)
         private const float InfoLineGap = 6f;                 // 태그 줄 사이 (줄바꿈됐을 때)
         private const float InfoGroupGap = 14f;               // 묶음 사이 (제한 / 관심사)
-        private const float ListH = 400f, FooterH = 70f;      // 목록 높이, 금액 줄 높이
+        private const float ListH = 380f, FooterH = 70f;      // 목록 높이, 금액 줄 높이
         private const float ColumnH = ListH + FooterH + 30f;  // 칸 높이 (목록 + 구분선 여백 + 금액 줄)
         private const float ScrollbarGap = 6f;                // 목록 글자와 스크롤 막대 사이 (막대는 칸 오른쪽 끝에 붙음)
         private const float RowRightPad = 6f;                 // 목록 오른쪽 숫자(가격, 관심 없음)를 목록 오른쪽 끝에서 이만큼 안쪽으로
         private const float RowInset = 4f;                    // 목록 줄 폭 = 목록 너비 - 이만큼 (마우스 올렸을 때 상자 오른쪽 테두리 잘림 방지)
         private const float ButtonsW = 562f;                  // 버튼 줄 너비 (게임 원래 562 → 버튼은 그 안 가운데)
-        private const float ButtonsY = TabletH - 55f;         // 버튼 줄 위치 = 거래창 바닥에서 55 위
+        private const float ButtonsY = TabletH - 80f;         // 버튼 줄 위치 = 거래창 바닥에서 80 위
 
         // ---- 흥정 버튼 (거래창 오른쪽 위) / 흥정 창 ----
         private const float BargainBtnW = 110f, BargainBtnH = 32f;  // 버튼 크기 (거래창 단위)
@@ -50,7 +54,10 @@ namespace UiEnhancer
         private const float BargainPanelTop = 0f;                   // 흥정 창 위쪽 = 거래창 위쪽에서 이만큼 아래
         private static readonly Color BargainOpenTextColor = new Color32(0x10, 0x1c, 0x1c, 0xff); // 흥정 창 열렸을 때 버튼 글자 (바탕 민트)
 
-        private const float StockPagesY = ButtonsY - 32f;          // 재고 페이지 선택기(< 재고 페이지 1/2 >) 위쪽 = 버튼 줄 바로 위, 좌우 가운데
+        private const float StockPagesY = ButtonsY + 42f + 6f;     // 재고 페이지 선택기(< 재고 페이지 1/2 >) 위쪽 = 버튼 줄 바로 아래, 좌우 가운데
+
+        private const float PageArrow = 28f, PageGap = 8f, PageLabelW = 64f; // 재고 페이지 [<] 1/5 [>]: 화살표 칸 크기, 칸과 숫자 사이, 숫자 칸 폭
+        private const float PageFont = 20f;                         // 재고 페이지 글자 크기
 
         // ---- 거래창 글자 ----
         private const float NameTextScale = 1.35f;  // 손님 이름 글자 배율

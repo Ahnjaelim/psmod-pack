@@ -2,7 +2,7 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace UiEnhancer
+namespace TradeEnhancer
 {
     // 레이어 2: 게임 거래창(NegotiationTablet)을 윈도우가 "다 내려온 자리"에 고정하고 배율을 맞춘다.
     // 윈도우 애니메이션과 상관없이 고정: 거래창 위쪽 = 윈도우 위쪽 + TabletTopOffset, 좌우 가운데.
@@ -49,11 +49,12 @@ namespace UiEnhancer
             bool full = dirty || Time.unscaledTime >= nextFullPass;
             if (full) { dirty = false; nextFullPass = Time.unscaledTime + FullPassInterval; }
             HideTabletArt(f);
+            BlockClicks(prt);
             if (full) Restyle(prt);
             StyleTablet(f, full);
             LayoutColumns(prt, f, full);
-            try { PlaceStockPages(prt, f); } catch (System.Exception ex) { Debug.LogWarning("[UiEnhancer] stock pages: " + ex.Message); }
-            try { UpdateBargainButton(prt, f); } catch (System.Exception ex) { Debug.LogWarning("[UiEnhancer] bargain button: " + ex.Message); }
+            try { PlaceStockPages(prt, f); } catch (System.Exception ex) { Debug.LogWarning("[TradeEnhancer] stock pages: " + ex.Message); }
+            try { UpdateBargainButton(prt, f); } catch (System.Exception ex) { Debug.LogWarning("[TradeEnhancer] bargain button: " + ex.Message); }
             DrawDebugBorder(prt);
             try { KeepWindowsAbove(); } catch { }
 
@@ -83,7 +84,8 @@ namespace UiEnhancer
             // 자리: 거래창 위쪽 = 윈도우 위쪽 + TabletTopOffset, 좌우 가운데
             Vector3 topCenter = prt.TransformPoint(new Vector3(prt.rect.center.x, prt.rect.yMax, 0f));
             float down = prt.TransformVector(new Vector3(0f, TabletTopOffset, 0f)).y; // 거래창 단위 → 월드
-            Vector3 want = new Vector3((left + right) * 0.5f, c[2].y - down, topCenter.z);
+            float frameTop = Mathf.Lerp(c[2].y, c[0].y, FrameTop); // 지지대 아래 틀 위쪽
+            Vector3 want = new Vector3((left + right) * 0.5f, frameTop - down, topCenter.z);
             prt.position += want - topCenter;
             CrtEffect(prt);
         }
@@ -170,6 +172,27 @@ namespace UiEnhancer
             }
         }
 
+        // 클릭 막이 (0.10.26): 배경 그림을 끄면 거래창 빈 곳 클릭이 뒤의 손님까지 가서 게임이 거래창을 껐다 켠다(StoreClientMono.OnClick → ToggleUI).
+        // 거래창 전체에 투명한 판을 맨 뒤에 깔아 클릭을 받는다 (글자/버튼은 그 위라 그대로 눌림).
+        private GameObject clickBlocker;
+
+        private void BlockClicks(RectTransform prt)
+        {
+            if (clickBlocker == null || clickBlocker.transform.parent != prt)
+            {
+                if (clickBlocker != null) Destroy(clickBlocker);
+                clickBlocker = new GameObject("VME_ClickBlocker", typeof(RectTransform));
+                var r = (RectTransform)clickBlocker.transform;
+                r.SetParent(prt, false);
+                r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one;
+                r.offsetMin = r.offsetMax = Vector2.zero;
+                var img = clickBlocker.AddComponent<Image>();
+                img.color = new Color(0f, 0f, 0f, 0f);
+                img.raycastTarget = true;
+            }
+            if (clickBlocker.transform.GetSiblingIndex() != 0) clickBlocker.transform.SetAsFirstSibling();
+        }
+
         // 거래창 태블릿 배경 그림(베이지 판 + 금속 모서리)을 숨긴다. 내용(글자/칸/버튼)은 그대로
         private void HideTabletArt(NegotiationTabletFrame f)
         {
@@ -242,6 +265,8 @@ namespace UiEnhancer
             crtFlash = null;
             crtDone = true;
             DestroyBargainButton();
+            if (clickBlocker != null) Destroy(clickBlocker);
+            clickBlocker = null;
             Unstyle();
             if (hiddenArt != null) hiddenArt.enabled = true;
             hiddenArt = null;

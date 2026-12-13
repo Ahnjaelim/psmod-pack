@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace AppraisalPresets
+namespace AppraisalEnhancer
 {
     // 감정 계산기: 감정 창 바로 밑에 같은 폭/배경으로 붙는 상자. 체크박스는 [카테고리] 별 가로 나열.
     // 플레이어가 직접 보고 판단한 상태를 체크하면 게임의 GetCorrectValue 와 같은 식으로 값을 계산해서
@@ -16,6 +16,10 @@ namespace AppraisalPresets
     internal static class AppraisalCalculator
     {
         private const string PanelName = "PSMP_AppraisalCalc";
+        private const float BoxScale = 1.15f;   // 체크박스 크기 = 글자 크기 x 이만큼 (1.1.0: 0.9 → 1.15)
+        private const float DeltaGap = 24f;
+        private const float UncheckedAlpha = 0.5f; // 체크 안 된 항목 투명도 (체크된 것은 1)     // 항목 이름과 오른쪽 숫자 사이 최소 간격
+        private const float MinAvail = 282f;    // 줄 최소 폭 (= 감정 상자 최소 폭 330 - 좌우 여백 24x2) → 숫자가 상자 오른쪽 끝에 붙게
 
         private sealed class Opt
         {
@@ -147,7 +151,7 @@ namespace AppraisalPresets
 
         private static string L(string key, string en)
         {
-            string s = PenLabelerAssist.Text.Get(key);
+            string s = Txt.Get(key);
             return string.IsNullOrEmpty(s) || s == key ? en : s;
         }
 
@@ -191,7 +195,7 @@ namespace AppraisalPresets
                     return;
                 }
                 if (!_panel.activeSelf) _panel.SetActive(true);
-                Reposition(ui);
+                // 자리는 AppraisalLayout 이 감정 상자 안에 잡는다 (1.1.0)
                 if (sec != _active || itemChanged)
                 {
                     foreach (Section other in Sections.Values) other.Root.SetActive(other == sec);
@@ -200,6 +204,15 @@ namespace AppraisalPresets
                     foreach (Opt o in sec.Opts) if (o.Toggle != null) o.Toggle.SetIsOnWithoutNotify(false);
                     _syncing = false;
                     ShowResult(sec, apply: false);
+                }
+                // 체크 안 된 항목은 흐리게, 체크된 것만 진하게 (1.1.0)
+                foreach (Opt o in sec.Opts)
+                {
+                    if (o.Toggle == null) continue;
+                    var cg = o.Toggle.GetComponent<CanvasGroup>();
+                    if (cg == null) cg = o.Toggle.gameObject.AddComponent<CanvasGroup>();
+                    float a = o.Toggle.isOn ? 1f : UncheckedAlpha;
+                    if (!Mathf.Approximately(cg.alpha, a)) cg.alpha = a;
                 }
             }
             catch (Exception ex)
@@ -276,12 +289,17 @@ namespace AppraisalPresets
             return null;
         }
 
-        // 마우스가 계산기 상자 위에 있는지 (상자 뒤 아이템 툴팁 막기용)
+        // 지금 보이는 계산기 상자 (없으면 null) → AppraisalLayout 이 감정 상자 안에 놓는다
+        internal static RectTransform ActiveRect => _panel != null && _panel.activeSelf ? (RectTransform)_panel.transform : null;
+
+        internal static RectTransform FindWindowOf(RectTransform service) => FindWindow(service);
+
+        // 마우스가 감정 상자(계산기 포함) 위에 있는지 (상자 뒤 아이템 툴팁 막기용)
         internal static bool IsMouseOverPanel()
         {
-            if (_panel == null || !_panel.activeInHierarchy) return false;
-            var rt = (RectTransform)_panel.transform;
-            Canvas c = _panel.GetComponent<Canvas>();
+            if (_ui == null || _ui.appraisalPanel == null || !_ui.appraisalPanel.activeInHierarchy) return false;
+            var rt = (RectTransform)_ui.appraisalPanel.transform;
+            Canvas c = _ui.appraisalPanel.GetComponentInParent<Canvas>();
             Camera cam = c == null || c.renderMode == RenderMode.ScreenSpaceOverlay ? null : (c.worldCamera ?? c.rootCanvas.worldCamera);
             return RectTransformUtility.RectangleContainsScreenPoint(rt, Input.mousePosition, cam);
         }
@@ -345,6 +363,7 @@ namespace AppraisalPresets
             float width = 200f;
             float avail = width - Pad * 2;
             var texts = new List<TextMeshProUGUI>();
+            var rows = new List<RectTransform>(); // 체크박스 줄: 폭을 상자 폭에 맞춰야 숫자가 오른쪽 끝에 붙는다
             float maxW = 0f;
 
             // 감정 창은 손대지 않고, 같은 폭/배경의 상자를 만든다. 위치는 Reposition 이 매 프레임 감정 창 오른쪽에 맞춘다.
@@ -370,6 +389,7 @@ namespace AppraisalPresets
             {
                 bg.color = new Color(0.78f, 0.77f, 0.68f, 1f);
             }
+            bg.color = new Color(0f, 0f, 0f, 0f); // 1.1.0: 감정 상자 안에 들어가므로 배경 없음
             bg.raycastTarget = true; // 상자 뒤 게임 화면이 클릭되지 않게
 
             var vlg = _panel.GetComponent<VerticalLayoutGroup>();
@@ -387,6 +407,7 @@ namespace AppraisalPresets
             float lineH = font * 1.35f;
             _result = MakeText(rt, templateLabel, "", avail, lineH, font, bold: true);
             texts.Add(_result);
+            _result.gameObject.SetActive(false); // 1.1.0: 값은 아래 큰 숫자로 보이므로 "계산값" 줄은 숨김
             maxW = Mathf.Max(maxW, _result.GetPreferredValues(string.Format(L("calc_result", "Estimate: {0}"), 99999)).x);
 
             foreach (var def in _defs)
@@ -409,6 +430,7 @@ namespace AppraisalPresets
                     // 세로형: 항목 하나당 한 줄
                     Toggle t = MakeToggle(ui, o, font, out float w);
                     t.transform.SetParent(hrt, false);
+                    rows.Add((RectTransform)t.transform);
                     o.Toggle = t;
                     maxW = Mathf.Max(maxW, w);
                     Section s = sec;
@@ -421,11 +443,13 @@ namespace AppraisalPresets
             }
 
             // 실제 폭 = 가장 긴 줄 + 좌우 여백
-            avail = Mathf.Ceil(maxW) + 2f;
+            avail = Mathf.Max(MinAvail, Mathf.Ceil(maxW) + 2f);
             width = avail + Pad * 2;
             rt.sizeDelta = new Vector2(width, 0f);
             foreach (TextMeshProUGUI t in texts)
                 t.rectTransform.sizeDelta = new Vector2(avail, t.rectTransform.sizeDelta.y);
+            foreach (RectTransform r in rows)
+                r.sizeDelta = new Vector2(avail, r.sizeDelta.y);
 
             // 감정 창 형제 요소가 클릭을 가로채지 않게 자체 Canvas 로 맨 위에서 클릭을 받는다 (2.9.1 수정 유지).
             Canvas parentCanvas = ui.appraisalPanel.GetComponentInParent<Canvas>();
@@ -459,7 +483,7 @@ namespace AppraisalPresets
             t.SetIsOnWithoutNotify(false);
             foreach (Graphic g in go.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = true;
 
-            float box = Mathf.Round(font * 0.9f);
+            float box = Mathf.Round(font * BoxScale);
             float gap = Mathf.Round(font * 0.3f);
             if (go.transform.childCount > 0)
             {
@@ -471,8 +495,8 @@ namespace AppraisalPresets
                 cb.anchoredPosition = Vector2.zero;
                 cb.sizeDelta = new Vector2(box, box);
             }
-            string sign = o.Delta > 0 ? " +" + o.Delta : o.Delta < 0 ? " " + o.Delta : "";
-            string text = o.Label + sign;
+            string sign = o.Delta > 0 ? "+" + o.Delta : o.Delta < 0 ? o.Delta.ToString() : "";
+            string text = o.Label;
             float labelW = 0f;
             TMP_Text label = go.transform.childCount > 1 ? go.transform.GetChild(1).GetComponent<TMP_Text>() : go.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
@@ -490,6 +514,23 @@ namespace AppraisalPresets
                 lrt.offsetMin = new Vector2(box + gap, 0f);
                 lrt.offsetMax = Vector2.zero;
                 labelW = label.GetPreferredValues(text).x;
+                // 가격 영향 숫자: 같은 글자 복제, 줄 오른쪽 끝 정렬 (1.1.0)
+                if (sign.Length > 0)
+                {
+                    GameObject dgo = UnityEngine.Object.Instantiate(label.gameObject, go.transform);
+                    dgo.name = "Delta";
+                    var d = dgo.GetComponent<TMP_Text>();
+                    d.text = sign;
+                    d.alignment = TextAlignmentOptions.MidlineRight;
+                    d.raycastTarget = false;
+                    var drt = d.rectTransform;
+                    drt.anchorMin = new Vector2(0f, 0f);
+                    drt.anchorMax = new Vector2(1f, 1f);
+                    drt.pivot = new Vector2(1f, 0.5f);
+                    drt.offsetMin = new Vector2(box + gap, 0f);
+                    drt.offsetMax = Vector2.zero;
+                    labelW += DeltaGap + d.GetPreferredValues(sign).x;
+                }
             }
             width = box + gap + labelW + 2f;
             float height = Mathf.Max(box, font * 1.3f);

@@ -67,3 +67,14 @@
 - 0.10.23: 흥정 버튼 다시 보이게: 숨긴 게임 말풍선 대신 거래창 오른쪽 위 민트 [흥정] 버튼 (게임 버튼이 켜질 때만, 누르면 게임 흥정 창). 흥정 창은 거래창 오른쪽 옆으로 옮김 (TabletBargain.cs, Settings Bargain*)
 - 0.10.24: 거래창 버튼(큰 버튼 + 흥정) 평소 바탕 = 검정 20% (ButtonBgColor), 전엔 투명
 - 0.10.25: 게임 새 기능 재고 페이지 선택기(StockPages, 관심사 줄 안에 생김)를 거래창 가운데 아래(버튼 줄 바로 위)로 (TabletStockPages.cs, StockPagesY)
+- 0.10.26: 거래창 빈 곳 클릭이 뒤 손님에게 가서 거래창이 꺼지던 것: 거래창 맨 뒤에 투명 클릭 막이 (BlockClicks)
+- 0.10.27: window.png 위에 지지대 붙은 그림(1317x1158, 위 184px 지지대). 틀 자리는 그대로(FrameMargin 40), 지지대는 화면 위로 넘어감. InnerTop/Bottom 다시 잼, 거래창은 틀 위쪽 기준
+- 0.10.28: 윈도우+거래창 20 위로 (FrameMargin 40 → 20)
+- 0.10.29: 재고 페이지 선택기를 버튼 줄 아래로 (StockPagesY = ButtonsY + 48)
+- 0.10.30: 재고 페이지 누를 때 한 프레임 원래 자리로 튀던 것: 지워지는 옛 선택기만 찾던 문제 → 같은 이름 전부 옮김
+- 0.10.31: 거래 목록 높이 400 → 380, 버튼 줄과 재고 페이지 20 위로 (ButtonsY = TabletH - 75)
+- 0.10.32: 윈도우+거래창 10 아래로 (FrameMargin 20 → 30)
+- 0.10.33: 버튼 줄+재고 페이지 5 위로 (ButtonsY = TabletH - 80). 재고 페이지 컴팩트 [<] 1/5 [>]: 민트 테두리 칸, 숫자만 (Page*)
+- 0.10.35: 모드 이름 "UI 개선" → "거래창 개선" (ID/폴더는 그대로 ui-enhancer)
+- 0.11.0: 이름 바꿈 ui-enhancer → trade-enhancer (ID, 폴더 ModSource/trade-enhancer, Mods/TradeEnhancer, TradeEnhancer.dll, 네임스페이스). 새 모드로 보이므로 다시 승인 필요
+- 0.11.1: 셔터 닫을 때 거래창(+흥정 창) 닫기 → 윈도우도 따라 올라감 (ModHook.OnShutterClosedEarly)

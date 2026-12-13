@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Mod>
   <ID>korean-patch</ID>
-  <Name>한국어 패치</Name>
+  <Name>(자체 모드) 한국어 패치</Name>
   <Author>me</Author>
-  <ModVersion>0.4.2</ModVersion>
+  <ModVersion>0.4.3</ModVersion>
   <Description>Korean translation + Korean display font. Adds Korean to the language list (translation by Gangmin(RNIN), from the Korean Translation workshop mod 1.0.10, merged for personal use) and uses the Mulmaru pixel font for the display (Lubrifont) and sci-fi (Tektur) font roles. Body text keeps the normal Korean font.</Description>
   <Assemblies>
     <Assembly>KoreanPatch.dll</Assembly>

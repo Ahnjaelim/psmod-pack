@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Mod>
   <ID>shop-expansion</ID>
-  <Name>가게 증축</Name>
+  <Name>(자체 모드) 가게 증축</Name>
   <Author>me</Author>
-  <ModVersion>0.11.0</ModVersion>
+  <ModVersion>0.11.1</ModVersion>
   <Description>Shop expansion: buy up to 3 side rooms (Wild network, Advanced tab), pick a use for each, switch rooms from the shop screen.</Description>
   <Assemblies>
     <Assembly>ShopExpansion.dll</Assembly>

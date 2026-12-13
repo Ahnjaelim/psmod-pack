@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>appraisal-enhancer</ID>
+  <Name>(자체 모드) 감정 개선</Name>
+  <Author>me</Author>
+  <ModVersion>1.1.7</ModVersion>
+  <Description>Appraisal service window improvements: the appraisal box becomes a tall panel left of the inspection window (title, appraisal calculator checkboxes with right-aligned price effects, Base/Min buttons, big value, send button), the +/- price row is hidden. Split out of Personal QoL Tweaks.</Description>
+  <Assemblies>
+    <Assembly>AppraisalEnhancer.dll</Assembly>
+  </Assemblies>
+  <Capabilities/>
+</Mod>

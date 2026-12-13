@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace UiEnhancer
+namespace TradeEnhancer
 {
     // 흥정 버튼 (0.10.23): 게임의 오른쪽 위 흥정 말풍선은 숨겼으니, 거래창 스타일(민트 테두리) 버튼을 따로 단다.
     //  - 보이는 조건 = 게임 흥정 버튼이 켜져 있을 때 (게임이 SetActive 로 정함: 흥정 가능 손님, 가게 안, 흥정 소개됨 등)
@@ -62,7 +62,7 @@ namespace UiEnhancer
             btn.targetGraphic = bargainFace;
             btn.onClick.AddListener(() =>
             {
-                try { f.bargainButton.onClick.Invoke(); } catch (System.Exception ex) { Debug.LogWarning("[UiEnhancer] bargain: " + ex.Message); }
+                try { f.bargainButton.onClick.Invoke(); } catch (System.Exception ex) { Debug.LogWarning("[TradeEnhancer] bargain: " + ex.Message); }
             });
             var hov = go.AddComponent<HoverFlag>();
             hov.onChange = h => bargainHover = h;

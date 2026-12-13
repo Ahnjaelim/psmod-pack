@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace UiEnhancer
+namespace TradeEnhancer
 {
     // 거래창 2단 배치 (거래창 안 좌표: 왼쪽 위 기준, x 오른쪽 / y 아래로 +, 숫자는 Settings.cs)
     //  왼쪽 칸: 손님 이름 / 부제 / 관심사     오른쪽 칸: 거래 목록 + 구분선 + 금액 줄     아래 가운데: 버튼 줄
@@ -133,7 +133,7 @@ namespace UiEnhancer
             if (!loggedRows && vp != null)
             {
                 loggedRows = true;
-                Debug.Log("[UiEnhancer] list: w=" + w + " body=" + f.body.rect.width + " viewport=" + vp.rect.width + " (" + vp.name + ", parent " + vp.parent.name + ") content=" + f.content.rect.width
+                Debug.Log("[TradeEnhancer] list: w=" + w + " body=" + f.body.rect.width + " viewport=" + vp.rect.width + " (" + vp.name + ", parent " + vp.parent.name + ") content=" + f.content.rect.width
                     + " mask=" + (mask != null ? mask.padding.ToString() : "none") + " scrollbar=" + scrollbarW);
             }
             // 줄 폭: 목록 안쪽 내용(content)이 보이는 영역 왼쪽에서 들여 놓인 만큼 빼고, RowInset 만큼 더 좁게
@@ -158,7 +158,7 @@ namespace UiEnhancer
                 var first = (RectTransform)f.content.GetChild(0);
                 string comps = "";
                 foreach (Component comp in f.content.GetComponents<Component>()) comps += comp.GetType().Name + " ";
-                Debug.Log("[UiEnhancer] list indent=" + indent + " rowW=" + rowW + " content comps: " + comps
+                Debug.Log("[TradeEnhancer] list indent=" + indent + " rowW=" + rowW + " content comps: " + comps
                     + "| first row " + first.name + " pos=" + first.anchoredPosition + " size=" + first.sizeDelta + " aMin=" + first.anchorMin + " aMax=" + first.anchorMax + " pivot=" + first.pivot
                     + " | content pos=" + f.content.anchoredPosition + " size=" + f.content.sizeDelta + " aMin=" + f.content.anchorMin + " aMax=" + f.content.anchorMax + " pivot=" + f.content.pivot);
             }
