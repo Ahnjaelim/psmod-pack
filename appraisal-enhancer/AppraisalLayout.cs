@@ -32,6 +32,17 @@ namespace AppraisalEnhancer
         private static RectTransform _input, _title, _send;
         private static GameObject _oldRow;
         private static TextMeshProUGUI _value; // 큰 감정가 글자 (게임 입력 칸 글자가 안 보여서 따로 그린다, 1.1.3)
+
+        private static TMP_FontAsset AccentFont()
+        {
+            try
+            {
+                var fl = FontLoader.Instance;
+                var loc = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale;
+                return fl != null && loc != null ? fl.GetFontByRole(FontLoader.FontRole.Lubrifont, loc) : null;
+            }
+            catch { return null; }
+        }
         private static bool _logged;
         private static bool _failed;
 
@@ -169,6 +180,13 @@ namespace AppraisalEnhancer
                     field.textComponent.font = src.font;
                     field.textComponent.fontSharedMaterial = src.fontSharedMaterial;
                     field.textComponent.fontStyle = FontStyles.Normal;
+                }
+                // 1.1.8: 감정가 숫자는 게임 강조용 글꼴(장식 역할 Lubrifont, 한국어 패치에선 물마루)로
+                TMP_FontAsset accent = AccentFont();
+                if (accent != null)
+                {
+                    _value.font = accent;
+                    _value.fontSharedMaterial = accent.material;
                 }
                 Debug.Log("[AppraisalLayout] value label font=" + (_value.font != null ? _value.font.name : "null") + " color=" + _value.color);
                 _value.fontSize = ValueFont;

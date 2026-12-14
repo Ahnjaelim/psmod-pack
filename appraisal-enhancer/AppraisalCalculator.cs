@@ -18,7 +18,7 @@ namespace AppraisalEnhancer
         private const string PanelName = "PSMP_AppraisalCalc";
         private const float BoxScale = 1.15f;   // 체크박스 크기 = 글자 크기 x 이만큼 (1.1.0: 0.9 → 1.15)
         private const float DeltaGap = 24f;
-        private const float UncheckedAlpha = 0.5f; // 체크 안 된 항목 투명도 (체크된 것은 1)     // 항목 이름과 오른쪽 숫자 사이 최소 간격
+        private const float UncheckedAlpha = 0.7f; // 체크 안 된 항목 투명도 (체크된 것은 1)     // 항목 이름과 오른쪽 숫자 사이 최소 간격
         private const float MinAvail = 282f;    // 줄 최소 폭 (= 감정 상자 최소 폭 330 - 좌우 여백 24x2) → 숫자가 상자 오른쪽 끝에 붙게
 
         private sealed class Opt
