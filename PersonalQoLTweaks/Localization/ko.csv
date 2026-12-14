@@ -105,3 +105,16 @@ force_save_blocked_night,마감 후 밤에는 저장할 수 없습니다 (자면
 force_save_blocked_gameover,게임 오버 화면에서는 저장할 수 없습니다
 keybind_close_window,창 닫기 (Ctrl + 이 키)
 keybind_close_window_tip,Ctrl을 누른 채 이 키: Esc처럼 가장 최근 창/패널을 닫습니다 (닫을 게 없어도 일시정지 메뉴는 안 엶)
+gunmod_fits,"장착 가능: {0}"
+gunmod_fits_all,장착 가능: 모든 총기
+gunmod_fits_none,장착 가능: 없음
+chip_cat_gun,총기·프레임
+chip_cat_parts_adv,고급 부품
+chip_cat_parts_basic,간이 부품·잡화
+chip_cat_mag22,.22 탄창
+chip_cat_melee,근접 무기
+chip_cat_ammo,탄약 재료
+chip_cat_glass,유리병
+chip_cat_other,기타
+chip_sort_mode_category,정렬: 카테고리
+chip_sort_mode_saved,정렬: 저장 순서

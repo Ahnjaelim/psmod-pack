@@ -60,8 +60,9 @@ namespace CalendarTodayTooltip
         {
             StoreEventManager manager = StoreStation.Instance?.storeEventManager;
             List<StoreEvent> events = manager?.GetActiveEventOnDay(today);
-            List<string> visitors = GunsmithCalendar.Visitors.On(today);
-            if ((events == null || events.Count == 0) && visitors.Count == 0) return null;
+            // 2.31.1: 방문 손님은 화면에서 뺀다 (툴팁에는 그대로)
+            List<string> visitors = new List<string>();
+            if (events == null || events.Count == 0) return null;
             var sb = new StringBuilder("<size=80%>");
             var seen = new HashSet<StoreEvent>();
             bool first = true;
@@ -72,11 +73,34 @@ namespace CalendarTodayTooltip
                 first = false;
             }
             if (events == null) events = new List<StoreEvent>();
+            // 2.30.0: 이벤트 이름 대신 가격이 바뀌는 카테고리만 색으로 (비싸짐 = 빨강, 싸짐 = 녹색). 툴팁은 그대로.
+            var order = new List<string>();
+            var sum = new Dictionary<string, int>();
             foreach (StoreEvent ev in events)
             {
-                if (ev == null || !seen.Add(ev)) continue;
+                if (ev == null || !seen.Add(ev) || ev.negociationDatas == null) continue;
+                foreach (NegociationData nd in ev.negociationDatas)
+                {
+                    if (nd == null || nd.value == 0) continue;
+                    string cat;
+                    try { cat = TypeHelper.GetTypeDisplayName(nd.itemType); } catch { cat = null; }
+                    if (string.IsNullOrEmpty(cat)) continue;
+                    if (!sum.ContainsKey(cat)) { sum[cat] = 0; order.Add(cat); }
+                    sum[cat] += nd.value;
+                }
+            }
+            var cats = new StringBuilder();
+            foreach (string cat in order)
+            {
+                int v = sum[cat];
+                if (v == 0) continue;
+                if (cats.Length > 0) cats.Append(", ");
+                cats.Append(v > 0 ? "<color=#C8322A>" : "<color=#2E8B3A>").Append(cat).Append("</color>");
+            }
+            if (cats.Length > 0)
+            {
                 if (!first) sb.Append('\n');
-                sb.Append("- ").Append(StoreCalendarTooltipPatch.SafeName(ev));
+                sb.Append(cats);
                 first = false;
             }
             sb.Append("</size>");

@@ -138,7 +138,9 @@ namespace BetterScannerUI
             var sb = new StringBuilder();
             for (int i = 0; i < entries.Count; i++)
             {
-                sb.Append(entries[i].Name);
+                // 2.31.0: 성분 이름을 그 액체 색으로 (어두운 색은 어두운 화면에서 읽히게 밝힌다)
+                sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(NameColor(entries[i].Color))).Append('>')
+                  .Append(entries[i].Name).Append("</color>");
                 if (drawBars)
                 {
                     sb.Append("<pos=").Append(Pct(barStart + inset, width)).Append("%>").Append(pctStrings[i]);
@@ -350,6 +352,16 @@ namespace BetterScannerUI
         private static bool IsGood(string text, string key)
         {
             return !string.IsNullOrEmpty(text) && text != key && !BrokenName.IsMatch(text);
+        }
+
+        private static Color NameColor(Color c)
+        {
+            float lum = 0.299f * c.r + 0.587f * c.g + 0.114f * c.b;
+            const float MinLum = 0.5f;
+            if (lum >= MinLum) return c;
+            // 흰색 쪽으로 섞어서 밝기를 MinLum 까지 올린다 (색조는 남는다)
+            float t = (MinLum - lum) / (1f - lum);
+            return Color.Lerp(c, Color.white, t);
         }
 
         private static Color ParseColor(string hex)

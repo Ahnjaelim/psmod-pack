@@ -187,3 +187,16 @@ force_save_blocked_night,Cannot save at night after closing - it saves when you 
 force_save_blocked_gameover,Cannot save on the game over screen
 keybind_close_window,Close window (Ctrl + this key)
 keybind_close_window_tip,Hold Ctrl and press this key: closes the most recent window or panel like Esc (never opens the pause menu)
+gunmod_fits,"Fits: {0}"
+gunmod_fits_all,Fits: all guns
+gunmod_fits_none,Fits: none
+chip_cat_gun,Guns & Frames
+chip_cat_parts_adv,Advanced Parts
+chip_cat_parts_basic,Basic Parts & Misc
+chip_cat_mag22,.22 Magazines
+chip_cat_melee,Melee Weapons
+chip_cat_ammo,Ammo Materials
+chip_cat_glass,Glass Bottles
+chip_cat_other,Other
+chip_sort_mode_category,Sort: Category
+chip_sort_mode_saved,Sort: Saved order
