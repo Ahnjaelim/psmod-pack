@@ -3,6 +3,7 @@ using System.Collections;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using HarmonyLib;
+using PqtShared;
 using UnityEngine;
 
 namespace WaterVolumeCommas
@@ -14,32 +15,27 @@ namespace WaterVolumeCommas
     {
         private static readonly Regex Number = new Regex(@"(?<![\d.,])\d{4,}(?![\d.,])", RegexOptions.Compiled);
 
-        private static void Prefix(RichTextBuilder builder, out int __state)
+        // 이 함수는 모든 아이템 툴팁에서 불리므로 액체 용기가 아니면 바로 빠진다.
+        private static void Prefix(RichTextBuilder builder, GameItem item, out int __state)
         {
-            __state = -1;
-            try
-            {
-                if (Traverse.Create(builder).Field("slices").GetValue() is IList slices) __state = slices.Count;
-            }
-            catch
-            {
-            }
+            __state = item != null && item.IsTag("LIQUID_CONTAINER_TAG") ? Slices.Count(builder) : -1;
         }
 
         private static void Postfix(RichTextBuilder builder, int __state)
         {
             try
             {
-                if (__state < 0 || !(Traverse.Create(builder).Field("slices").GetValue() is IList slices)) return;
+                IList slices = __state < 0 ? null : Slices.Of(builder);
+                if (slices == null) return;
                 for (int i = __state; i < slices.Count; i++)
                 {
-                    var tr = Traverse.Create(slices[i]).Field("text");
-                    if (!(tr.GetValue() is string s) || s.IndexOf("ml", StringComparison.Ordinal) < 0) continue;
+                    string s = Slices.GetText(slices[i]);
+                    if (s == null || s.IndexOf("ml", StringComparison.Ordinal) < 0) continue;
                     string fixedText = Number.Replace(s, m =>
                         long.TryParse(m.Value, NumberStyles.None, CultureInfo.InvariantCulture, out long v)
                             ? v.ToString("#,0", CultureInfo.InvariantCulture)
                             : m.Value);
-                    if (fixedText != s) tr.SetValue(fixedText);
+                    if (fixedText != s) Slices.SetText(slices[i], fixedText);
                 }
             }
             catch (Exception ex)

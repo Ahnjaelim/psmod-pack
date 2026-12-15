@@ -57,8 +57,6 @@ internal static class ChemBatch
 
 		public int LastAvailable;
 
-		public int LastValueWidth;
-
 		public int LayoutWidth;
 	}
 
@@ -187,14 +185,6 @@ internal static class ChemBatch
 
 	public static void Setup(GameItem machine)
 	{
-		//IL_00c7: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00d1: Expected O, but got Unknown
-		//IL_0128: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0132: Expected O, but got Unknown
-		//IL_014d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0157: Expected O, but got Unknown
-		//IL_015f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0169: Expected O, but got Unknown
 		try
 		{
 			if (machine == null || machine.contentWindow == null || !Windows.TryGetValue(machine.contentWindow, out var refs) || refs == null)
@@ -792,8 +782,6 @@ internal static class ChemBatch
 
 	private static bool TryFindShadowPlacement(GameGridInventory grid, GameItem prototype, bool[,] occupied, out GridShape found)
 	{
-		//IL_0028: Unknown result type (might be due to invalid IL or missing references)
-		//IL_002e: Expected O, but got Unknown
 		found = null;
 		GridShape modifiedShape = prototype.modifiedShape;
 		if (modifiedShape == null)
@@ -1049,9 +1037,6 @@ internal static class ChemBatch
 
 	private static void ApplyChemStatus(Refs refs, bool outputFull)
 	{
-		//IL_0063: Unknown result type (might be due to invalid IL or missing references)
-		//IL_004b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0050: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			if (refs != null && refs.Status != null)

@@ -10,10 +10,6 @@ internal static class QuickActions
 {
 	public static bool Prefix()
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0016: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0021: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			bool flag = QoLKeyBindings.IsBoundKeyDown(QoLKeyBindings.QuickAppraisal);
@@ -29,7 +25,7 @@ internal static class QuickActions
 				return true;
 			}
 			StoreUIManager instance = StoreUIManager.Instance;
-			if ((Object)(object)instance == (Object)null || instance.IsTyping())
+			if (instance == null || instance.IsTyping())
 			{
 				return true;
 			}
@@ -66,7 +62,7 @@ internal static class QuickActions
 		try
 		{
 			DialogUIManager instance = DialogUIManager.Instance;
-			return (Object)(object)instance != (Object)null && (instance.currentDialog != null || instance.isWaitingForManualAdvance);
+			return instance != null && (instance.currentDialog != null || instance.isWaitingForManualAdvance);
 		}
 		catch
 		{
@@ -76,12 +72,10 @@ internal static class QuickActions
 
 	private static bool TryQuickAppraisal()
 	{
-		//IL_0054: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005b: Invalid comparison between Unknown and I4
 		try
 		{
 			InspectionUIManager instance = InspectionUIManager.Instance;
-			if ((Object)(object)instance == (Object)null || (Object)(object)instance.appraisalPanel == (Object)null)
+			if (instance == null || instance.appraisalPanel == null)
 			{
 				return false;
 			}
@@ -116,7 +110,7 @@ internal static class QuickActions
 		try
 		{
 			InspectionUIManager instance = InspectionUIManager.Instance;
-			if ((Object)(object)instance == (Object)null || (Object)(object)instance.confrontPanel == (Object)null)
+			if (instance == null || instance.confrontPanel == null)
 			{
 				return false;
 			}
@@ -151,14 +145,10 @@ internal static class QuickActions
 
 	private static bool TryQuickSell()
 	{
-		//IL_003a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0040: Invalid comparison between Unknown and I4
-		//IL_0043: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0049: Invalid comparison between Unknown and I4
 		try
 		{
 			NegociationUIManager instance = NegociationUIManager.Instance;
-			if ((Object)(object)instance == (Object)null || !instance.IsOpen)
+			if (instance == null || !instance.IsOpen)
 			{
 				return false;
 			}
@@ -179,8 +169,8 @@ internal static class QuickActions
 			{
 				return false;
 			}
-			NegotiationTabletFrame val2 = (((Object)(object)instance.uiObject != (Object)null) ? instance.uiObject.GetComponent<NegotiationTabletFrame>() : null);
-			if ((Object)(object)val2 != (Object)null && (Object)(object)val2.confirmRoot != (Object)null && val2.confirmRoot.activeSelf)
+			NegotiationTabletFrame val2 = ((instance.uiObject != null) ? instance.uiObject.GetComponent<NegotiationTabletFrame>() : null);
+			if (val2 != null && val2.confirmRoot != null && val2.confirmRoot.activeSelf)
 			{
 				instance.OnConfirmPanelYes();
 				return true;
@@ -196,14 +186,10 @@ internal static class QuickActions
 
 	private static bool TryQuickBuy()
 	{
-		//IL_0040: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0046: Invalid comparison between Unknown and I4
-		//IL_0049: Unknown result type (might be due to invalid IL or missing references)
-		//IL_004f: Invalid comparison between Unknown and I4
 		try
 		{
 			NegociationUIManager instance = NegociationUIManager.Instance;
-			if ((Object)(object)instance == (Object)null || !instance.IsOpen)
+			if (instance == null || !instance.IsOpen)
 			{
 				return false;
 			}
@@ -226,13 +212,13 @@ internal static class QuickActions
 				return false;
 			}
 			TabletButton val2 = ReadButton(instance, "primaryButton");
-			if ((Object)(object)val2 != (Object)null && val2.Interactable)
+			if (val2 != null && val2.Interactable)
 			{
 				instance.OnBuyAllClick();
 				return true;
 			}
 			TabletButton val3 = ReadButton(instance, "secondaryButton");
-			if ((Object)(object)val3 != (Object)null && val3.Interactable && val.isOfferWholesale && PlayerStore.Instance != null && PlayerStore.Instance.playerCash >= PlayerStore.Instance.GetWholesalePrice())
+			if (val3 != null && val3.Interactable && val.isOfferWholesale && PlayerStore.Instance != null && PlayerStore.Instance.playerCash >= PlayerStore.Instance.GetWholesalePrice())
 			{
 				instance.OnWholesaleClick();
 				return true;
@@ -248,8 +234,6 @@ internal static class QuickActions
 
 	private static bool IsSellingMode(NegociationUIManager nego)
 	{
-		//IL_0025: Unknown result type (might be due to invalid IL or missing references)
-		//IL_002b: Invalid comparison between Unknown and I4
 		string text = ReadMode(nego);
 		if (!string.IsNullOrEmpty(text))
 		{
@@ -265,8 +249,6 @@ internal static class QuickActions
 
 	private static bool IsBuyingMode(NegociationUIManager nego)
 	{
-		//IL_0025: Unknown result type (might be due to invalid IL or missing references)
-		//IL_002b: Invalid comparison between Unknown and I4
 		string text = ReadMode(nego);
 		if (!string.IsNullOrEmpty(text))
 		{

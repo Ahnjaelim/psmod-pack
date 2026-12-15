@@ -611,7 +611,7 @@ internal static class MachineBatteryAutoSwap
 		try
 		{
 			EmporiumEntry instance = EmporiumEntry.Instance;
-			if ((Object)(object)instance == (Object)null)
+			if (instance == null)
 			{
 				return list;
 			}

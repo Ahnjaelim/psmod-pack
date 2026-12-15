@@ -354,7 +354,7 @@ namespace BetterScannerUI
             return !string.IsNullOrEmpty(text) && text != key && !BrokenName.IsMatch(text);
         }
 
-        private static Color NameColor(Color c)
+        internal static Color NameColor(Color c)
         {
             float lum = 0.299f * c.r + 0.587f * c.g + 0.114f * c.b;
             const float MinLum = 0.5f;
@@ -364,7 +364,7 @@ namespace BetterScannerUI
             return Color.Lerp(c, Color.white, t);
         }
 
-        private static Color ParseColor(string hex)
+        internal static Color ParseColor(string hex)
         {
             if (!string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString("#" + hex.TrimStart('#'), out Color c))
             {

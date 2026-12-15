@@ -23,6 +23,7 @@ namespace CalendarTodayTooltip
         private static float _cachedAt = -10f;
         private static int _cachedDay = -1;
         private static bool _sizingSet;
+        private static string _lastBase, _lastCached, _combined;
 
         private static void Postfix(StoreCalendar __instance)
         {
@@ -47,8 +48,15 @@ namespace CalendarTodayTooltip
                     tmp.fontSizeMin = Mathf.Max(6f, max * 0.4f);
                     _sizingSet = true;
                 }
+                // 원본이 매 프레임 같은 글을 다시 넣으므로, 원본 글과 이벤트 줄이 그대로면 지난번에 만든 문자열을 다시 쓴다.
                 string baseText = tmp.text ?? "";
-                tmp.text = baseText.TrimEnd('\n') + "\n" + _cached;
+                if (!string.Equals(baseText, _lastBase, StringComparison.Ordinal) || !ReferenceEquals(_cached, _lastCached))
+                {
+                    _lastBase = baseText;
+                    _lastCached = _cached;
+                    _combined = baseText.TrimEnd('\n') + "\n" + _cached;
+                }
+                tmp.text = _combined;
             }
             catch (Exception ex)
             {

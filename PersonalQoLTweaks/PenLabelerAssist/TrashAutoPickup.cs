@@ -15,7 +15,7 @@ internal static class TrashAutoPickup
 		try
 		{
 			EmporiumEntry instance = EmporiumEntry.Instance;
-			if ((Object)(object)instance == (Object)null)
+			if (instance == null)
 			{
 				return;
 			}
@@ -38,8 +38,6 @@ internal static class TrashAutoPickup
 
 	public static void ScanOnLoad()
 	{
-		//IL_000c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0012: Invalid comparison between Unknown and I4
 		try
 		{
 			PlayerStore instance = PlayerStore.Instance;
@@ -67,7 +65,7 @@ internal static class TrashAutoPickup
 				return;
 			}
 			EmporiumEntry instance = EmporiumEntry.Instance;
-			if ((Object)(object)instance == (Object)null)
+			if (instance == null)
 			{
 				return;
 			}
@@ -187,7 +185,7 @@ internal static class TrashAutoPickup
 	{
 		try
 		{
-			GameItem owner = (((Object)(object)store != (Object)null) ? store.trashcan : null);
+			GameItem owner = ((store != null) ? store.trashcan : null);
 			FilterDurabilityPop.Show(Text.Get("trash_pickup_failed"), item, owner, requireWarningSetting: false);
 		}
 		catch (Exception ex)

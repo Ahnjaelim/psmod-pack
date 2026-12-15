@@ -71,7 +71,7 @@ internal static class YeastBioreactor
 		try
 		{
 			EmporiumEntry instance = EmporiumEntry.Instance;
-			if ((Object)(object)instance == (Object)null)
+			if (instance == null)
 			{
 				return;
 			}
@@ -86,7 +86,7 @@ internal static class YeastBioreactor
 					num++;
 				}
 			}
-			GameItem val2 = (((Object)(object)ItemSelectHandler.current != (Object)null) ? ItemSelectHandler.current.GetEquippedItem() : null);
+			GameItem val2 = ((ItemSelectHandler.current != null) ? ItemSelectHandler.current.GetEquippedItem() : null);
 			if (val2 != null && val2.identifier == "wine_yeast_infinite")
 			{
 				Postfix(val2);

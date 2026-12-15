@@ -34,7 +34,6 @@ internal static class PatchTabDropChooser
 
 	public static bool FindDropPrefix(Vector2 screenPosition, ref GameInventory __result)
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			if (!TabDropChooser.TryGetDropInventory(screenPosition, out var inventory))

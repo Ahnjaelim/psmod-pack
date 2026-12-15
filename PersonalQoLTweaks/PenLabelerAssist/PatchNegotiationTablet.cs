@@ -9,10 +9,10 @@ internal static class PatchNegotiationTablet
 	{
 		try
 		{
-			if (!((Object)(object)__instance == (Object)null) && !(id != "negotiation_tablet") && !(layerId != "paper"))
+			if (!(__instance == null) && !(id != "negotiation_tablet") && !(layerId != "paper"))
 			{
 				CustomUIWindow window = __instance.GetWindow(id);
-				if (window != null && !((Object)(object)window.root == (Object)null) && !((Object)(object)window.root.GetComponent<DrJacksonTabletPlacement>() != (Object)null))
+				if (window != null && !(window.root == null) && !(window.root.GetComponent<DrJacksonTabletPlacement>() != null))
 				{
 					window.root.AddComponent<DrJacksonTabletPlacement>();
 				}

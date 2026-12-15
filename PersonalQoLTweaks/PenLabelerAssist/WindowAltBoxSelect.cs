@@ -15,19 +15,13 @@ internal static class WindowAltBoxSelect
 
 	public static bool CanStart(ItemMultiSelectHandler handler, ISet<KeyCode> keysPressed)
 	{
-		//IL_002b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0072: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0077: Unknown result type (might be due to invalid IL or missing references)
-		//IL_007c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_007d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0089: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			if (!ModSettings.WindowAltBoxSelect)
 			{
 				return false;
 			}
-			if ((Object)(object)handler == (Object)null || keysPressed == null)
+			if (handler == null || keysPressed == null)
 			{
 				return false;
 			}
@@ -79,7 +73,7 @@ internal static class WindowAltBoxSelect
 
 	public static void MarkActive(ItemMultiSelectHandler handler)
 	{
-		Active = (Object)(object)handler != (Object)null && handler.HasSelection;
+		Active = handler != null && handler.HasSelection;
 	}
 
 	public static bool ShouldBypassMove(ItemMultiSelectHandler handler)
@@ -88,12 +82,12 @@ internal static class WindowAltBoxSelect
 		{
 			return false;
 		}
-		if ((Object)(object)handler == (Object)null || !handler.HasSelection)
+		if (handler == null || !handler.HasSelection)
 		{
 			Active = false;
 			return false;
 		}
-		if ((Object)(object)StoreUIManager.Instance != (Object)null)
+		if (StoreUIManager.Instance != null)
 		{
 			return StoreUIManager.Instance.hoveringStoreUI;
 		}
@@ -102,7 +96,7 @@ internal static class WindowAltBoxSelect
 
 	public static bool ShouldBlockWindowDrag(TreeNodeRender render)
 	{
-		if (!Active || (Object)(object)render == (Object)null)
+		if (!Active || render == null)
 		{
 			return false;
 		}
@@ -128,7 +122,7 @@ internal static class WindowAltBoxSelect
 	{
 		try
 		{
-			if ((Object)(object)StoreUIManager.Instance != (Object)null)
+			if (StoreUIManager.Instance != null)
 			{
 				StoreUIManager.Instance.hoveringStoreUI = true;
 			}
@@ -146,7 +140,6 @@ internal static class WindowAltBoxSelect
 
 	private static bool IsPointerInsideWindow(Vector2 screenPoint)
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			return RenderHandler.RaycastFindParentElement<PixelWindow>(screenPoint, (TreeNodeRender)null) != null;
@@ -159,16 +152,10 @@ internal static class WindowAltBoxSelect
 
 	private static bool IsPointerOverInteractive(Vector2 screenPoint)
 	{
-		//IL_0018: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0025: Expected O, but got Unknown
-		//IL_0045: Unknown result type (might be due to invalid IL or missing references)
-		//IL_004a: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			EventSystem current = EventSystem.current;
-			if ((Object)(object)current == (Object)null)
+			if (current == null)
 			{
 				return false;
 			}
@@ -184,20 +171,20 @@ internal static class WindowAltBoxSelect
 			}
 			RaycastResult val2 = list[0];
 			GameObject gameObject = val2.gameObject;
-			if ((Object)(object)gameObject == (Object)null)
+			if (gameObject == null)
 			{
 				return false;
 			}
-			if ((Object)(object)gameObject.GetComponentInParent<UIDragHandler>() != (Object)null)
+			if (gameObject.GetComponentInParent<UIDragHandler>() != null)
 			{
 				return true;
 			}
-			if ((Object)(object)gameObject.GetComponentInParent<Selectable>() != (Object)null)
+			if (gameObject.GetComponentInParent<Selectable>() != null)
 			{
 				return true;
 			}
 			TreeNodeRender component = gameObject.GetComponent<TreeNodeRender>();
-			if ((Object)(object)component == (Object)null)
+			if (component == null)
 			{
 				return false;
 			}

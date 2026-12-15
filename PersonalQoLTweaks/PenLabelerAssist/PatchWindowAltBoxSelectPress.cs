@@ -18,7 +18,7 @@ internal static class PatchWindowAltBoxSelectPress
 		try
 		{
 			StoreUIManager instance = StoreUIManager.Instance;
-			if (!((Object)(object)instance == (Object)null) && WindowAltBoxSelect.CanStart(__instance, keysPressed))
+			if (!(instance == null) && WindowAltBoxSelect.CanStart(__instance, keysPressed))
 			{
 				Assist.MarkQolBandStart();
 				WindowAltBoxSelect.SetDragSurfaceBypass(value: true);

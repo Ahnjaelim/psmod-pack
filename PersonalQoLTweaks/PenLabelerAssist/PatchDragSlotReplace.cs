@@ -15,7 +15,7 @@ internal static class PatchDragSlotReplace
 			}
 			else
 			{
-				DragSlotReplace.SetActive((Object)(object)ItemMouseDragHandler.current != (Object)null && ItemMouseDragHandler.current.IsDraggingItem);
+				DragSlotReplace.SetActive(ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem);
 			}
 		}
 		catch

@@ -25,7 +25,7 @@ internal static class AutoDiscard
 		try
 		{
 			EmporiumEntry instance = EmporiumEntry.Instance;
-			if ((Object)(object)instance == (Object)null)
+			if (instance == null)
 			{
 				return;
 			}
@@ -63,7 +63,7 @@ internal static class AutoDiscard
 				return;
 			}
 			EmporiumEntry instance = EmporiumEntry.Instance;
-			if ((Object)(object)instance == (Object)null || (object)item.parentInventory != instance.frontInvinvElement || !GeneralHelper.IsItemOwned(item))
+			if (instance == null || (object)item.parentInventory != instance.frontInvinvElement || !GeneralHelper.IsItemOwned(item))
 			{
 				return;
 			}

@@ -8,25 +8,9 @@ internal static class PatchRightClick
 {
 	private static bool Prefix(ItemSelectHandler __instance, ISet<KeyCode> keysPressed)
 	{
-		//IL_01db: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0082: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0087: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0089: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0090: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0097: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0157: Unknown result type (might be due to invalid IL or missing references)
-		//IL_015c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_015e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0165: Unknown result type (might be due to invalid IL or missing references)
-		//IL_016c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_024c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0251: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0252: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0258: Unknown result type (might be due to invalid IL or missing references)
-		//IL_025e: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
-			if ((Object)(object)__instance == (Object)null || keysPressed == null)
+			if (__instance == null || keysPressed == null)
 			{
 				return true;
 			}
@@ -35,11 +19,11 @@ internal static class PatchRightClick
 				if (Assist.EquippedBlueLabeler() != null)
 				{
 					LabelerBlueUIManager instance = LabelerBlueUIManager.Instance;
-					if ((Object)(object)instance != (Object)null && (Object)(object)instance.panel != (Object)null && instance.panel.activeSelf)
+					if (instance != null && instance.panel != null && instance.panel.activeSelf)
 					{
 						return true;
 					}
-					if ((Object)(object)StoreUIManager.Instance != (Object)null && StoreUIManager.Instance.hoveringStoreUI)
+					if (StoreUIManager.Instance != null && StoreUIManager.Instance.hoveringStoreUI)
 					{
 						return true;
 					}
@@ -69,11 +53,11 @@ internal static class PatchRightClick
 					return true;
 				}
 				LabelerUIManager instance2 = LabelerUIManager.Instance;
-				if ((Object)(object)instance2 != (Object)null && (Object)(object)instance2.panel != (Object)null && instance2.panel.activeSelf)
+				if (instance2 != null && instance2.panel != null && instance2.panel.activeSelf)
 				{
 					return true;
 				}
-				if ((Object)(object)StoreUIManager.Instance != (Object)null && StoreUIManager.Instance.hoveringStoreUI)
+				if (StoreUIManager.Instance != null && StoreUIManager.Instance.hoveringStoreUI)
 				{
 					return true;
 				}
@@ -119,7 +103,7 @@ internal static class PatchRightClick
 			{
 				return true;
 			}
-			if ((Object)(object)StoreUIManager.Instance != (Object)null && StoreUIManager.Instance.hoveringStoreUI)
+			if (StoreUIManager.Instance != null && StoreUIManager.Instance.hoveringStoreUI)
 			{
 				return true;
 			}

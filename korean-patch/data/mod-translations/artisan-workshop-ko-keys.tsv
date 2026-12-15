@@ -1,4 +1,4 @@
-# Artisan Workshop 0.2.11 (workshop 3844812991) Korean by key, for korean-patch ArtisanWorkshopKo (0.5.0).
+# Artisan Workshop 0.2.12 (workshop 3844812991) Korean by key, for korean-patch ArtisanWorkshopKo (0.5.0).
 # key<TAB>korean. Keys = the mod's Localization/en.csv. \n = line break. Keep {0} {1} placeholders.
 # {item:<id>} = the game's Korean item name (Item table item_<id>_name), looked up at runtime.
 # After a mod update: compare keys with the new en.csv and add the missing ones.
@@ -22,10 +22,10 @@ machine_auto_pack_desc	켜면 투입 칸에 물건이 들어오거나,\n완성�
 machine_full_pack	가득 찬 묶음만 출력
 machine_full_pack_desc	새 묶음은 제조법 개수를 채워야 만들어집니다.\n칸 기반 혼합 묶음은 칸의 90% 이상을 채워야 하고,\n같은 물건 밀봉 묶음은 모든 칸을 채워야 합니다.
 machine_block_packaged_input	묶음 투입 막기
-machine_block_packaged_input_desc	켜면 투입 칸이 일반 묶음과 밀봉 묶음을 받지 않습니다.\n묶음끼리 합치려면 끄고 다시 넣으세요.
+machine_block_packaged_input_desc	켜면 투입 칸이 묶음을 받지 않습니다.\n묶음을 다시 넣어 내용물을 합치려면 끄세요.
 machine_same_spec_pack	같은 크기만 채우기
 machine_same_spec_pack_desc	칸 기반 밀봉 묶음을 같은 크기의\n같은 물건으로만 채웁니다.\n맞는 것이 없으면 크기별로 따로 묶음을 만듭니다.
-machine_packaging_change_notice	포장 방식이 바뀌었습니다\n\n밀봉 묶음 창에 [모두 꺼내기]가 생겼습니다. [더블클릭으로 풀기]를 켜면 밀봉 묶음을 더블클릭해 모두 꺼낼 수 있습니다. 오른쪽 클릭 후 [사용]을 고르면 꺼낼 수량을 정할 수 있습니다.\n\n물건 하나로도 밀봉 묶음을 시작할 수 있고, 덜 찬 묶음은 완성품 칸에서 다시 채울 수 있습니다. 기계마다 [가득 찬 묶음만 출력]과 [묶음 투입 막기] 옵션이 있습니다.
+machine_packaging_change_notice	포장 방식이 바뀌었습니다\n\n예전 두 가지 묶음이 하나로 합쳐져 똑같이 동작합니다. 기본으로 묶음을 더블클릭하거나 오른쪽 클릭 후 [열기]를 고르면 상자처럼 물건을 꺼내거나 넣을 수 있습니다. 제조법에 맞는 물건을 묶음 위에 바로 떨어뜨려 다시 채울 수도 있습니다.\n\n[사용]은 물건을 하나 꺼냅니다. [꺼내기]는 인벤토리에 들어가는 만큼 모두 꺼내고 나머지는 안에 남깁니다. 더블클릭 동작은 설정의 [묶음 더블클릭]에서 고르세요.
 machine_packaging_change_reason	공방 밀봉 묶음이 새 베타의 압축 아이템과 비슷해서, 최근 밀봉 묶음이 꽤 많이 바뀌었습니다.
 machine_packaging_change_log	변경 내역
 machine_packaging_change_acknowledge	확인
@@ -35,15 +35,6 @@ machine_upgrade_pure_ingot	금속 주괴 (순도 매우 높음 이상)
 machine_upgrade_material_tip	이것도 기계에 끌어다 놓으세요
 machine_hardcore_power_desc	묶음 하나에 전력 2 이상이 남은 전원을 넣으세요.
 ui_sealed_cells	칸
-ui_sealed_take	꺼내기
-ui_sealed_take_all	모두 꺼내기
-ui_sealed_size_huge	특대
-ui_sealed_size_large	대
-ui_sealed_size_medium	중
-ui_sealed_size_small	소
-ui_sealed_size_tiny	극소
-ui_sealed_source_catalog	 · 카탈로그
-ui_sealed_source_hydro	 · 수경 재배
 ui_workshop_craft	공방 제작
 ui_workshop_recipe	공방 제조법
 ui_chem_pack_recipe_name	{0} ({1}개 묶음)
@@ -54,7 +45,6 @@ tooltip_pack_count	[묶음 수량] {0}개 남음
 tooltip_packable_count	[포장 가능] 묶음당 {0}개
 tooltip_packable_grid	[포장 가능] 칸 묶음 ({0}x{1})
 tooltip_pack_stolen_heat	장물 포함. 최고 수배도 {0}%
-tooltip_sealed_contents	밀봉 내용물 ({0}): {1}
 ui_thief_pack_partial_stolen	 ({0}/{1}개 장물, 최고 수배도 {2}%)
 ui_thief_pack_max_heat	 (최고 수배도 {0}%)
 vending_refuse_blacklisted	판매 금지로 지정한 물건
@@ -75,21 +65,21 @@ item_packaging_machine_name	포장기
 item_packaging_machine_desc	포장할 수 있는 물건을 넣고 [포장]을 누르세요.
 item_packaging_machine_hardcore_desc	묶음 하나에 전력 2를 씁니다. 기계에 금속 주괴를 쓰면 투입 칸과 완성품 칸이 함께 넓어집니다.
 item_pack_desc	열어서 안의 물건을 꺼낼 수 있습니다.
-item_sealed_pack_desc	밀봉 묶음입니다. 사용하면 무엇을 얼마나 꺼낼지 고를 수 있습니다.
+item_sealed_pack_desc	밀봉 묶음입니다. 열어서 물건을 꺼내거나 넣을 수 있습니다.
 item_double_click_pack_desc	사용하면 안에 든 물건을 모두 꺼냅니다.
 item_coffee_name	커피
 item_large_water_filter_name	대형 정수 필터
 item_large_water_filter_desc	정수 필터 6개를 묶은 것으로, 최대 내구도가 9배입니다. 다시 나눌 수 없습니다.
 item_common_chem_pack_name	전문가용 기본 화학 용품
 item_common_chem_pack_desc	사용하면 2L 알코올 병, 1L 산 병, 1L 염기 병, 600mL 리포본드 병을 하나씩 꺼냅니다. 네 병이 놓일 자리를 비워 두세요.
-item_common_chem_pack_beta_desc	사용하면 2L 알코올 병, 1L 산 병, 1L 염기 병, 600mL 리포본드 병과 황·촉매 배양액 작은 병을 4개씩 꺼냅니다. 12개가 놓일 자리를 비워 두세요.
+item_common_chem_pack_beta_desc	병 6개를 꺼냅니다: 2L 알코올, 1L 산, 1L 염기, 600mL 리포본드, 1L 황, 1L 촉매 배양액.
 item_large_alcohol_bottle_name	대형 알코올 병
 item_large_acid_bottle_name	대형 산 병
 item_large_base_bottle_name	대형 염기 병
 item_large_lipobond_bottle_name	대형 리포본드제 병
 item_restricted_chem_pack_name	전문가용 규제 화학 용품
 item_restricted_chem_pack_desc	사용하면 2L N-메틸올 염기 병과 1L 환원제 병을 하나씩 꺼냅니다. 두 병이 놓일 자리를 비워 두세요.
-item_restricted_chem_pack_beta_desc	사용하면 2L N-메틸올 염기 병, 1L 환원제 병과 초석 작은 병 4개를 꺼냅니다. 6개가 놓일 자리를 비워 두세요.
+item_restricted_chem_pack_beta_desc	병 3개를 꺼냅니다: 2L N-메틸올 염기, 1L 환원제, 600mL 초석.
 item_large_precursor_bottle_name	대형 N-메틸올 염기 병
 item_large_reducing_agent_bottle_name	대형 환원제 병
 item_slag_chip_name	슬래그 회수 칩
@@ -105,7 +95,7 @@ item_formula_note_name	{0} 제조법
 note_zyanide_body	1단계: 슬래그 회수\n- 용광로에 슬래그 회수 칩을 끼웁니다. 일반 광석을 제련해 노란 결정 슬래그를 모읍니다.\n2단계: 산 추출\n- 슬래그를 갈고, 가루와 같은 부피의 산을 넣은 뒤 85–95°C로 가열해 노란 결정 추출액을 만듭니다.\n3단계: 전환\n- 45–55°C로 식히고 염기를 넣습니다. 완전히 전환하려면 중화 후 남은 염기가 추출액 부피와 같아야 합니다.\n4단계: 거르기와 증발\n- 코튼 천으로 녹지 않는 찌꺼기를 거릅니다. 증발기에서 혼합물을 말립니다.\n5단계: 압착\n- 화학 완성기에서 자이아나이드 알약을 고릅니다. 알약 하나에 마른 재료 0.6mL가 듭니다.
 note_birth_control_body	1단계: 재료 준비\n- 효모나 슈퍼 효모를 갑니다. 갈아 놓은 밀캡처럼 식물 성분이 든 혼합물을 준비합니다.\n2단계: 발효\n- 식물 성분과 효모 성분을 부피 약 8:1로 섞습니다. 28–40°C로 유지하면 스테로이드 중간체가 됩니다.\n3단계: 전환\n- 같은 용기를 45–55°C로 가열하면 중간체가 피임 성분으로 바뀝니다.\n4단계: 거르기와 증발\n- 일반 정수 필터로 찌꺼기와 남은 효모 성분을 거릅니다. 증발기에서 혼합물을 말립니다.\n5단계: 압착\n- 화학 완성기에서 피임약을 고릅니다. 알약 하나에 마른 재료 0.1mL가 듭니다.
 settings_packing_premium_label	묶음 상품 카운터 할증
-settings_packing_premium_tip	가득 찬 공방 보관함 묶음이나 밀봉 묶음을 팔 때 카운터 가격에 5%를 더합니다. 바로 적용됩니다.
+settings_packing_premium_tip	물건이 든 공방 묶음을 카운터 손님에게 팔 때 제시 가격에 5%를 더합니다. 바로 적용됩니다.
 settings_whole_pack_heat_label	좀도둑 수배도에 묶음 가치 사용
 settings_whole_pack_heat_tip	좀도둑이 새로 가져오는 묶음은 할인 전 기본 가치 합계로 내용물 전체에 게임 수배도 등급 하나를 정합니다. 끄면 물건마다 따로 정합니다.
 settings_warn_restart	게임을 다시 시작해야 적용됩니다
@@ -120,10 +110,7 @@ settings_filter_containers_label	다중 필터 물 용기
 settings_filter_containers_tip	물통(2칸)과 물탱크(3칸)에 필터 칸을 더해, 물을 받거나 부을 때 차례로 거릅니다. {0} 메인 메뉴에서 바꾸면 불러올 때 적용되고, 게임 중에 바꾸면 {1}.
 settings_ras_tank_label	RAS 물탱크 확장
 settings_ras_tank_tip	고철이나 금속 주괴로 RAS 물탱크를 최대 50L까지 늘릴 수 있습니다. 이미 늘린 물탱크는 용량이 유지됩니다. 메인 메뉴에서 바꾸면 불러올 때 적용되고, 게임 중에 바꾸면 {0}.
-settings_double_click_label	더블클릭으로 풀기
-settings_double_click_tip	밀봉 묶음을 더블클릭하면 모두 꺼냅니다. 오른쪽 클릭 후 [사용]을 고르면 꺼내기 창이 열립니다. 새로 만든 일반 묶음도 사용하면 모두 꺼내집니다. 기존 일반 묶음은 원래대로 풀립니다. 바로 적용됩니다.
-settings_sealed_packs_label	묶음 밀봉
-settings_sealed_packs_tip	포장기, 화학 완성기, 방문객에게서 나오는\n새 공방 보관함 묶음에 적용됩니다.\n밀봉 묶음을 사용하면 크기와 수량을 골라 꺼낼 수 있습니다.
+settings_double_click_tip	밀봉 묶음을 더블클릭하면 열지, 안의 물건을 모두 꺼낼지 정합니다.
 settings_discard_empty_label	빈 묶음 버리기
 settings_discard_empty_tip	마지막 물건을 꺼내거나 쓰면 장인 공방 묶음을 자동으로 버립니다. 끄면 빈 묶음이 남습니다. 바로 적용됩니다.
 settings_pack_badge_label	묶음 수량 배지
@@ -244,7 +231,7 @@ pack.artisan_workshop_energy_credit_pack	{item:energy_credit} 블리스터 팩
 pack.artisan_workshop_energy_credit_ext_pack	{item:energy_credit_ext} 블리스터 팩
 pack.artisan_workshop_wine_1_pack	양동이 술 한 궤짝
 pack.artisan_workshop_wine_2_pack	홈브루 와인 상자
-pack.artisan_workshop_wine_counterfeit_pack	글룸베리 와인 상자
+pack.artisan_workshop_wine_counterfeit_pack	가짜 양조 와인 상자
 pack.artisan_workshop_wine_3_pack	테이블 와인 상자
 pack.artisan_workshop_wine_4_pack	리저브 와인 나무 상자
 pack.artisan_workshop_wine_5_pack	빈티지 와인 완충 상자
@@ -265,20 +252,20 @@ guide.text.qs_h1	기계 얻기와 사용법
 guide.text.qs_b1	잭슨 박사가 처음 방문할 때 포장기를 가져옵니다. 놓쳤다면 그의 가게에 가끔 다시 들어옵니다.\n\n왼쪽 투입 칸에 낱개 물건을 넣고, 한 묶음 분량이 되면 [포장]을 누른 뒤 오른쪽 완성품 칸에서 묶음을 꺼내세요. 묶음은 통째로 팔거나, 열어서 낱개로 꺼내거나, 대상에 끌어다 놓아 재료를 하나씩 쓸 수 있습니다.\n\n오른쪽 탭으로 장을 바꾸고, 아래 화살표로 페이지를 넘기세요.
 guide.title.qs_h2	빠른 시작
 guide.text.qs_h2	고정 포장과 혼합 포장
-guide.text.qs_b2	한 종류의 알은 수정 여부와 상관없이 9개씩 상자에 담습니다. 블룸베리는 양동이에 9개, 생선 자투리는 더미에 6개씩 담습니다.\n\n일반 혼합 묶음은 90% 이상 채워야 합니다. 밀봉 묶음은 차지한 칸 수로 셉니다.\n\n두 묶음 모두 나사·전선·프린터 플라스틱은 24개, 전자 부품·총기 부품·고철·일반 광석·잡동사니·금속 주괴는 12개가 들어갑니다.
+guide.text.qs_b2	한 종류의 알은 수정 여부와 상관없이 9개씩 상자에 담습니다. 블룸베리는 양동이에 9개, 생선 자투리는 더미에 6개씩 담습니다.\n\n생고기, 필레 같은 묶음은 차지한 칸 수로 용량을 셉니다. [가득 찬 묶음만 출력]은 90% 이상 채워야 합니다.\n\n묶음 하나에 나사·전선·프린터 플라스틱은 24개, 전자 부품·총기 부품·고철·일반 광석·잡동사니·금속 주괴는 12개가 들어갑니다.
 guide.text.qs_h3	용기째 넣기와 제작
 guide.text.qs_b3	정수 알약과 수질 검사지는 게임 기본 약병이나 검사 키트에 든 채로 넣을 수 있습니다. 비워진 원래 용기는 자동으로 치워집니다.\n\n일반 정수 필터 6개를 합치면 다시 나눌 수 없는 대형 정수 필터 하나가 되며, 필터 칸에 바로 끼울 수 있습니다.
 guide.title.st_intro	포장 방식
 guide.text.st_intro	Esc → 옵션 → 장인 공방. 메뉴 옵션은 [적용]을 눌러야 반영됩니다.
 guide.text.st_op_h	조작
-guide.text.st_1	· 새 묶음 더블클릭으로 풀기 (끔)
-guide.text.st_1b	일반 묶음은 물건을 하나씩 꺼내는 창이 열립니다.\n켜면 새로 만든 보관함 묶음은 더블클릭할 때 모두 꺼내지고, 기존 묶음은 원래대로 동작합니다. 묶음이 그대로 있으면 인벤토리 자리를 비우고 다시 해 보세요.
+guide.text.st_1	· 묶음 더블클릭 (기본: 묶음 열기)
+guide.text.st_1b	기본으로 밀봉 묶음을 더블클릭하면 물건을 꺼내거나 넣을 수 있습니다. [사용]은 하나를, [꺼내기]는 모두 꺼냅니다.\n[모두 꺼내기]를 고르면 더블클릭으로 전부 꺼냅니다. 인벤토리에 안 들어가는 물건은 안에 남으니, 자리를 비우고 나머지를 꺼내세요.
 guide.text.st_2	· 빈 묶음 버리기 (켬)
-guide.text.st_2b	마지막 물건을 꺼내거나 쓰면 빈 공방 묶음을 자동으로 치웁니다.\n끄면 빈 묶음을 남겨 다시 쓸 수 있습니다.
+guide.text.st_2b	빈 밀봉 묶음은 자동으로 치워집니다. 창이 열려 있으면 닫을 때까지 남아 있습니다.\n이 설정은 복권 묶음 같은 보관함 묶음에만 적용됩니다.
 guide.title.st_opt_h	포장 방식
 guide.text.st_opt_h	성능 옵션
-guide.text.st_3	· 묶음 밀봉 (켬)
-guide.text.st_3b	[자동 포장] 아래에서 전환합니다. 물건 하나로 밀봉 묶음을 시작하고, 덜 찬 묶음은 완성품 칸에서 다시 채웁니다. 사용하면 크기와 수량을 골라 꺼냅니다. [같은 크기만 채우기]는 칸 묶음을 같은 물건으로만 채웁니다.
+guide.text.st_3	· 밀봉 묶음
+guide.text.st_3b	밀봉을 지원하는 제조법은 항상 밀봉 묶음을 만듭니다. 덜 찬 묶음은 완성품 칸에서 채우거나 물건을 위에 떨어뜨려 채웁니다. [같은 크기만 채우기]는 칸 묶음을 같은 물건·같은 크기로만 채웁니다. 조건에 맞는 예전 일반 묶음은 세이브를 불러올 때 바뀝니다.
 guide.text.st_4	· 보관함 툴팁 가치 최적화 (끔 · 성능)
 guide.text.st_4b	보관함 가치 툴팁을 저장해 두어, 묶음·냉장고·보관함에 마우스를 올릴 때 끊김을 줄입니다.
 guide.text.st_5	· 보관함 가치 필요할 때만 계산 (끔 · 성능)
@@ -292,18 +279,18 @@ guide.text.ot_b1	· 화학 완성기 묶음 제조법 (켬)\n게임 기본 [완�
 guide.text.ot_h2	세이브 불러오기 전 (모두 끔, 게임 중엔 재시작)
 guide.text.ot_b2	· 최상 순도 등급\n순도 100% 의약품과 내린 커피가 「최상 순도」(가치 +250%, 사치품 태그)를 받을 수 있습니다.\n\n· 자이아나이드 알약·피임약 제조\n두 제조 과정과 제조법 쪽지를 켭니다. 끄기 전에 관련 물건과 액체를 정리하세요.\n\n· 다중 필터 물 용기\n물통에 필터 칸 2개, 물탱크에 3개를 더합니다. 끄기 전에 필터를 빼세요.\n\n· RAS 물탱크 확장\n고철이나 금속 주괴로 RAS 물탱크를 최대 50L까지 늘립니다. 꺼도 늘린 용량은 유지됩니다.
 guide.title.toc_intro	목차
-guide.text.toc_intro	분류를 고르면 그 첫 페이지로 갑니다. 아래 화살표로 넘겨 봐도 됩니다.\n배지는 예시 재료의 개수이고, MAX는 최대치입니다. 혼합 묶음은 모양과 크기에 따라 달라집니다.
+guide.text.toc_intro	분류를 고르면 그 첫 페이지로 갑니다. 아래 화살표로 넘겨 봐도 됩니다.\n파란색은 물건 개수, 빨간 격자는 전체 칸 수입니다. 중괄호로 묶인 물건은 따로 포장하거나 섞을 수 있습니다.
 guide.text.toc_lbl_sec_original	1. 공방 전용 물건
 guide.text.toc_lbl_sec_vanilla	2. 게임 물건 제조법
 guide.text.toc_lbl_sec_food	3. 음식 (17)
 guide.text.toc_lbl_sec_drinks	4. 음료 (13)
 guide.text.toc_lbl_sec_produce	5. 농산물 (8)
 guide.text.toc_lbl_sec_farming	6. 농사·양조 (11)
-guide.text.toc_lbl_sec_household	7. 생활용품 (8)
-guide.text.toc_lbl_sec_water	8. 정수 용품 (4)
+guide.text.toc_lbl_sec_household	7. 생활용품 (10)
+guide.text.toc_lbl_sec_water	8. 정수 용품 (5)
 guide.text.toc_lbl_sec_medical	9. 의료 (23)
-guide.text.toc_lbl_sec_industrial	10. 산업 재료 (16)
-guide.text.toc_lbl_sec_weapons	11. 무기·탄약 (16)
+guide.text.toc_lbl_sec_industrial	10. 산업 재료 (17)
+guide.text.toc_lbl_sec_weapons	11. 무기·탄약 (28)
 guide.title.orig_txt	1. 공방 전용 물건
 guide.text.orig_txt	· 포장기: 잭슨 박사가 처음 방문할 때 가져옵니다. 놓쳤다면 그의 가게에 가끔 다시 들어옵니다.\n· 커피: 화학 완성기에서 고른 뒤 [공방 제작]을 쓰세요. 200mL 한 잔에 물 5, 카페인 3 비율의 젖은 혼합물입니다.\n· 대형 정수 필터: 일반 정수 필터 6개로 만듭니다(나눌 수 없음). 최대 내구도 9배(3600)이며, 쓰던 필터는 비율대로 반영됩니다.\n· 슬래그 회수 칩과 노란 결정 슬래그(약품 제조 옵션 필요): 잭슨의 가게에서 칩을 사서 용광로에 끼우면 일반 광석에서 슬래그를 회수합니다.
 guide.title.van_note	2. 게임 물건 제조법
@@ -337,7 +324,50 @@ guide.title.aw_sec_industrial_p1_img	10. 산업 재료 (1/4)
 guide.title.aw_sec_industrial_p2_img	10. 산업 재료 (2/4)
 guide.title.aw_sec_industrial_p3_img	10. 산업 재료 (3/4)
 guide.title.aw_sec_industrial_p4_img	10. 산업 재료 (4/4)
-guide.title.aw_sec_weapons_p1_img	11. 무기·탄약 (1/4)
-guide.title.aw_sec_weapons_p2_img	11. 무기·탄약 (2/4)
-guide.title.aw_sec_weapons_p3_img	11. 무기·탄약 (3/4)
-guide.title.aw_sec_weapons_p4_img	11. 무기·탄약 (4/4)
+guide.title.aw_sec_weapons_p1_img	11. 무기·탄약 (1/6)
+guide.title.aw_sec_weapons_p2_img	11. 무기·탄약 (2/6)
+guide.title.aw_sec_weapons_p3_img	11. 무기·탄약 (3/6)
+guide.title.aw_sec_weapons_p4_img	11. 무기·탄약 (4/6)
+item_self_cleaning_filter_desc	고급 필터 6개를 합친 것입니다. 내구도 9배이며, 끼워 둔 동안 주기마다 내구도가 회복됩니다. 다시 나눌 수 없습니다.
+item_large_sulfur_bottle_name	대형 황 병
+item_large_catalytic_culture_bottle_name	대형 촉매 배양액 병
+item_large_saltpeter_bottle_name	대형 초석 병
+pack.artisan_workshop_pack_condom_pack	{item:pack_condom} 한 상자
+pack.artisan_workshop_shotgun_ammo_pack	{item:shotgun_ammo} 상자
+pack.artisan_workshop_shotgun_ammo_p_pack	{item:shotgun_ammo_p} 상자
+pack.artisan_workshop_shotgun_ammo_nl_pack	{item:shotgun_ammo_nl} 상자
+pack.artisan_workshop_casing_box_25_pack	{item:casing_box_25} 상자
+pack.artisan_workshop_projectile_25_pack	{item:projectile_25} 상자
+pack.artisan_workshop_projectile_25_ap_pack	{item:projectile_25_ap} 상자
+pack.artisan_workshop_projectile_25_nl_pack	{item:projectile_25_nl} 상자
+pack.artisan_workshop_projectile_25_ab_pack	{item:projectile_25_ab} 상자
+pack.artisan_workshop_grenade_ammo_pack	{item:grenade_ammo} 궤짝
+pack.artisan_workshop_grenade_ammo_p_pack	{item:grenade_ammo_p} 궤짝
+pack.artisan_workshop_grenade_ammo_nl_pack	{item:grenade_ammo_nl} 궤짝
+pack.artisan_workshop_grenade_ammo_s_pack	{item:grenade_ammo_s} 궤짝
+pack.artisan_workshop_blank_keycard_pack	키카드 지갑
+pack.artisan_workshop_self_cleaning_filter	일체형 자가 세척 필터
+pack.artisan_workshop_glass_shard_pack	깨진 유리 자루
+settings_double_click_choice_label	묶음 더블클릭
+settings_double_click_open	묶음 열기
+settings_double_click_unpack	모두 꺼내기
+settings_section_content	공방 추가 요소
+settings_section_packaging	물건 포장
+settings_section_pricing	가격 계산
+settings_section_performance	게임 최적화
+guide.text.mix_raw_meat	아무 생고기
+guide.text.mix_large_fish_fillet	아무 생선 필레
+guide.text.mix_eel_fillet	아무 장어 필레
+guide.text.mix_nutrifruit	아무 뉴트리프루트
+guide.text.mix_fillerweed	아무 필러위드
+guide.text.mix_kotton_fiber	아무 코튼 섬유
+guide.text.mix_meal_cap	먹을 수 있는 버섯
+guide.text.mix_dream_cap	먹을 수 없는 드림캡
+guide.text.mix_feces_medium	아무 동물 배설물
+guide.text.mix_blank_keycard	아무 키카드
+guide.text.mix_mag_10mm	아무 탄창
+guide.text.mix_rds	레일·총열 하부
+guide.text.mix_stock	개머리판·총열
+guide.text.mix_internal_springs	특수 부품
+guide.title.aw_sec_weapons_p5_img	11. 무기·탄약 (5/6)
+guide.title.aw_sec_weapons_p6_img	11. 무기·탄약 (6/6)

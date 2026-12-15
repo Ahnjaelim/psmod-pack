@@ -47,7 +47,7 @@ internal static class WindowFollow
 				return;
 			}
 			ItemMouseDragHandler current = ItemMouseDragHandler.current;
-			if ((Object)(object)current == (Object)null)
+			if (current == null)
 			{
 				return;
 			}
@@ -178,20 +178,6 @@ internal static class WindowFollow
 
 	private static void FollowWindow(PixelWindow window)
 	{
-		//IL_00c2: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00d7: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00dc: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00fb: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0100: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00e7: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0122: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0127: Unknown result type (might be due to invalid IL or missing references)
-		//IL_010c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0111: Unknown result type (might be due to invalid IL or missing references)
-		//IL_014e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0155: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0133: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0138: Unknown result type (might be due to invalid IL or missing references)
 		if (window == null || !window.IsVisible())
 		{
 			return;
@@ -212,13 +198,13 @@ internal static class WindowFollow
 			return;
 		}
 		GameItemElement val2 = (GameItemElement)(object)((val is GameItemElement) ? val : null);
-		if (val2 == null || (Object)(object)val2.middle == (Object)null || !((Component)val2.handler).gameObject.activeInHierarchy || (Object)(object)window.rectTransform == (Object)null || (Object)(object)((Transform)window.rectTransform).parent == (Object)null)
+		if (val2 == null || val2.middle == null || !((Component)val2.handler).gameObject.activeInHierarchy || window.rectTransform == null || ((Transform)window.rectTransform).parent == null)
 		{
 			return;
 		}
 		Transform parent = ((Transform)window.rectTransform).parent;
 		RectTransform val3 = (RectTransform)(object)((parent is RectTransform) ? parent : null);
-		if (!((Object)(object)val3 == (Object)null) && GetItemScreenRect(val2, val3, out var min, out var max))
+		if (!(val3 == null) && GetItemScreenRect(val2, val3, out var min, out var max))
 		{
 			float num = window.widthPixels;
 			float num2 = max.x + 1f;
@@ -256,7 +242,7 @@ internal static class WindowFollow
 		try
 		{
 			GameItemElement val = (GameItemElement)(object)((item is GameItemElement) ? item : null);
-			return val != null && (Object)(object)val.handler != (Object)null && ((Component)val.handler).gameObject.activeInHierarchy;
+			return val != null && val.handler != null && ((Component)val.handler).gameObject.activeInHierarchy;
 		}
 		catch
 		{
@@ -266,26 +252,6 @@ internal static class WindowFollow
 
 	private static bool GetItemScreenRect(GameItemElement element, RectTransform parent, out Vector2 min, out Vector2 max)
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0011: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0035: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0041: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0066: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0071: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0078: Unknown result type (might be due to invalid IL or missing references)
-		//IL_007d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_007e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0083: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0055: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0056: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005d: Unknown result type (might be due to invalid IL or missing references)
 		min = Vector2.zero;
 		max = Vector2.zero;
 		try

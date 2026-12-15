@@ -12,16 +12,6 @@ public class QoLTabInputHandler : InputActionHandler
 
 	public static void RefreshKeys()
 	{
-		//IL_000a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0010: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0015: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0016: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0024: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0027: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0028: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0030: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			Keys.Clear();
@@ -54,10 +44,9 @@ public class QoLTabInputHandler : InputActionHandler
 
 	protected override void OnEventPress(ISet<KeyCode> keysPressed)
 	{
-		//IL_0050: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
-			if (keysPressed != null && keysPressed.Count != 0 && ModSettings.TabSwitchKeys && (!((Object)(object)StoreUIManager.Instance != (Object)null) || !StoreUIManager.IsAnyTyping()) && !KeyBindHelper.SuppressHotkeys)
+			if (keysPressed != null && keysPressed.Count != 0 && ModSettings.TabSwitchKeys && (!(StoreUIManager.Instance != null) || !StoreUIManager.IsAnyTyping()) && !KeyBindHelper.SuppressHotkeys)
 			{
 				MachineryTabs lastTabs = TabSwitcher.LastTabs;
 				if (lastTabs != null && lastTabs.count > 1)

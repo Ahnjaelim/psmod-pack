@@ -21,7 +21,7 @@ internal static class PatchWindowFollow
 	{
 		try
 		{
-			if (!((Object)(object)__instance == (Object)null))
+			if (!(__instance == null))
 			{
 				WindowFollow.OnDragEnd(__instance.GetCurrentItem());
 			}

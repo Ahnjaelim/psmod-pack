@@ -37,7 +37,7 @@ internal static class WindowSnap
 		try
 		{
 			ItemMouseDragHandler current = ItemMouseDragHandler.current;
-			if ((Object)(object)current != (Object)null && current.IsDraggingItem)
+			if (current != null && current.IsDraggingItem)
 			{
 				return;
 			}
@@ -56,7 +56,7 @@ internal static class WindowSnap
 	{
 		try
 		{
-			return window != null && window.IsVisible() && window.hasTitle && (Object)(object)window.rectTransform != (Object)null;
+			return window != null && window.IsVisible() && window.hasTitle && window.rectTransform != null;
 		}
 		catch
 		{
@@ -73,7 +73,7 @@ internal static class WindowSnap
 		try
 		{
 			WindowsHandler current = WindowsHandler.current;
-			if ((Object)(object)current == (Object)null || current.visibleWindows == null)
+			if (current == null || current.visibleWindows == null)
 			{
 				return false;
 			}
@@ -128,7 +128,7 @@ internal static class WindowSnap
 		}
 		try
 		{
-			return other.IsVisible() && other.hasTitle && (Object)(object)other.rectTransform != (Object)null;
+			return other.IsVisible() && other.hasTitle && other.rectTransform != null;
 		}
 		catch
 		{
@@ -138,21 +138,10 @@ internal static class WindowSnap
 
 	private static bool TryGetScreenRect(PixelWindow window, out ScreenRect rect)
 	{
-		//IL_0028: Unknown result type (might be due to invalid IL or missing references)
-		//IL_002d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0043: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00d0: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00d5: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00da: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00dd: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00ec: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00fc: Unknown result type (might be due to invalid IL or missing references)
-		//IL_010c: Unknown result type (might be due to invalid IL or missing references)
 		rect = default(ScreenRect);
 		try
 		{
-			if (window == null || (Object)(object)window.rectTransform == (Object)null)
+			if (window == null || window.rectTransform == null)
 			{
 				return false;
 			}
@@ -166,17 +155,17 @@ internal static class WindowSnap
 					goto IL_0087;
 				}
 			}
-			if (!GeometryCache.TryGetValue(window, out value) || (Object)(object)value == (Object)null)
+			if (!GeometryCache.TryGetValue(window, out value) || value == null)
 			{
 				value = FindLargestRect(window);
-				if ((Object)(object)value != (Object)null)
+				if (value != null)
 				{
 					GeometryCache[window] = value;
 				}
 			}
 			goto IL_0087;
 			IL_0087:
-			if ((Object)(object)value == (Object)null)
+			if (value == null)
 			{
 				return false;
 			}
@@ -214,13 +203,9 @@ internal static class WindowSnap
 
 	private static RectTransform FindLargestRect(PixelWindow window)
 	{
-		//IL_005d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0062: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0072: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
-			if (window == null || (Object)(object)window.handler == (Object)null)
+			if (window == null || window.handler == null)
 			{
 				return null;
 			}
@@ -229,7 +214,7 @@ internal static class WindowSnap
 			float num = 0f;
 			foreach (RectTransform val in componentsInChildren)
 			{
-				if (!((Object)(object)val == (Object)null) && !((Object)(object)val == (Object)(object)window.handler.rectTransform))
+				if (!(val == null) && !(val == window.handler.rectTransform))
 				{
 					Rect rect = val.rect;
 					float width = rect.width;
@@ -264,11 +249,10 @@ internal static class WindowSnap
 
 	private static Camera GetCamera(PixelWindow window)
 	{
-		//IL_0017: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			Canvas componentInParent = ((Component)window.handler).GetComponentInParent<Canvas>(true);
-			if ((Object)(object)componentInParent != (Object)null && (int)componentInParent.renderMode != 0)
+			if (componentInParent != null && (int)componentInParent.renderMode != 0)
 			{
 				return componentInParent.worldCamera;
 			}
@@ -281,21 +265,13 @@ internal static class WindowSnap
 
 	private static void ApplyDelta(PixelWindow window, float dx, float dy)
 	{
-		//IL_0037: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0041: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0049: Unknown result type (might be due to invalid IL or missing references)
-		//IL_004e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0054: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005f: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
-			if (window != null && !((Object)(object)window.rectTransform == (Object)null))
+			if (window != null && !(window.rectTransform == null))
 			{
 				Transform parent = ((Transform)window.rectTransform).parent;
 				RectTransform val = (RectTransform)(object)((parent is RectTransform) ? parent : null);
-				if (!((Object)(object)val == (Object)null))
+				if (!(val == null))
 				{
 					Vector3 val2 = ((Transform)val).InverseTransformVector(new Vector3(dx, dy, 0f));
 					RectTransform rectTransform = window.rectTransform;

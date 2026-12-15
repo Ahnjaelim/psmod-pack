@@ -32,7 +32,7 @@ internal static class CommissaryVoucher
 		}
 		try
 		{
-			if ((Object)(object)scroll == (Object)null || (Object)(object)scroll.content == (Object)null || location == null || location.Id != "commissary")
+			if (scroll == null || scroll.content == null || location == null || location.Id != "commissary")
 			{
 				return;
 			}
@@ -40,7 +40,7 @@ internal static class CommissaryVoucher
 			if (instance != null && instance.commissaryData != null)
 			{
 				TMP_FontAsset val = ResolveFont();
-				if (!((Object)(object)val == (Object)null))
+				if (!(val == null))
 				{
 					RectTransform content = scroll.content;
 					AppendVoucherLabel((Transform)(object)content, val, instance.commissaryData.redeemedCredit);
@@ -56,13 +56,9 @@ internal static class CommissaryVoucher
 
 	private static void AppendVoucherLabel(Transform parent, TMP_FontAsset font, int balance)
 	{
-		//IL_0043: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0048: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0055: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006f: Unknown result type (might be due to invalid IL or missing references)
 		Transform val = parent.Find("PenQoL_CommissaryVoucher");
-		TextMeshProUGUI val2 = (((Object)(object)val != (Object)null) ? ((Component)val).GetComponent<TextMeshProUGUI>() : null);
-		if ((Object)(object)val2 == (Object)null)
+		TextMeshProUGUI val2 = ((val != null) ? ((Component)val).GetComponent<TextMeshProUGUI>() : null);
+		if (val2 == null)
 		{
 			GameObject val3 = new GameObject("PenQoL_CommissaryVoucher", new Type[1] { typeof(RectTransform) });
 			val3.transform.SetParent(parent, false);
@@ -84,10 +80,6 @@ internal static class CommissaryVoucher
 
 	private static void AppendQuotaGrid(Transform parent, TMP_FontAsset font, List<CommissaryItemData> items)
 	{
-		//IL_0124: Unknown result type (might be due to invalid IL or missing references)
-		//IL_012a: Expected O, but got Unknown
-		//IL_014b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0161: Unknown result type (might be due to invalid IL or missing references)
 		if (items == null || items.Count == 0)
 		{
 			return;
@@ -109,20 +101,20 @@ internal static class CommissaryVoucher
 		if (num <= 0)
 		{
 			Transform val = parent.Find("PenQoL_CommissaryQuotaGrid");
-			if ((Object)(object)val != (Object)null)
+			if (val != null)
 			{
-				Object.Destroy((Object)(object)((Component)val).gameObject);
+				Object.Destroy(((Component)val).gameObject);
 			}
 			return;
 		}
 		Transform val2 = parent.Find("PenQoL_CommissaryQuotaGrid");
 		GameObject val3;
 		GridLayoutGroup val4;
-		if ((Object)(object)val2 != (Object)null)
+		if (val2 != null)
 		{
 			for (int num2 = val2.childCount - 1; num2 >= 0; num2--)
 			{
-				Object.Destroy((Object)(object)((Component)val2.GetChild(num2)).gameObject);
+				Object.Destroy(((Component)val2.GetChild(num2)).gameObject);
 			}
 			val3 = ((Component)val2).gameObject;
 			val4 = val3.GetComponent<GridLayoutGroup>();
@@ -142,7 +134,7 @@ internal static class CommissaryVoucher
 		int num3 = (num + 4 - 1) / 4;
 		float num4 = (float)num3 * 36f + (float)Math.Max(0, num3 - 1) * 4f;
 		LayoutElement val5 = val3.GetComponent<LayoutElement>();
-		if ((Object)(object)val5 == (Object)null)
+		if (val5 == null)
 		{
 			val5 = val3.AddComponent<LayoutElement>();
 		}
@@ -156,27 +148,11 @@ internal static class CommissaryVoucher
 
 	private static void BuildCell(Transform parent, TMP_FontAsset font, CommissaryItemData item)
 	{
-		//IL_0023: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0029: Expected O, but got Unknown
-		//IL_0120: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0125: Unknown result type (might be due to invalid IL or missing references)
-		//IL_014f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0190: Unknown result type (might be due to invalid IL or missing references)
-		//IL_019b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00ab: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00c0: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00d5: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00ea: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00fe: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01ba: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01c4: Unknown result type (might be due to invalid IL or missing references)
 		GameObject val = new GameObject("Item_" + item.identifier, new Type[1] { typeof(RectTransform) });
 		val.transform.SetParent(parent, false);
 		bool flag = false;
 		Sprite val2 = ResolveIcon(item.identifier);
-		if ((Object)(object)val2 != (Object)null)
+		if (val2 != null)
 		{
 			flag = true;
 			GameObject val3 = new GameObject("Icon", new Type[1] { typeof(RectTransform) });
@@ -251,7 +227,7 @@ internal static class CommissaryVoucher
 				}
 			}
 		}
-		if ((Object)(object)value2 == (Object)null)
+		if (value2 == null)
 		{
 			value2 = RenderHandler.unknownSprite;
 		}
@@ -262,7 +238,7 @@ internal static class CommissaryVoucher
 	private static TMP_FontAsset ResolveFont()
 	{
 		FontLoader instance = FontLoader.Instance;
-		if ((Object)(object)instance == (Object)null)
+		if (instance == null)
 		{
 			return null;
 		}
@@ -275,11 +251,11 @@ internal static class CommissaryVoucher
 		{
 		}
 		TMP_FontAsset val = ((!string.IsNullOrEmpty(text) && text.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) ? instance.simplifiedChineseFont : instance.notoSans);
-		if ((Object)(object)val == (Object)null)
+		if (val == null)
 		{
 			val = instance.notoSans;
 		}
-		if ((Object)(object)val == (Object)null)
+		if (val == null)
 		{
 			val = instance.simplifiedChineseFont;
 		}

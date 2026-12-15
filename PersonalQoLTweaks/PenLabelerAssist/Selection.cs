@@ -27,7 +27,7 @@ internal static class Selection
 		try
 		{
 			ItemMultiSelectHandler current = ItemMultiSelectHandler.current;
-			if ((Object)(object)current == (Object)null)
+			if (current == null)
 			{
 				return false;
 			}
@@ -57,7 +57,7 @@ internal static class Selection
 		try
 		{
 			ItemMultiSelectHandler current = ItemMultiSelectHandler.current;
-			if ((Object)(object)current == (Object)null || !current.HasSelection)
+			if (current == null || !current.HasSelection)
 			{
 				return list;
 			}
@@ -87,7 +87,7 @@ internal static class Selection
 	{
 		try
 		{
-			if ((Object)(object)handler == (Object)null || item == null)
+			if (handler == null || item == null)
 			{
 				return false;
 			}
@@ -170,8 +170,8 @@ internal static class Selection
 			_selectedField = AccessTools.Field(typeof(ItemMultiSelectHandler), "selectedItems");
 			_selectedHomesField = AccessTools.Field(typeof(ItemMultiSelectHandler), "selectedHomes");
 			_stateField = AccessTools.Field(typeof(ItemMultiSelectHandler), "state");
-			_refreshHighlightMethod = AccessTools.Method(typeof(ItemMultiSelectHandler), "RefreshSelectionHighlight", Type.EmptyTypes, (Type[])null);
-			_clearSelectionMethod = AccessTools.Method(typeof(ItemMultiSelectHandler), "ClearSelection", Type.EmptyTypes, (Type[])null);
+			_refreshHighlightMethod = AccessTools.Method(typeof(ItemMultiSelectHandler), "RefreshSelectionHighlight", Type.EmptyTypes);
+			_clearSelectionMethod = AccessTools.Method(typeof(ItemMultiSelectHandler), "ClearSelection", Type.EmptyTypes);
 			if (_stateField != null)
 			{
 				_stateIdle = Enum.Parse(_stateField.FieldType, "Idle");

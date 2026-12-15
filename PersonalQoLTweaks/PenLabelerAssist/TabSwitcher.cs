@@ -19,7 +19,7 @@ internal static class TabSwitcher
 			}
 			try
 			{
-				if ((Object)(object)_lastTabs.handler == (Object)null || _lastTabs.count <= 1)
+				if (_lastTabs.handler == null || _lastTabs.count <= 1)
 				{
 					_lastTabs = null;
 					return null;
@@ -46,14 +46,14 @@ internal static class TabSwitcher
 	{
 		try
 		{
-			if (window == null || (Object)(object)window.handler == (Object)null)
+			if (window == null || window.handler == null)
 			{
 				return;
 			}
 			TreeNodeRender[] componentsInChildren = ((Component)window.handler).GetComponentsInChildren<TreeNodeRender>(true);
 			foreach (TreeNodeRender val in componentsInChildren)
 			{
-				if (!((Object)(object)val == (Object)null))
+				if (!(val == null))
 				{
 					PixelElement element = val.element;
 					MachineryTabs val2 = (MachineryTabs)(object)((element is MachineryTabs) ? element : null);
@@ -73,13 +73,11 @@ internal static class TabSwitcher
 
 	public static void Ensure()
 	{
-		//IL_002d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0037: Expected O, but got Unknown
 		try
 		{
-			if (!((Object)(object)_handlerObject != (Object)null))
+			if (!(_handlerObject != null))
 			{
-				if ((Object)(object)InputActionManager.current == (Object)null)
+				if (InputActionManager.current == null)
 				{
 					Log.Debug("tab switch: input manager not ready");
 					return;
@@ -99,9 +97,9 @@ internal static class TabSwitcher
 	{
 		try
 		{
-			if ((Object)(object)_handlerObject != (Object)null)
+			if (_handlerObject != null)
 			{
-				Object.Destroy((Object)(object)_handlerObject);
+				Object.Destroy(_handlerObject);
 			}
 		}
 		catch

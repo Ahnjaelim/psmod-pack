@@ -80,19 +80,8 @@ internal static class TabDropChooser
 		}
 	}
 
-	public unsafe static void OnDragFrame()
+	public static void OnDragFrame()
 	{
-		//IL_0018: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0022: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0043: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0030: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0090: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0038: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00ae: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00af: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0085: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0100: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			if (!_enabled || !IsDraggingAny())
@@ -101,7 +90,7 @@ internal static class TabDropChooser
 				return;
 			}
 			Vector2 val = (Vector2)(Input.mousePosition);
-			if ((Object)(object)_root != (Object)null && IsInsideRoot(val))
+			if (_root != null && IsInsideRoot(val))
 			{
 				UpdateHover(val);
 				return;
@@ -109,7 +98,7 @@ internal static class TabDropChooser
 			CachedContainer cachedContainer = FindCachedContainer(val);
 			if (cachedContainer != null)
 			{
-				if (cachedContainer.Tabs != _tabs || cachedContainer.Owner != _ownerItem || (Object)(object)_root == (Object)null)
+				if (cachedContainer.Tabs != _tabs || cachedContainer.Owner != _ownerItem || _root == null)
 				{
 					Show(cachedContainer.Tabs, cachedContainer.Owner);
 				}
@@ -124,7 +113,7 @@ internal static class TabDropChooser
 				{
 					_loggedNoTabs = true;
 					Vector2 val3 = val;
-					Log.Debug("tab chooser: no multi-tab container at " + ((object)(*(Vector2*)(&val3))/*cast due to .constrained prefix*/).ToString());
+					Log.Debug("tab chooser: no multi-tab container at " + val3.ToString());
 				}
 				Hide();
 			}
@@ -132,7 +121,7 @@ internal static class TabDropChooser
 			{
 				_loggedNoTabs = false;
 				RememberContainer(val2, ownerItem);
-				if (val2 != _tabs || ownerItem != _ownerItem || (Object)(object)_root == (Object)null)
+				if (val2 != _tabs || ownerItem != _ownerItem || _root == null)
 				{
 					Show(val2, ownerItem);
 				}
@@ -148,8 +137,6 @@ internal static class TabDropChooser
 
 	public static bool TryGetDropInventory(Vector2 screenPosition, out GameInventory inventory)
 	{
-		//IL_0037: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0043: Unknown result type (might be due to invalid IL or missing references)
 		inventory = null;
 		try
 		{
@@ -157,7 +144,7 @@ internal static class TabDropChooser
 			{
 				return false;
 			}
-			if ((Object)(object)_root == (Object)null || _tabs == null)
+			if (_root == null || _tabs == null)
 			{
 				return false;
 			}
@@ -200,7 +187,7 @@ internal static class TabDropChooser
 			{
 				return false;
 			}
-			if (target == null || _ownerItem != target || _tabs == null || (Object)(object)_root == (Object)null)
+			if (target == null || _ownerItem != target || _tabs == null || _root == null)
 			{
 				return false;
 			}
@@ -219,11 +206,11 @@ internal static class TabDropChooser
 
 	public static void Hide()
 	{
-		if ((Object)(object)_root != (Object)null)
+		if (_root != null)
 		{
 			try
 			{
-				Object.Destroy((Object)(object)((Component)_root).gameObject);
+				Object.Destroy(((Component)_root).gameObject);
 			}
 			catch
 			{
@@ -238,14 +225,13 @@ internal static class TabDropChooser
 
 	private static bool IsDraggingAny()
 	{
-		bool num = (Object)(object)ItemMouseDragHandler.current != (Object)null && ItemMouseDragHandler.current.IsDraggingItem;
-		bool flag = (Object)(object)ItemMultiSelectHandler.current != (Object)null && ItemMultiSelectHandler.current.IsGroupDragging;
+		bool num = ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem;
+		bool flag = ItemMultiSelectHandler.current != null && ItemMultiSelectHandler.current.IsGroupDragging;
 		return num || flag;
 	}
 
 	private static CachedContainer FindCachedContainer(Vector2 screenPosition)
 	{
-		//IL_0027: Unknown result type (might be due to invalid IL or missing references)
 		for (int i = 0; i < CachedContainers.Count; i++)
 		{
 			CachedContainer cachedContainer = CachedContainers[i];
@@ -289,30 +275,30 @@ internal static class TabDropChooser
 		cachedContainer.Owner = owner;
 		List<RectTransform> list = new List<RectTransform>();
 		RectTransform val = FindTarget(tabs, owner);
-		if ((Object)(object)val != (Object)null)
+		if (val != null)
 		{
 			list.Add(val);
 		}
 		GameItemElement val2 = (GameItemElement)(object)((owner is GameItemElement) ? owner : null);
 		if (val2 != null)
 		{
-			if ((Object)(object)val2.middle != (Object)null && (Object)(object)val2.middle.rectTransform != (Object)null)
+			if (val2.middle != null && val2.middle.rectTransform != null)
 			{
 				list.Add(val2.middle.rectTransform);
 			}
-			if ((Object)(object)val2.handler != (Object)null)
+			if (val2.handler != null)
 			{
 				list.Add(val2.handler.rectTransform);
 			}
 		}
-		if ((Object)(object)tabs.handler != (Object)null)
+		if (tabs.handler != null)
 		{
 			list.Add(tabs.handler.rectTransform);
 		}
 		List<RectTransform> list2 = new List<RectTransform>();
 		for (int j = 0; j < list.Count; j++)
 		{
-			if ((Object)(object)list[j] != (Object)null && !list2.Contains(list[j]))
+			if (list[j] != null && !list2.Contains(list[j]))
 			{
 				list2.Add(list[j]);
 			}
@@ -327,25 +313,19 @@ internal static class TabDropChooser
 
 	private static MachineryTabs FindTabsAt(Vector2 screenPosition, out GameItem ownerItem)
 	{
-		//IL_0003: Unknown result type (might be due to invalid IL or missing references)
 		ownerItem = null;
 		return FindTabsByRaycast(screenPosition, out ownerItem);
 	}
 
 	private static MachineryTabs FindTabsByRaycast(Vector2 screenPosition, out GameItem ownerItem)
 	{
-		//IL_002f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0039: Expected O, but got Unknown
-		//IL_003e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0068: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006d: Unknown result type (might be due to invalid IL or missing references)
 		ownerItem = null;
 		EventSystem current = EventSystem.current;
-		if ((Object)(object)current == (Object)null)
+		if (current == null)
 		{
 			return null;
 		}
-		if (_raycastEventData == null || (Object)(object)_raycastEventSystem != (Object)(object)current)
+		if (_raycastEventData == null || _raycastEventSystem != current)
 		{
 			_raycastEventSystem = current;
 			_raycastEventData = new PointerEventData(current);
@@ -357,12 +337,12 @@ internal static class TabDropChooser
 		{
 			RaycastResult val = RaycastResults[i];
 			GameObject gameObject = val.gameObject;
-			if ((Object)(object)gameObject == (Object)null)
+			if (gameObject == null)
 			{
 				continue;
 			}
 			TreeNodeRender component = gameObject.GetComponent<TreeNodeRender>();
-			if ((Object)(object)component == (Object)null)
+			if (component == null)
 			{
 				continue;
 			}
@@ -418,17 +398,15 @@ internal static class TabDropChooser
 
 	private static MachineryTabs FindTabsInVisibleWindows(Vector2 screenPosition)
 	{
-		//IL_00cb: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00d4: Unknown result type (might be due to invalid IL or missing references)
 		WindowsHandler current = WindowsHandler.current;
-		if ((Object)(object)current == (Object)null || current.visibleWindows == null)
+		if (current == null || current.visibleWindows == null)
 		{
 			return null;
 		}
 		for (int i = 0; i < current.visibleWindows.Count; i++)
 		{
 			PixelWindow val = current.visibleWindows[i];
-			if (val == null || !val.IsVisible() || (Object)(object)val.handler == (Object)null)
+			if (val == null || !val.IsVisible() || val.handler == null)
 			{
 				continue;
 			}
@@ -447,10 +425,10 @@ internal static class TabDropChooser
 			}
 			foreach (TreeNodeRender val2 in componentsInChildren)
 			{
-				if (!((Object)(object)val2 == (Object)null))
+				if (!(val2 == null))
 				{
 					MachineryTabs val3 = val2.FindParentElement<MachineryTabs>();
-					if (val3 != null && val3.count > 1 && !((Object)(object)val3.handler == (Object)null) && ((Component)val3.handler).gameObject.activeInHierarchy && (ContainsScreenPoint(val3.handler.rectTransform, screenPosition) || ContainsWindowScreenPoint(val, screenPosition)))
+					if (val3 != null && val3.count > 1 && !(val3.handler == null) && ((Component)val3.handler).gameObject.activeInHierarchy && (ContainsScreenPoint(val3.handler.rectTransform, screenPosition) || ContainsWindowScreenPoint(val, screenPosition)))
 					{
 						return val3;
 					}
@@ -462,14 +440,6 @@ internal static class TabDropChooser
 
 	private static bool ContainsWindowScreenPoint(PixelWindow window, Vector2 screenPosition)
 	{
-		//IL_000b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0081: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0045: Unknown result type (might be due to invalid IL or missing references)
-		//IL_004a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_004e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0053: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0055: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005c: Unknown result type (might be due to invalid IL or missing references)
 		if (window == null)
 		{
 			return false;
@@ -485,7 +455,7 @@ internal static class TabDropChooser
 			float num = 0f;
 			foreach (RectTransform val in componentsInChildren)
 			{
-				if (!((Object)(object)val == (Object)null))
+				if (!(val == null))
 				{
 					Rect rect2 = val.rect;
 					Vector2 size = rect2.size;
@@ -507,8 +477,7 @@ internal static class TabDropChooser
 
 	private static bool ContainsScreenPoint(RectTransform rect, Vector2 screenPosition)
 	{
-		//IL_000d: Unknown result type (might be due to invalid IL or missing references)
-		if ((Object)(object)rect == (Object)null)
+		if (rect == null)
 		{
 			return false;
 		}
@@ -524,11 +493,10 @@ internal static class TabDropChooser
 
 	private static Camera GetCamera(RectTransform rect)
 	{
-		//IL_001d: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
-			Canvas val = (((Object)(object)rect != (Object)null) ? ((Component)rect).GetComponentInParent<Canvas>() : null);
-			return ((Object)(object)val != (Object)null && (int)val.renderMode != 0) ? val.worldCamera : null;
+			Canvas val = ((rect != null) ? ((Component)rect).GetComponentInParent<Canvas>() : null);
+			return (val != null && (int)val.renderMode != 0) ? val.worldCamera : null;
 		}
 		catch
 		{
@@ -538,38 +506,12 @@ internal static class TabDropChooser
 
 	private static void Show(MachineryTabs tabs, GameItem owner)
 	{
-		//IL_0071: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0076: Unknown result type (might be due to invalid IL or missing references)
-		//IL_007a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0069: Unknown result type (might be due to invalid IL or missing references)
-		//IL_007f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00a6: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00e0: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01b8: Unknown result type (might be due to invalid IL or missing references)
-		//IL_02a7: Unknown result type (might be due to invalid IL or missing references)
-		//IL_02bd: Unknown result type (might be due to invalid IL or missing references)
-		//IL_02d3: Unknown result type (might be due to invalid IL or missing references)
-		//IL_02e9: Unknown result type (might be due to invalid IL or missing references)
-		//IL_032e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_038b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_03a0: Unknown result type (might be due to invalid IL or missing references)
-		//IL_03b5: Unknown result type (might be due to invalid IL or missing references)
-		//IL_03ca: Unknown result type (might be due to invalid IL or missing references)
-		//IL_03ff: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0430: Unknown result type (might be due to invalid IL or missing references)
-		//IL_05f1: Unknown result type (might be due to invalid IL or missing references)
-		//IL_05f6: Unknown result type (might be due to invalid IL or missing references)
-		//IL_045d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0468: Unknown result type (might be due to invalid IL or missing references)
-		//IL_047d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0491: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0565: Unknown result type (might be due to invalid IL or missing references)
 		Hide();
 		if (tabs == null || tabs.count <= 1)
 		{
 			return;
 		}
-		if ((Object)(object)RenderHandler.current == (Object)null || (Object)(object)RenderHandler.current.overlayRoot == (Object)null)
+		if (RenderHandler.current == null || RenderHandler.current.overlayRoot == null)
 		{
 			Log.Debug("tab chooser: overlay root unavailable");
 			return;
@@ -579,7 +521,7 @@ internal static class TabDropChooser
 		_hover = 0;
 		RectTransform val = FindTarget(tabs, owner);
 		Vector2 val2;
-		if (!((Object)(object)val != (Object)null))
+		if (!(val != null))
 		{
 			val2 = new Vector2(160f, 120f);
 		}
@@ -605,7 +547,7 @@ internal static class TabDropChooser
 		_cellWidth = Mathf.Max(1f, (_width - _padding * 2f - _gap * (float)(_columns - 1)) / (float)_columns);
 		_cellHeight = Mathf.Max(1f, (num7 - _gap * (float)(num4 - 1)) / (float)num4);
 		_root = TreeNodeRender.Instantiate().SetParent(RenderHandler.current.overlayRoot);
-		if ((Object)(object)_root == (Object)null)
+		if (_root == null)
 		{
 			Log.Debug("tab chooser: root node creation failed");
 			return;
@@ -616,7 +558,7 @@ internal static class TabDropChooser
 		rectTransform.anchorMin = new Vector2(0f, 1f);
 		rectTransform.anchorMax = new Vector2(0f, 1f);
 		rectTransform.sizeDelta = new Vector2(_width, _height);
-		if ((Object)(object)_root.image != (Object)null)
+		if (_root.image != null)
 		{
 			((Graphic)_root.image).raycastTarget = true;
 			MachineryStyle.SetFlat(_root, new Color(0.08f, 0.06f, 0.05f, 0.94f));
@@ -627,7 +569,7 @@ internal static class TabDropChooser
 			int num8 = i % _columns;
 			int num9 = i / _columns;
 			TreeNodeRender val4 = TreeNodeRender.Instantiate().SetParent(_root);
-			if ((Object)(object)val4 == (Object)null)
+			if (val4 == null)
 			{
 				continue;
 			}
@@ -637,20 +579,20 @@ internal static class TabDropChooser
 			rectTransform2.pivot = new Vector2(0f, 1f);
 			rectTransform2.sizeDelta = new Vector2(_cellWidth, _cellHeight);
 			rectTransform2.anchoredPosition = new Vector2(_padding + (float)num8 * (_cellWidth + _gap), 0f - _padding - (float)num9 * (_cellHeight + _gap));
-			if ((Object)(object)val4.image != (Object)null)
+			if (val4.image != null)
 			{
 				((Graphic)val4.image).raycastTarget = true;
 				MachineryStyle.SetFlat(val4, RowColor(i == _hover));
 			}
 			TreeNodeRender val5 = TreeNodeRender.InstantiateText().SetParent(val4);
-			if ((Object)(object)val5 != (Object)null)
+			if (val5 != null)
 			{
 				RectTransform rectTransform3 = val5.rectTransform;
 				rectTransform3.anchorMin = Vector2.zero;
 				rectTransform3.anchorMax = Vector2.one;
 				rectTransform3.offsetMin = new Vector2(3f, 0f);
 				rectTransform3.offsetMax = new Vector2(-2f, 0f);
-				if ((Object)(object)val5.text != (Object)null)
+				if (val5.text != null)
 				{
 					((TMP_Text)val5.text).text = SafeCaption(tabs, i);
 					((TMP_Text)val5.text).enableAutoSizing = true;
@@ -678,20 +620,20 @@ internal static class TabDropChooser
 		GameItemElement val2 = (GameItemElement)(object)((owner is GameItemElement) ? owner : null);
 		if (val2 != null)
 		{
-			if ((Object)(object)val2.middle != (Object)null && (Object)(object)val2.middle.rectTransform != (Object)null)
+			if (val2.middle != null && val2.middle.rectTransform != null)
 			{
 				val = val2.middle.rectTransform;
 			}
-			else if ((Object)(object)val2.handler != (Object)null)
+			else if (val2.handler != null)
 			{
 				val = val2.handler.rectTransform;
 			}
 		}
-		if ((Object)(object)val == (Object)null && owner != null && owner.contentWindow != null)
+		if (val == null && owner != null && owner.contentWindow != null)
 		{
 			val = owner.contentWindow.rectTransform;
 		}
-		if ((Object)(object)val == (Object)null && tabs != null && (Object)(object)tabs.handler != (Object)null)
+		if (val == null && tabs != null && tabs.handler != null)
 		{
 			val = tabs.handler.rectTransform;
 		}
@@ -700,23 +642,13 @@ internal static class TabDropChooser
 
 	private static void PositionNear(MachineryTabs tabs, GameItem owner)
 	{
-		//IL_0034: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0078: Unknown result type (might be due to invalid IL or missing references)
-		//IL_007d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0082: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0086: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0096: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00a6: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00b6: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01d0: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01e9: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			RectTransform val = FindTarget(tabs, owner);
-			if (!((Object)(object)val == (Object)null) && !((Object)(object)_root == (Object)null))
+			if (!(val == null) && !(_root == null))
 			{
 				Canvas componentInParent = ((Component)val).GetComponentInParent<Canvas>();
-				Camera val2 = (((Object)(object)componentInParent != (Object)null && (int)componentInParent.renderMode != 0) ? componentInParent.worldCamera : null);
+				Camera val2 = ((componentInParent != null && (int)componentInParent.renderMode != 0) ? componentInParent.worldCamera : null);
 				Vector3[] array = (Vector3[])(object)new Vector3[4];
 				val.GetWorldCorners(array);
 				float num = float.MaxValue;
@@ -739,9 +671,9 @@ internal static class TabDropChooser
 				float num9 = num3 - 3f;
 				float num10 = ((num8 <= num6) ? num8 : ((!(num9 - _height >= num7)) ? Mathf.Clamp(num8, num7 + _height, num6) : num9));
 				num10 = Mathf.Clamp(num10, num7 + _height, num6);
-				RectTransform val4 = (((Object)(object)componentInParent != (Object)null) ? (((Component)componentInParent).transform as RectTransform) : null) ?? (_root.rectTransform.parent as RectTransform);
+				RectTransform val4 = ((componentInParent != null) ? (((Component)componentInParent).transform as RectTransform) : null) ?? (_root.rectTransform.parent as RectTransform);
 				Vector3 position = default(Vector3);
-				if ((Object)(object)val4 != (Object)null && RectTransformUtility.ScreenPointToWorldPointInRectangle(val4, new Vector2(num5, num10), val2, out position))
+				if (val4 != null && RectTransformUtility.ScreenPointToWorldPointInRectangle(val4, new Vector2(num5, num10), val2, out position))
 				{
 					((Transform)_root.rectTransform).position = position;
 				}
@@ -755,8 +687,6 @@ internal static class TabDropChooser
 
 	private static void UpdateHover(Vector2 screenPosition)
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0058: Unknown result type (might be due to invalid IL or missing references)
 		int num = HitRow(screenPosition);
 		if (num == _hover)
 		{
@@ -765,7 +695,7 @@ internal static class TabDropChooser
 		_hover = num;
 		for (int i = 0; i < RowNodes.Count; i++)
 		{
-			if ((Object)(object)RowNodes[i] != (Object)null && (Object)(object)RowNodes[i].image != (Object)null)
+			if (RowNodes[i] != null && RowNodes[i].image != null)
 			{
 				MachineryStyle.SetFlat(RowNodes[i], RowColor(i == _hover));
 			}
@@ -774,8 +704,7 @@ internal static class TabDropChooser
 
 	private static int HitRow(Vector2 screenPosition)
 	{
-		//IL_0042: Unknown result type (might be due to invalid IL or missing references)
-		if ((Object)(object)_root == (Object)null)
+		if (_root == null)
 		{
 			return -1;
 		}
@@ -783,7 +712,7 @@ internal static class TabDropChooser
 		for (int i = 0; i < RowNodes.Count; i++)
 		{
 			TreeNodeRender val = RowNodes[i];
-			if (!((Object)(object)val == (Object)null) && !((Object)(object)val.rectTransform == (Object)null) && RectTransformUtility.RectangleContainsScreenPoint(val.rectTransform, screenPosition, camera))
+			if (!(val == null) && !(val.rectTransform == null) && RectTransformUtility.RectangleContainsScreenPoint(val.rectTransform, screenPosition, camera))
 			{
 				return i;
 			}
@@ -793,8 +722,7 @@ internal static class TabDropChooser
 
 	private static bool IsInsideRoot(Vector2 screenPosition)
 	{
-		//IL_0029: Unknown result type (might be due to invalid IL or missing references)
-		if ((Object)(object)_root != (Object)null && (Object)(object)_root.rectTransform != (Object)null)
+		if (_root != null && _root.rectTransform != null)
 		{
 			return RectTransformUtility.RectangleContainsScreenPoint(_root.rectTransform, screenPosition, GetCamera());
 		}
@@ -803,11 +731,10 @@ internal static class TabDropChooser
 
 	private static Camera GetCamera()
 	{
-		//IL_0025: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
-			Canvas val = (((Object)(object)_root != (Object)null) ? ((Component)_root).GetComponentInParent<Canvas>() : null);
-			return ((Object)(object)val != (Object)null && (int)val.renderMode != 0) ? val.worldCamera : null;
+			Canvas val = ((_root != null) ? ((Component)_root).GetComponentInParent<Canvas>() : null);
+			return (val != null && (int)val.renderMode != 0) ? val.worldCamera : null;
 		}
 		catch
 		{
@@ -830,8 +757,6 @@ internal static class TabDropChooser
 
 	private static Color RowColor(bool highlighted)
 	{
-		//IL_0031: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0017: Unknown result type (might be due to invalid IL or missing references)
 		if (!highlighted)
 		{
 			return new Color(0.14f, 0.11f, 0.08f, 0.96f);

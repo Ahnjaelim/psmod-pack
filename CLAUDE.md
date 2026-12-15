@@ -10,12 +10,12 @@ on another machine find the Steam install). Each folder is a separate mod:
 
 | Folder | Mod name (ID) | Deployed to | Version |
 |---|---|---|---|
-| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.39.1 |
+| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.44.1 |
 | `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.43.6 |
-| `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.2 |
+| `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.5 |
 | `trade-enhancer/` | 거래창 개선 (`trade-enhancer`, was ui-enhancer) | `Mods/TradeEnhancer` | 0.11.1 |
 | `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.1 |
-| `appraisal-enhancer/` | 감정 개선 (`appraisal-enhancer`) | `Mods/AppraisalEnhancer` | 1.1.10 (split from PersonalQoLTweaks 2.27.8) |
+| `appraisal-enhancer/` | 감정 개선 (`appraisal-enhancer`) | `Mods/AppraisalEnhancer` | 1.2.0 (split from PersonalQoLTweaks 2.27.8) |
 
 `map-extension/NOTES.md` is the detailed per-version design log (Korean). Read it before touching map-extension.
 
@@ -36,6 +36,8 @@ on another machine find the Steam install). Each folder is a separate mod:
   - reference guard types: `ModLoader`, `ModTrust*`, `ModFingerprint`, `ModScanner`, `ModCapability`, `ModWorkshop`, `SteamManager`, `PaperBookRegistry`, `ModReflect`;
   - use `System.IO.File/Directory` directly (→ "files" capability). Use `ModHelper.GetModFolder / ReadModFileBytes / ModFileExists`;
   - call `Traverse.GetValue<T>()` / AccessTools generics with a **System** type argument (→ "reflection-external"). Use non-generic `GetValue()` + `as` cast. Generics with game types are fine.
+  - pass a **computed** `Type` (a variable, e.g. from `AccessTools.Inner`) to `AccessTools.Field/Method` (→ "reflection-external"). Use `typeof(...)` or a literal `"Type+Nested:member"` string. `Traverse.Create(obj)` is fine.
+- The scanner can be run offline: `ModScanner.Scan(dlls, allowedRefs)` from Assembly-CSharp in a small net8 console app (allowedRefs = file names in `Probably Stolen_Data/Managed` + "netstandard"). Confirmed it reports the same refusals as the game.
 - Register network upgrades (`ModHelper.AddNetworkUpgrade`) in `OnGameLoadedLate`, not `OnEnable`: at OnEnable `PlayerStore.Instance` builds a new PlayerStore and throws NRE.
 - Mod save data: `ModHelper.SetModData/GetModData/RemoveModData(modId, key, string)` → stored in the save (`playerStore.modData`), saved/rolled back with the save.
 - Files are a mix of LF and CRLF. When patching with Python, normalize `\r\n` and write back with the original newline; Python on Windows writes CRLF by default. Avoid `sed` replacements containing `\U` (uppercases the rest).
@@ -89,9 +91,11 @@ Useful anchors: `MapUIManager` (outing travel/return), `TransitUI` (outing map w
 - `data/mod-translations/corppresence-ko.csv` = Korean for the CorpPresence workshop mod (3828913695). The build copies it into that
   mod's folder as `Localization/ko.csv` (the game's ModLoader loads `<mod>/Localization/<locale>.csv`; CorpPresence reads it via
   `LoadedMod.Localization`). Only keyed strings; unkeyed `L.T(zh,en)` text stays English. Rebuild after a CorpPresence update.
-- `ArtisanWorkshopKo.cs` (0.5.0) = Korean for the Artisan Workshop workshop mod (3844812991, 0.2.11): prefix on its `Loc.TryResolve` returns
-  `data/mod-translations/artisan-workshop-ko-keys.tsv` (key = its `Localization/en.csv` key, 339 keys incl. `guide.*` manual and `pack.*` names;
-  `{item:<id>}` = game Korean item name). Old `ModEntry.Text` postfix + `artisan-workshop-ko.tsv` kept for the few unkeyed strings.
+- `ArtisanWorkshopKo.cs` (0.5.0) = Korean for the Artisan Workshop workshop mod (3844812991, 0.2.12): prefix on its `Loc.TryResolve` returns
+  `data/mod-translations/artisan-workshop-ko-keys.tsv` (key = its `Localization/en.csv` key, 369 keys incl. `guide.*` manual and `pack.*` names;
+  `{item:<id>}` = name of a real game item created once per id, since table keys vary). Old `ModEntry.Text` postfix + `artisan-workshop-ko.tsv` kept for the few unkeyed strings.
+  Pack names can survive in English inside sealed-pack save data, so 0.5.3+ also translates in `Loc.PackName` / `SealedPacks.RestoreEntryValues`
+  postfixes and 0.5.4 in a `GameItemElement.GetTooltipBasic` prefix (renames any item whose name equals an en.csv string).
   After a mod update, diff its en.csv keys against the tsv. Mod-list name/description: PersonalQoLTweaks `modname_/moddesc_artisan_workshop`.
 - `SkillTreeKo.cs` (0.5.1) = Korean for the Talent Tree workshop mod (深空当铺：天赋树系统, 3851003953, id `skilltree` 1.2.0): prefix on its `SkillTree.Loc.K(key, args)`
   returns `data/mod-translations/skilltree-ko.tsv` (520 keys = its `Localization/en.csv`). Mod-list name/description: PersonalQoLTweaks `modname_/moddesc_skilltree`.

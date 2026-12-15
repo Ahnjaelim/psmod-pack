@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using HarmonyLib;
+using PqtShared;
 using UnityEngine;
 
 namespace MachineProgressMove
@@ -15,13 +16,7 @@ namespace MachineProgressMove
         [ThreadStatic] internal static bool Suppress;    // 원래 막대를 그리는 함수 안인지
         [ThreadStatic] internal static bool SkipLine;    // 막대 뒤 "현재/목표" 줄을 건너뛸지
 
-        internal static string L(string key, string en, params object[] args)
-        {
-            string s = PenLabelerAssist.Text.Get(key, args);
-            if (!string.IsNullOrEmpty(s) && s != key && !s.Contains("{0}")) return s;
-            try { return string.Format(string.IsNullOrEmpty(s) || s == key ? en : s, args); }
-            catch { return en; }
-        }
+        internal static string L(string key, string en, params object[] args) => Loc.Or(key, en, args);
     }
 
     [HarmonyPatch(typeof(MachineryHelper), nameof(MachineryHelper.CreateMachineryTooltip))]
@@ -68,22 +63,22 @@ namespace MachineProgressMove
                     tmp.AddLine(PlantGeneticsText.SuccessChance(item.GetTagReadonly("DNA_OPERATION_SUCCESS_INT").GetInt()), true, RenderHandler.ColorPalette.LightCyan);
                 tmp.NextLine();
 
-                var main = Traverse.Create(builder).Field("slices").GetValue() as IList;
-                var add = Traverse.Create(tmp).Field("slices").GetValue() as IList;
+                IList main = Slices.Of(builder);
+                IList add = Slices.Of(tmp);
                 if (main == null || add == null) return;
 
                 string label = LocHelper.GetLocalizedMechanic("mech_machinery_progress_speed");
                 int labelIdx = -1;
                 for (int i = main.Count - 1; i >= 0; i--)
                 {
-                    if (Traverse.Create(main[i]).Field("text").GetValue() as string == label) { labelIdx = i; break; }
+                    if (Slices.GetText(main[i]) == label) { labelIdx = i; break; }
                 }
                 if (labelIdx < 0) return;
 
                 int insertAt = -1;
                 for (int i = labelIdx + 1; i < main.Count; i++)
                 {
-                    if (Traverse.Create(main[i]).Field("isNewLine").GetValue() is bool nl && nl) { insertAt = i + 1; break; }
+                    if (Slices.IsNewLine(main[i])) { insertAt = i + 1; break; }
                 }
                 if (insertAt < 0)
                 {

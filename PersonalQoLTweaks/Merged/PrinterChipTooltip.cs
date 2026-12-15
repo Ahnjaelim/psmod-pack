@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using PqtShared;
 using UnityEngine;
 
 namespace PrinterChipTooltip
@@ -33,12 +34,6 @@ namespace PrinterChipTooltip
             }
         }
 
-        private static string L(string key, string en, params object[] args)
-        {
-            string s = PenLabelerAssist.Text.Get(key, args);
-            if (!string.IsNullOrEmpty(s) && s != key && !s.Contains("{0}")) return s;
-            try { return string.Format(string.IsNullOrEmpty(s) || s == key ? en : s, args); }
-            catch { return en; }
-        }
+        private static string L(string key, string en, params object[] args) => Loc.Or(key, en, args);
     }
 }

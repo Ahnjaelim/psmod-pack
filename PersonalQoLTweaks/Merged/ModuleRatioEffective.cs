@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using HarmonyLib;
+using PqtShared;
 using UnityEngine;
 
 namespace ModuleRatioEffective
@@ -13,15 +14,7 @@ namespace ModuleRatioEffective
     {
         private static void Prefix(RichTextBuilder builder, out int __state)
         {
-            __state = -1;
-            try
-            {
-                var slices = Traverse.Create(builder).Field("slices").GetValue() as IList;
-                if (slices != null) __state = slices.Count;
-            }
-            catch
-            {
-            }
+            __state = Slices.Count(builder);
         }
 
         private static void Postfix(RichTextBuilder builder, GameItem item, int __state)
@@ -30,7 +23,7 @@ namespace ModuleRatioEffective
             {
                 if (__state < 0 || builder == null || item == null) return;
                 if (!item.GetTagReadonly("IS_RECEIVING_BONUS_FROM_MODULE_BOOL").GetBool()) return;
-                var slices = Traverse.Create(builder).Field("slices").GetValue() as IList;
+                IList slices = Slices.Of(builder);
                 if (slices == null) return;
 
                 string ratioLabel = LocHelper.GetLocalizedMechanic("mech_ratio");
@@ -61,17 +54,17 @@ namespace ModuleRatioEffective
                 string perfName = LocHelper.GetLocalizedMechanic("mech_module_stat_performance");
                 for (int i = __state; i < slices.Count; i++)
                 {
-                    var tr = Traverse.Create(slices[i]).Field("text");
-                    if (!(tr.GetValue() is string s) || s.IndexOf(ratioLabel, StringComparison.Ordinal) < 0) continue;
+                    string s = Slices.GetText(slices[i]);
+                    if (s == null || s.IndexOf(ratioLabel, StringComparison.Ordinal) < 0) continue;
                     // 성능 줄 / 품질 줄 구분: 성능 줄이 먼저 나온다. 두 줄 문자열이 같으면 어느 쪽이든 같은 값.
                     if (perfFrom != null && s.EndsWith(perfFrom, StringComparison.Ordinal) && (qualFrom == null || s.Contains(perfName) || perfFrom != qualFrom))
                     {
-                        tr.SetValue(s.Substring(0, s.Length - perfFrom.Length) + perfTo);
+                        Slices.SetText(slices[i], s.Substring(0, s.Length - perfFrom.Length) + perfTo);
                         perfFrom = null;
                     }
                     else if (qualFrom != null && s.EndsWith(qualFrom, StringComparison.Ordinal))
                     {
-                        tr.SetValue(s.Substring(0, s.Length - qualFrom.Length) + qualTo);
+                        Slices.SetText(slices[i], s.Substring(0, s.Length - qualFrom.Length) + qualTo);
                         qualFrom = null;
                     }
                 }

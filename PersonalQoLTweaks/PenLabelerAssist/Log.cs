@@ -6,8 +6,6 @@ internal static class Log
 
 	public static void Init(ModManifest manifest)
 	{
-		//IL_0004: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000e: Expected O, but got Unknown
 		try
 		{
 			if (manifest != null)

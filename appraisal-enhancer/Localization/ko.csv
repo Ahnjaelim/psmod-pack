@@ -40,3 +40,7 @@ calc_seal_ll,LL
 calc_seal_zhonghua,중화
 calc_seal_republic,공화국
 calc_seal_ignition,점화 연구소
+injector_memo_title,이뮤니백스 확인
+injector_memo_serial,"일련번호: 7자리, 앞 3자리가 배치 번호 125–455 (1250000–4559999)"
+injector_memo_recall,"제품 리콜 공지 (배치 번호): {0}"
+injector_memo_company,제조사: {0} / 모델: {1}

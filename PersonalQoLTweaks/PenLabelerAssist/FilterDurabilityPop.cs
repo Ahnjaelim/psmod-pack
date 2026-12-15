@@ -20,15 +20,6 @@ internal static class FilterDurabilityPop
 
 	public static void Show(string message, GameItem filter, GameItem owner, bool requireWarningSetting = true)
 	{
-		//IL_005a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0054: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0059: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0096: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00c0: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00ea: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0064: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0069: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0114: Unknown result type (might be due to invalid IL or missing references)
 		if (string.IsNullOrEmpty(message))
 		{
 			return;
@@ -39,7 +30,7 @@ internal static class FilterDurabilityPop
 			{
 				return;
 			}
-			if ((Object)(object)RenderHandler.current == (Object)null || (Object)(object)RenderHandler.current.overlayRoot == (Object)null)
+			if (RenderHandler.current == null || RenderHandler.current.overlayRoot == null)
 			{
 				Fallback(message);
 				return;
@@ -76,16 +67,14 @@ internal static class FilterDurabilityPop
 
 	private static bool TryGetAnchor(GameItem filter, GameItem owner, out Vector2 position)
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
 		position = Vector2.zero;
 		GameItemElement val = (GameItemElement)(object)((filter is GameItemElement) ? filter : null);
-		if (val != null && (Object)(object)val.middle != (Object)null && (Object)(object)val.middle.rectTransform != (Object)null && (Object)(object)val.handler != (Object)null && ((Component)val.handler).gameObject.activeInHierarchy)
+		if (val != null && val.middle != null && val.middle.rectTransform != null && val.handler != null && ((Component)val.handler).gameObject.activeInHierarchy)
 		{
 			return TryWorldToScreen(val.middle.rectTransform, out position);
 		}
 		GameItemElement val2 = (GameItemElement)(object)((owner is GameItemElement) ? owner : null);
-		if (val2 != null && (Object)(object)val2.middle != (Object)null && (Object)(object)val2.middle.rectTransform != (Object)null && (Object)(object)val2.handler != (Object)null && ((Component)val2.handler).gameObject.activeInHierarchy)
+		if (val2 != null && val2.middle != null && val2.middle.rectTransform != null && val2.handler != null && ((Component)val2.handler).gameObject.activeInHierarchy)
 		{
 			return TryWorldToScreen(val2.middle.rectTransform, out position);
 		}
@@ -98,21 +87,17 @@ internal static class FilterDurabilityPop
 
 	private static bool TryScreenToOverlay(Vector2 screenPosition, out Vector2 localPosition)
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0058: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006a: Unknown result type (might be due to invalid IL or missing references)
 		localPosition = Vector2.zero;
 		try
 		{
-			TreeNodeRender val = (((Object)(object)RenderHandler.current != (Object)null) ? RenderHandler.current.overlayRoot : null);
-			RectTransform val2 = (((Object)(object)val != (Object)null) ? val.rectTransform : null);
-			if ((Object)(object)val2 == (Object)null)
+			TreeNodeRender val = ((RenderHandler.current != null) ? RenderHandler.current.overlayRoot : null);
+			RectTransform val2 = ((val != null) ? val.rectTransform : null);
+			if (val2 == null)
 			{
 				return false;
 			}
 			Canvas componentInParent = ((Component)val2).GetComponentInParent<Canvas>();
-			Camera val3 = (((Object)(object)componentInParent != (Object)null && (int)componentInParent.renderMode != 0) ? componentInParent.worldCamera : null);
+			Camera val3 = ((componentInParent != null && (int)componentInParent.renderMode != 0) ? componentInParent.worldCamera : null);
 			return RectTransformUtility.ScreenPointToLocalPointInRectangle(val2, screenPosition, val3, out localPosition);
 		}
 		catch
@@ -123,17 +108,11 @@ internal static class FilterDurabilityPop
 
 	private static bool TryWorldToScreen(RectTransform target, out Vector2 position)
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0030: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0035: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003a: Unknown result type (might be due to invalid IL or missing references)
 		position = Vector2.zero;
 		try
 		{
 			Canvas componentInParent = ((Component)target).GetComponentInParent<Canvas>();
-			Camera val = (((Object)(object)componentInParent != (Object)null && (int)componentInParent.renderMode != 0) ? componentInParent.worldCamera : null);
+			Camera val = ((componentInParent != null && (int)componentInParent.renderMode != 0) ? componentInParent.worldCamera : null);
 			position = RectTransformUtility.WorldToScreenPoint(val, ((Transform)target).position);
 			return true;
 		}
@@ -145,14 +124,11 @@ internal static class FilterDurabilityPop
 
 	private static void AddLayer(List<Layer> layers, string text, Color color, float dx, float dy)
 	{
-		//IL_0091: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00bf: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00d9: Unknown result type (might be due to invalid IL or missing references)
 		TreeNodeRender val = TreeNodeRender.InstantiateText();
-		if (!((Object)(object)val == (Object)null) && !((Object)(object)val.text == (Object)null))
+		if (!(val == null) && !(val.text == null))
 		{
 			val = val.SetParent(RenderHandler.current.overlayRoot);
-			if (!((Object)(object)val == (Object)null) && !((Object)(object)val.text == (Object)null))
+			if (!(val == null) && !(val.text == null))
 			{
 				((TMP_Text)val.text).text = text;
 				((TMP_Text)val.text).fontSize = 16f;
@@ -177,8 +153,6 @@ internal static class FilterDurabilityPop
 
 	private static IEnumerator Animate(List<Layer> layers, Vector2 start, float scale)
 	{
-		//IL_000e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000f: Unknown result type (might be due to invalid IL or missing references)
 		float t = 0f;
 		while (t < 1.8f)
 		{
@@ -189,7 +163,7 @@ internal static class FilterDurabilityPop
 			for (int i = 0; i < layers.Count; i++)
 			{
 				Layer layer = layers[i];
-				if (!((Object)(object)layer.Node == (Object)null) && !((Object)(object)layer.Node.text == (Object)null))
+				if (!(layer.Node == null) && !(layer.Node.text == null))
 				{
 					Color color = ((Graphic)layer.Node.text).color;
 					color.a = a;
@@ -203,9 +177,9 @@ internal static class FilterDurabilityPop
 		}
 		for (int j = 0; j < layers.Count; j++)
 		{
-			if ((Object)(object)layers[j].Node != (Object)null)
+			if (layers[j].Node != null)
 			{
-				Object.Destroy((Object)(object)((Component)layers[j].Node).gameObject);
+				Object.Destroy(((Component)layers[j].Node).gameObject);
 			}
 		}
 	}
@@ -227,7 +201,7 @@ internal static class FilterDurabilityPop
 	{
 		try
 		{
-			if ((Object)(object)RenderHandler.current != (Object)null && (Object)(object)RenderHandler.current.windowUICanvas != (Object)null)
+			if (RenderHandler.current != null && RenderHandler.current.windowUICanvas != null)
 			{
 				float scaleFactor = RenderHandler.current.windowUICanvas.scaleFactor;
 				if (scaleFactor > 0f)
@@ -244,7 +218,6 @@ internal static class FilterDurabilityPop
 
 	private static Vector2 StartPosition()
 	{
-		//IL_002c: Unknown result type (might be due to invalid IL or missing references)
 		float num = LetterboxManager.GameAreaX;
 		float num2 = LetterboxManager.GameAreaY;
 		float num3 = LetterboxManager.GameAreaWidth;
@@ -256,7 +229,7 @@ internal static class FilterDurabilityPop
 	{
 		try
 		{
-			if ((Object)(object)StoreUIManager.Instance != (Object)null)
+			if (StoreUIManager.Instance != null)
 			{
 				StoreUIManager.Instance.Notify(message, "sec");
 			}

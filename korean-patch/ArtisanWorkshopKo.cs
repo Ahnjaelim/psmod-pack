@@ -62,6 +62,15 @@ namespace KoreanPatch
             Type loc = AccessTools.TypeByName("ArtisanWorkshop.Loc");
             var resolve = loc != null ? AccessTools.Method(loc, "TryResolve") : null;
             if (resolve != null) harmony.Patch(resolve, prefix: new HarmonyMethod(typeof(ArtisanWorkshopKo), nameof(ResolvePrefix)));
+            // 0.5.3: 묶음 이름 두 경로를 더 막는다 (PackName 결과, 밀봉 묶음 저장 데이터에 남은 예전 이름)
+            var packName = loc != null ? AccessTools.Method(loc, "PackName") : null;
+            if (packName != null) harmony.Patch(packName, postfix: new HarmonyMethod(typeof(ArtisanWorkshopKo), nameof(PackNamePostfix)));
+            Type sealedPacks = AccessTools.TypeByName("ArtisanWorkshop.SealedPacks");
+            var restore = sealedPacks != null ? AccessTools.Method(sealedPacks, "RestoreEntryValues") : null;
+            if (restore != null) harmony.Patch(restore, postfix: new HarmonyMethod(typeof(ArtisanWorkshopKo), nameof(RestorePostfix)));
+            // 0.5.4: 어떤 경로로 영어 이름이 남았든(예전 세이브, 0.2.12 의 예전 묶음 변환 등) 툴팁을 만들기 직전에 바로잡는다
+            var tip = AccessTools.Method(typeof(GameItemElement), "GetTooltipBasic");
+            if (tip != null) harmony.Patch(tip, prefix: new HarmonyMethod(typeof(ArtisanWorkshopKo), nameof(TooltipPrefix)));
             patched = true;
             Debug.Log("[KoreanPatch] artisan workshop Korean hooked (text " + (text != null) + ", keys " + (resolve != null) + ")");
             return true;
@@ -90,16 +99,114 @@ namespace KoreanPatch
             try
             {
                 if (string.IsNullOrEmpty(key) || !IsKorean()) return true;
-                LoadKeys();
-                if (resolved.TryGetValue(key, out string done)) { text = done; __result = true; return false; }
-                if (!keyed.TryGetValue(key, out string raw)) return true;
-                string ko = FillItems(raw);
+                string ko = KoreanFor(key);
                 if (ko == null) return true;
-                resolved[key] = ko;
                 text = ko; __result = true;
                 return false;
             }
             catch (Exception ex) { Debug.LogWarning("[KoreanPatch] artisan workshop key: " + ex.Message); return true; }
+        }
+
+        private static readonly HashSet<string> logged = new HashSet<string>(StringComparer.Ordinal);
+
+        private static void LogOnce(string tag, string msg)
+        {
+            if (logged.Count < 200 && logged.Add(tag)) Debug.Log("[KoreanPatch] artisan workshop " + msg);
+        }
+
+        // 묶음 이름: 한국어 표에 있으면 그걸로 (PackName 이 원문을 돌려준 경우까지)
+        private static void PackNamePostfix(string outputId, ref string __result)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(outputId) || !IsKorean()) return;
+                string ko = KoreanFor("pack." + outputId);
+                if (ko != null) __result = ko;
+                else LogOnce("pn:" + outputId, "pack name kept: " + outputId + " = " + __result);
+            }
+            catch (Exception ex) { Debug.LogWarning("[KoreanPatch] artisan workshop pack name: " + ex.Message); }
+        }
+
+        // 밀봉 묶음을 불러올 때 저장된 이름(예전 영어)이 다시 씌워지면 한국어로 바꾼다
+        private static void RestorePostfix(GameItem item)
+        {
+            try { FixName(item); }
+            catch (Exception ex) { Debug.LogWarning("[KoreanPatch] artisan workshop restore: " + ex.Message); }
+        }
+
+        private static void TooltipPrefix(GameItemElement __instance)
+        {
+            try
+            {
+                if (__instance != null) FixName(__instance);
+            }
+            catch (Exception ex) { LogOnce("tipErr", "tooltip name: " + ex.Message); }
+        }
+
+        // 이 모드 아이템의 이름이 그 모드 en.csv 의 영어 그대로면 한국어로 바꾼다
+        internal static void FixName(GameItem item)
+        {
+            if (item == null || string.IsNullOrEmpty(item.name) || !IsKorean()) return;
+            LoadEnglish();
+            if (item.name.IndexOf("Translation Error", StringComparison.Ordinal) >= 0) { RepairBroken(item); return; }
+            if (!englishToKey.TryGetValue(item.name, out string key))
+            {
+                // 아주 예전 묶음 "Pack of X" 형태
+                if (item.name.StartsWith("Pack of ", StringComparison.Ordinal)) item.name = Translate(item.name);
+                return;
+            }
+            string ko = KoreanFor(key);
+            if (ko == null || ko == item.name) return;
+            LogOnce("fx:" + key, "name fixed: " + item.name + " -> " + ko);
+            item.name = ko;
+        }
+
+        // 0.5.4 가 잘못 붙인 "Translation Error ..." 이름: 아이템 id(artisan_workshop_<묶음>)로 키를 찾아 다시 붙인다
+        private static void RepairBroken(GameItem item)
+        {
+            string id = item.identifier;
+            if (string.IsNullOrEmpty(id)) return;
+            string ko = KoreanFor("pack." + id);
+            if (ko == null && id.StartsWith("artisan_workshop_", StringComparison.Ordinal)) ko = KoreanFor("pack." + id.Substring("artisan_workshop_".Length));
+            if (ko == null) return;
+            LogOnce("rb:" + id, "broken name repaired: " + id + " -> " + ko);
+            item.name = ko;
+        }
+
+        private static string KoreanFor(string key)
+        {
+            LoadKeys();
+            if (resolved.TryGetValue(key, out string done)) return done;
+            if (!keyed.TryGetValue(key, out string raw)) return null;
+            string ko = FillItems(raw);
+            if (ko == null) { LogOnce("fi:" + key, "item name not found for " + key + " (" + raw + ")"); return null; }
+            resolved[key] = ko;
+            return ko;
+        }
+
+        // 그 모드 en.csv 의 영어 → 키 (저장된 예전 이름을 알아보는 데만 쓴다)
+        private static Dictionary<string, string> englishToKey;
+
+        private static void LoadEnglish()
+        {
+            if (englishToKey != null) return;
+            englishToKey = new Dictionary<string, string>(StringComparer.Ordinal);
+            try
+            {
+                string csv = ModHelper.ReadModFileText(OtherModId, "Localization/en.csv");
+                foreach (string raw in (csv ?? "").Split('\n'))
+                {
+                    string line = raw.TrimEnd('\r');
+                    int c = line.IndexOf(',');
+                    if (c <= 0) continue;
+                    string key = line.Substring(0, c).Trim();
+                    if (!key.StartsWith("pack.", StringComparison.Ordinal) && !key.StartsWith("item_", StringComparison.Ordinal)) continue;
+                    string v = line.Substring(c + 1).Trim();
+                    if (v.Length >= 2 && v[0] == '"' && v[v.Length - 1] == '"') v = v.Substring(1, v.Length - 2).Replace("\"\"", "\"");
+                    if (v.Length > 0 && !englishToKey.ContainsKey(v)) englishToKey[v] = key;
+                }
+            }
+            catch (Exception ex) { Debug.LogWarning("[KoreanPatch] artisan workshop en.csv: " + ex.Message); }
         }
 
         private static readonly Regex ItemRef = new Regex(@"\{item:([a-z0-9_]+)\}", RegexOptions.Compiled);
@@ -120,16 +227,49 @@ namespace KoreanPatch
         }
 
         // 게임 아이템 이름 (0.5.2): 표 항목을 직접 읽으면 번역 전 글자라, 게임처럼 GetLocalizedString 으로 받는다 (한국어 번역이 여기서 붙는다)
+        // 0.5.5: 표 열쇠(item_<id>_name)는 아이템마다 달라서(예: topical_bandage_item) 짐작하지 않는다.
+        //   게임 아이템을 실제로 하나 만들어 그 이름(게임이 붙인 한국어)을 읽고 바로 없앤다. id 마다 한 번만.
+        private static readonly Dictionary<string, string> itemNames = new Dictionary<string, string>(StringComparer.Ordinal);
+
         private static string GameItemName(string id)
         {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (itemNames.TryGetValue(id, out string cached)) return cached;
+            string v = null;
+            GameItem sample = null;
             try
             {
-                string key = "item_" + id + "_name";
-                string v = LocalizationSettings.StringDatabase.GetLocalizedString("Item", key);
-                if (string.IsNullOrEmpty(v) || v == key || v.IndexOf("No translation", StringComparison.OrdinalIgnoreCase) >= 0) return null;
-                return v;
+                if (DirectoryMaster.Has<GameItem>(id))
+                {
+                    sample = DirectoryMaster.Create<GameItem>(id);
+                    v = sample?.name;
+                }
             }
-            catch { return null; }
+            catch (Exception ex) { LogOnce("gin:" + id, "item name for " + id + ": " + ex.Message); }
+            finally
+            {
+                try { sample?.Destroy(); } catch { }
+            }
+            if (!Usable(v))
+            {
+                try
+                {
+                    string key = "item_" + id + "_name";
+                    string t = LocalizationSettings.StringDatabase.GetLocalizedString("Item", key);
+                    v = Usable(t) && t != key ? t : null;
+                }
+                catch { v = null; }
+            }
+            if (v != null) itemNames[id] = v;
+            return v;
+        }
+
+        // 번역 실패 글자("Translation Error ...", "No translation ...")는 이름으로 쓰지 않는다
+        private static bool Usable(string v)
+        {
+            return !string.IsNullOrEmpty(v)
+                && v.IndexOf("Translation Error", StringComparison.OrdinalIgnoreCase) < 0
+                && v.IndexOf("No translation", StringComparison.OrdinalIgnoreCase) < 0;
         }
 
         private static void LoadKeys()

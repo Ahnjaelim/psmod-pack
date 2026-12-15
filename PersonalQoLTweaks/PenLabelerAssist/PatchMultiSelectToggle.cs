@@ -8,10 +8,9 @@ internal static class PatchMultiSelectToggle
 {
 	private static bool Prefix(ItemMultiSelectHandler __instance, ISet<KeyCode> keysPressed)
 	{
-		//IL_0012: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
-			if ((Object)(object)__instance == (Object)null || keysPressed == null)
+			if (__instance == null || keysPressed == null)
 			{
 				return true;
 			}

@@ -32,7 +32,7 @@ internal sealed class DrJacksonTabletPlacement : MonoBehaviour
 
 	private void OnEnable()
 	{
-		if ((Object)(object)_rect == (Object)null)
+		if (_rect == null)
 		{
 			return;
 		}
@@ -56,15 +56,7 @@ internal sealed class DrJacksonTabletPlacement : MonoBehaviour
 
 	private void CaptureDefault()
 	{
-		//IL_0025: Unknown result type (might be due to invalid IL or missing references)
-		//IL_002a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0036: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0047: Unknown result type (might be due to invalid IL or missing references)
-		//IL_004c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0058: Unknown result type (might be due to invalid IL or missing references)
-		//IL_005d: Unknown result type (might be due to invalid IL or missing references)
-		if (!((Object)(object)_rect == (Object)null) && !_captured)
+		if (!(_rect == null) && !_captured)
 		{
 			_captured = true;
 			_defaultAnchorMin = _rect.anchorMin;
@@ -80,7 +72,7 @@ internal sealed class DrJacksonTabletPlacement : MonoBehaviour
 		try
 		{
 			MapUIManager instance = MapUIManager.Instance;
-			return (Object)(object)instance != (Object)null && instance.Current != null && instance.Current.Id == "dr_jackson";
+			return instance != null && instance.Current != null && instance.Current.Id == "dr_jackson";
 		}
 		catch
 		{
@@ -90,10 +82,6 @@ internal sealed class DrJacksonTabletPlacement : MonoBehaviour
 
 	private bool ApplyLeft()
 	{
-		//IL_0021: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0041: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0061: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0081: Unknown result type (might be due to invalid IL or missing references)
 		if (!_canAnchorLeft)
 		{
 			return false;
@@ -114,11 +102,7 @@ internal sealed class DrJacksonTabletPlacement : MonoBehaviour
 
 	private void RestoreDefault()
 	{
-		//IL_001f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0030: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0041: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0052: Unknown result type (might be due to invalid IL or missing references)
-		if (!_captured || (Object)(object)_rect == (Object)null)
+		if (!_captured || _rect == null)
 		{
 			return;
 		}

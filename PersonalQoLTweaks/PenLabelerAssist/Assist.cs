@@ -271,7 +271,7 @@ internal static class Assist
 		try
 		{
 			ItemSelectHandler current = ItemSelectHandler.current;
-			if ((Object)(object)current == (Object)null)
+			if (current == null)
 			{
 				return null;
 			}
@@ -289,7 +289,7 @@ internal static class Assist
 		try
 		{
 			ItemSelectHandler current = ItemSelectHandler.current;
-			if ((Object)(object)current == (Object)null)
+			if (current == null)
 			{
 				return null;
 			}
@@ -307,7 +307,7 @@ internal static class Assist
 		try
 		{
 			ItemSelectHandler current = ItemSelectHandler.current;
-			if ((Object)(object)current == (Object)null)
+			if (current == null)
 			{
 				return null;
 			}
@@ -380,7 +380,7 @@ internal static class Assist
 				return true;
 			}
 			ItemMultiSelectHandler current = ItemMultiSelectHandler.current;
-			return (Object)(object)current != (Object)null && current.HasSelection && (Input.GetMouseButton(0) || Input.GetMouseButtonUp(0));
+			return current != null && current.HasSelection && (Input.GetMouseButton(0) || Input.GetMouseButtonUp(0));
 		}
 		catch
 		{
@@ -456,7 +456,7 @@ internal static class Assist
 					return;
 				}
 				LabelerUIManager instance = LabelerUIManager.Instance;
-				if ((Object)(object)instance == (Object)null || (Object)(object)instance.panel == (Object)null || instance.panel.activeSelf)
+				if (instance == null || instance.panel == null || instance.panel.activeSelf)
 				{
 					return;
 				}
@@ -877,8 +877,6 @@ internal static class Assist
 
 	private static bool CanPlaceAllProducts(GameGridInventory grid, List<string> ids)
 	{
-		//IL_0081: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00a4: Unknown result type (might be due to invalid IL or missing references)
 		if (grid == null || grid.inventoryShape == null)
 		{
 			return false;
@@ -1098,7 +1096,7 @@ internal static class Assist
 		try
 		{
 			LabelerUIManager instance = LabelerUIManager.Instance;
-			if (!((Object)(object)instance == (Object)null) && !((Object)(object)instance.panel == (Object)null) && !instance.panel.activeSelf)
+			if (!(instance == null) && !(instance.panel == null) && !instance.panel.activeSelf)
 			{
 				GameItemElement representative = queuedBatch.Representative;
 				if (representative != null && !representative.IsDestroyed() && ((GameItem)representative).parentInventory != null && GeneralHelper.IsItemEffectivelyOwned((GameItem)(object)representative) && LabelerHelper.GetEditableLabelCount((GameItem)(object)representative) > 0)
@@ -1127,7 +1125,7 @@ internal static class Assist
 		if (blueBatchPlan != null)
 		{
 			LabelerBlueUIManager instance = LabelerBlueUIManager.Instance;
-			if (!((Object)(object)instance == (Object)null) && !((Object)(object)instance.panel == (Object)null) && !instance.panel.activeSelf)
+			if (!(instance == null) && !(instance.panel == null) && !instance.panel.activeSelf)
 			{
 				_queuedBlueBatch = blueBatchPlan;
 				LetterboxManager.RunNextUpdate((Action)OpenQueuedBlueBatch);
@@ -1147,7 +1145,7 @@ internal static class Assist
 		try
 		{
 			LabelerBlueUIManager instance = LabelerBlueUIManager.Instance;
-			if (!((Object)(object)instance == (Object)null) && !((Object)(object)instance.panel == (Object)null) && !instance.panel.activeSelf)
+			if (!(instance == null) && !(instance.panel == null) && !instance.panel.activeSelf)
 			{
 				GameItemElement representative = queuedBlueBatch.Representative;
 				if (representative != null && !representative.IsDestroyed() && ((GameItem)representative).parentInventory != null && GeneralHelper.IsItemEffectivelyOwned((GameItem)(object)representative) && !(((GameItem)representative).identifier == "dossier"))
@@ -1321,7 +1319,7 @@ internal static class Assist
 	{
 		try
 		{
-			if (ModSettings.BlueLabelerMemory && !((Object)(object)mgr == (Object)null) && !((Object)(object)mgr.inputField == (Object)null) && item != null && !GeneralHelper.HasCustomName(item) && !string.IsNullOrEmpty(_blueMemoryText) && !(_blueMemoryItemId != item.identifier))
+			if (ModSettings.BlueLabelerMemory && !(mgr == null) && !(mgr.inputField == null) && item != null && !GeneralHelper.HasCustomName(item) && !string.IsNullOrEmpty(_blueMemoryText) && !(_blueMemoryItemId != item.identifier))
 			{
 				mgr.inputField.text = _blueMemoryText;
 				mgr.inputField.caretPosition = _blueMemoryText.Length;
@@ -1337,7 +1335,7 @@ internal static class Assist
 	{
 		try
 		{
-			if ((ModSettings.BatchBlueLabeler || ModSettings.BlueLabelerMemory) && !((Object)(object)mgr == (Object)null) && !((Object)(object)mgr.inputField == (Object)null))
+			if ((ModSettings.BatchBlueLabeler || ModSettings.BlueLabelerMemory) && !(mgr == null) && !(mgr.inputField == null))
 			{
 				string text = mgr.inputField.text;
 				BlueBatchPlan blueBatch = _blueBatch;
@@ -1560,11 +1558,11 @@ internal static class Assist
 	{
 		try
 		{
-			if ((!ModSettings.BatchLabeler && !ModSettings.LabelerMemory) || (Object)(object)mgr == (Object)null || item == null)
+			if ((!ModSettings.BatchLabeler && !ModSettings.LabelerMemory) || mgr == null || item == null)
 			{
 				return;
 			}
-			if ((Object)(object)mgr.panel != (Object)null && mgr.panel.activeSelf && _session != null && _session.Item == item)
+			if (mgr.panel != null && mgr.panel.activeSelf && _session != null && _session.Item == item)
 			{
 				_session.OpenFrame = Time.frameCount;
 				return;
@@ -1599,7 +1597,7 @@ internal static class Assist
 	{
 		try
 		{
-			if (!((Object)(object)mgr == (Object)null) && !((Object)(object)mgr.panel == (Object)null) && mgr.panel.activeSelf)
+			if (!(mgr == null) && !(mgr.panel == null) && mgr.panel.activeSelf)
 			{
 				CommitSession(mgr);
 			}
@@ -1614,7 +1612,7 @@ internal static class Assist
 	{
 		try
 		{
-			if ((ModSettings.BatchLabeler || ModSettings.LabelerMemory) && !((Object)(object)mgr == (Object)null) && !((Object)(object)mgr.panel == (Object)null) && mgr.panel.activeSelf)
+			if ((ModSettings.BatchLabeler || ModSettings.LabelerMemory) && !(mgr == null) && !(mgr.panel == null) && mgr.panel.activeSelf)
 			{
 				PanelSession session = _session;
 				if (session != null && session.Item == item && !session.BaselineReady)
@@ -1633,7 +1631,7 @@ internal static class Assist
 	{
 		try
 		{
-			if ((Object)(object)element == (Object)null || !_gameReady || (!ModSettings.BatchLabeler && !ModSettings.LabelerMemory))
+			if (element == null || !_gameReady || (!ModSettings.BatchLabeler && !ModSettings.LabelerMemory))
 			{
 				return;
 			}
@@ -1643,7 +1641,7 @@ internal static class Assist
 				return;
 			}
 			LabelerUIManager instance = LabelerUIManager.Instance;
-			if ((Object)(object)instance == (Object)null || (Object)(object)instance.panel == (Object)null || !instance.panel.activeSelf)
+			if (instance == null || instance.panel == null || !instance.panel.activeSelf)
 			{
 				return;
 			}
@@ -1684,7 +1682,7 @@ internal static class Assist
 		{
 			return true;
 		}
-		if ((Object)(object)mgr == (Object)null || (Object)(object)mgr.panel == (Object)null)
+		if (mgr == null || mgr.panel == null)
 		{
 			return false;
 		}
@@ -1919,7 +1917,7 @@ internal static class Assist
 	private static Dictionary<string, string> ReadRows(LabelerUIManager mgr)
 	{
 		Dictionary<string, string> dictionary = new Dictionary<string, string>();
-		if ((Object)(object)mgr == (Object)null || (Object)(object)mgr.verticalLayoutGroup == (Object)null)
+		if (mgr == null || mgr.verticalLayoutGroup == null)
 		{
 			return dictionary;
 		}
@@ -1927,12 +1925,12 @@ internal static class Assist
 		for (int i = 0; i < transform.childCount; i++)
 		{
 			Transform child = transform.GetChild(i);
-			if ((Object)(object)child == (Object)null)
+			if (child == null)
 			{
 				continue;
 			}
 			LabelerElement component = ((Component)child).GetComponent<LabelerElement>();
-			if ((Object)(object)component == (Object)null)
+			if (component == null)
 			{
 				continue;
 			}
@@ -2278,7 +2276,7 @@ internal static class Assist
 		try
 		{
 			EmporiumAudioPlayer instance = EmporiumAudioPlayer.Instance;
-			if ((Object)(object)instance != (Object)null && (Object)(object)instance.audioLabeler != (Object)null)
+			if (instance != null && instance.audioLabeler != null)
 			{
 				instance.audioLabeler.Play();
 			}
@@ -2288,7 +2286,7 @@ internal static class Assist
 		}
 		try
 		{
-			if ((Object)(object)AchievementTracker.Instance != (Object)null)
+			if (AchievementTracker.Instance != null)
 			{
 				AchievementTracker.Instance.CheckLowerLevelsSpecial();
 			}

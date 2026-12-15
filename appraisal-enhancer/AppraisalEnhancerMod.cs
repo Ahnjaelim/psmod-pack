@@ -29,6 +29,10 @@ namespace AppraisalEnhancer
         {
             { "appraisal_btn_base", "Base {0}" },
             { "appraisal_btn_min", "Min {0}" },
+            { "injector_memo_title", "Immunivax check" },
+            { "injector_memo_serial", "Serial: 7 digits, first 3 digits 125–455 (1250000–4559999)" },
+            { "injector_memo_recall", "Recalled batches (first 3 digits): {0}" },
+            { "injector_memo_company", "Maker: {0} / Model: {1}" },
         };
 
         internal static string Get(string key, params object[] args)

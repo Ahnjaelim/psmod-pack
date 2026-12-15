@@ -13,7 +13,7 @@ internal static class PatchWindowAltBoxSelectMove
 			if (WindowAltBoxSelect.ShouldBypassMove(__instance))
 			{
 				StoreUIManager instance = StoreUIManager.Instance;
-				if (!((Object)(object)instance == (Object)null) && instance.hoveringStoreUI)
+				if (!(instance == null) && instance.hoveringStoreUI)
 				{
 					instance.hoveringStoreUI = false;
 					__state = true;

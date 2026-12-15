@@ -32,7 +32,7 @@ internal static class DragSlotReplace
 	{
 		try
 		{
-			return (Object)(object)ItemMouseDragHandler.current != (Object)null && ItemMouseDragHandler.current.IsDraggingItem;
+			return ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem;
 		}
 		catch
 		{
@@ -182,12 +182,6 @@ internal static class DragSlotReplace
 
 	public static SlotMarker MakeMarker(GameSlotInventory slot, GameItem dragged, int amount)
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0005: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0013: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0025: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0039: Expected O, but got Unknown
 		return new SlotMarker
 		{
 			item = dragged,

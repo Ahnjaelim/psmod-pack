@@ -63,8 +63,6 @@ internal static class QoLKeyBindings
 
 	public static bool IsBoundKeyDown(KeyCode key)
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0003: Unknown result type (might be due to invalid IL or missing references)
 		if ((int)key != 0)
 		{
 			return Input.GetKeyDown(key);
@@ -74,22 +72,16 @@ internal static class QoLKeyBindings
 
 	public static bool IsFollowModifierDown()
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
 		return IsDown(FollowModifier);
 	}
 
 	public static bool IsSnapModifierDown()
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
 		return IsDown(SnapModifier);
 	}
 
 	public static bool IsBoxSelectModifierDown()
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0005: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0027: Unknown result type (might be due to invalid IL or missing references)
 		KeyCode boxSelectModifier = BoxSelectModifier;
 		if (IsAlt(boxSelectModifier))
 		{
@@ -104,22 +96,11 @@ internal static class QoLKeyBindings
 
 	public static bool IsMultiSelectToggleDown()
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
 		return IsDown(MultiSelectToggle);
 	}
 
 	public static bool SnapConflictsWithBoxSelect()
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0005: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000f: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0014: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0015: Unknown result type (might be due to invalid IL or missing references)
-		//IL_001a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0022: Unknown result type (might be due to invalid IL or missing references)
 		KeyCode boxSelectModifier = BoxSelectModifier;
 		KeyCode snapModifier = SnapModifier;
 		if ((int)boxSelectModifier == 0 || (int)snapModifier == 0)
@@ -139,10 +120,6 @@ internal static class QoLKeyBindings
 
 	private static bool IsAlt(KeyCode key)
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Invalid comparison between Unknown and I4
-		//IL_0008: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000e: Invalid comparison between Unknown and I4
 		if ((int)key != 308)
 		{
 			return (int)key == 307;
@@ -152,13 +129,6 @@ internal static class QoLKeyBindings
 
 	private static bool IsDown(KeyCode key)
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0003: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0009: Invalid comparison between Unknown and I4
-		//IL_000d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0013: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0031: Expected I4, but got Unknown
-		//IL_005d: Unknown result type (might be due to invalid IL or missing references)
 		if ((int)key == 0 || (int)key == 323)
 		{
 			return false;
@@ -252,13 +222,6 @@ internal static class QoLKeyBindings
 	}
 	private static void EnsureBinding(string id, KeyCode defaultKey, string labelKey)
 	{
-		//IL_001b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0020: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0027: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0028: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0029: Unknown result type (might be due to invalid IL or missing references)
-		//IL_002e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0045: Expected O, but got Unknown
 		if (KeyBindHelper.Find(id) == null)
 		{
 			KeyBindHelper.Bindings.Add(new KeyBindHelper.Binding
@@ -272,7 +235,6 @@ internal static class QoLKeyBindings
 
 	private static void ReloadSavedBindings()
 	{
-		//IL_0032: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			FieldInfo fieldInfo = AccessTools.Field(typeof(KeyBindHelper), "loaded");
@@ -301,21 +263,18 @@ internal static class QoLKeyBindings
 			val.tooltip = () => Tip(tipKey);
 			val.setKey = delegate(KeyCode value)
 			{
-				//IL_0006: Unknown result type (might be due to invalid IL or missing references)
 				SetBinding(id, value);
 			};
 			return;
 		}
 		GameOptionRegistry.Add("keybind", GameOptionRegistry.KeyBind(text, (Func<string>)(() => Text.Get(labelKey)), (Func<KeyCode>)(() => KeyBindHelper.Get(id)), (Action<KeyCode>)delegate(KeyCode value)
 		{
-			//IL_0006: Unknown result type (might be due to invalid IL or missing references)
 			SetBinding(id, value);
 		}, (Func<string>)(() => Tip(tipKey))));
 	}
 
 	private static void SetBinding(string id, KeyCode value)
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
 		KeyBindHelper.Set(id, value);
 		if (id == "pen_qol_tab_left" || id == "pen_qol_tab_right")
 		{
@@ -325,10 +284,6 @@ internal static class QoLKeyBindings
 
 	private static void MigrateFollowBindingConflict()
 	{
-		//IL_0005: Unknown result type (might be due to invalid IL or missing references)
-		//IL_000f: Invalid comparison between Unknown and I4
-		//IL_0018: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0022: Invalid comparison between Unknown and I4
 		try
 		{
 			if ((int)KeyBindHelper.Get("pen_qol_window_follow_modifier") == 304 && (int)KeyBindHelper.Get("pen_qol_multi_select_toggle") == 304)

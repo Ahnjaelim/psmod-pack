@@ -7,10 +7,9 @@ internal static class PatchMultiSelectToolBlock
 {
 	private static bool Prefix(ItemSelectHandler __instance, ISet<KeyCode> keysPressed)
 	{
-		//IL_0012: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
-			if ((Object)(object)__instance == (Object)null || keysPressed == null)
+			if (__instance == null || keysPressed == null)
 			{
 				return true;
 			}

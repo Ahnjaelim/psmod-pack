@@ -9,7 +9,7 @@ internal static class PatchChemRecipeClose
 	{
 		try
 		{
-			if (!((Object)(object)__instance == (Object)null) && ModSettings.ChemCloseRecipe && !((Object)(object)__instance.UIPanel == (Object)null) && __instance.UIPanel.activeSelf)
+			if (!(__instance == null) && ModSettings.ChemCloseRecipe && !(__instance.UIPanel == null) && __instance.UIPanel.activeSelf)
 			{
 				__instance.HideUI();
 			}

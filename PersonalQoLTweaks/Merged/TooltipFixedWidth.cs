@@ -13,7 +13,7 @@ namespace TooltipFixedWidth
     // Merged into the Personal QoL Tweaks DLL; patches are applied by the loader's PatchAll.
     internal static class Tip
     {
-        internal const int Width = 210; // UI 단위 (게임 창 캔버스 기준)
+        internal const int Width = 225; // UI 단위 (게임 창 캔버스 기준). 화면에선 약 2배 픽셀
 
         private static RichTextElement cached;
         private static OverlayHandler cachedOwner;

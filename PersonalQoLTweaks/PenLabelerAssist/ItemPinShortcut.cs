@@ -32,14 +32,12 @@ internal static class ItemPinShortcut
 
 	private static void Handle()
 	{
-		//IL_007d: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0082: Unknown result type (might be due to invalid IL or missing references)
 		if (!ModSettings.QuickPin || !KeyBindHelper.GetKeyDown("pen_qol_quick_pin") || PlayerStore.Instance == null)
 		{
 			return;
 		}
 		StoreUIManager instance = StoreUIManager.Instance;
-		if ((Object)(object)instance == (Object)null || instance.IsTyping() || ItemPinHelper.BlocksClicks || ItemPinHelper.IsPinMode || ((Object)(object)ItemMouseDragHandler.current != (Object)null && ItemMouseDragHandler.current.IsDraggingItem))
+		if (instance == null || instance.IsTyping() || ItemPinHelper.BlocksClicks || ItemPinHelper.IsPinMode || (ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem))
 		{
 			return;
 		}

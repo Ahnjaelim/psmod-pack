@@ -27,8 +27,6 @@ internal static class MultiSelectCompat
 
 	public static GameItemElement ItemUnderPointer()
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0005: Unknown result type (might be due to invalid IL or missing references)
 		try
 		{
 			return RenderHandler.RaycastElement<GameItemElement>((Vector2)(Input.mousePosition), (TreeNodeRender)null);
@@ -50,9 +48,6 @@ internal static class MultiSelectCompat
 
 	public static bool IsQuickTransferConflict(KeyCode quickTransferKey)
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0005: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0006: Unknown result type (might be due to invalid IL or missing references)
 		if ((int)quickTransferKey == 0)
 		{
 			return false;
