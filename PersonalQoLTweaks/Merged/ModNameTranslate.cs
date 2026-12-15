@@ -80,6 +80,10 @@ namespace ModNameTranslate
                 if (m == null || string.IsNullOrEmpty(m.ID) || done.Contains(m.ID)) return;
                 done.Add(m.ID);
                 m.Name = Translator.Translate(m.ID, m.Name);
+                // 2.39.0: 설명도 "moddesc_<모드ID>" 가 있으면 바꾼다
+                string dk = "moddesc_" + m.ID;
+                string d = PenLabelerAssist.Text.Get(dk);
+                if (!string.IsNullOrEmpty(d) && d != dk) m.Description = d;
             }
             catch (Exception ex)
             {

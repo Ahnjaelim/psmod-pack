@@ -10,9 +10,9 @@ on another machine find the Steam install). Each folder is a separate mod:
 
 | Folder | Mod name (ID) | Deployed to | Version |
 |---|---|---|---|
-| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.37.0 |
+| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.39.1 |
 | `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.43.6 |
-| `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.4.3 |
+| `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.2 |
 | `trade-enhancer/` | 거래창 개선 (`trade-enhancer`, was ui-enhancer) | `Mods/TradeEnhancer` | 0.11.1 |
 | `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.1 |
 | `appraisal-enhancer/` | 감정 개선 (`appraisal-enhancer`) | `Mods/AppraisalEnhancer` | 1.1.10 (split from PersonalQoLTweaks 2.27.8) |
@@ -89,6 +89,12 @@ Useful anchors: `MapUIManager` (outing travel/return), `TransitUI` (outing map w
 - `data/mod-translations/corppresence-ko.csv` = Korean for the CorpPresence workshop mod (3828913695). The build copies it into that
   mod's folder as `Localization/ko.csv` (the game's ModLoader loads `<mod>/Localization/<locale>.csv`; CorpPresence reads it via
   `LoadedMod.Localization`). Only keyed strings; unkeyed `L.T(zh,en)` text stays English. Rebuild after a CorpPresence update.
+- `ArtisanWorkshopKo.cs` (0.5.0) = Korean for the Artisan Workshop workshop mod (3844812991, 0.2.11): prefix on its `Loc.TryResolve` returns
+  `data/mod-translations/artisan-workshop-ko-keys.tsv` (key = its `Localization/en.csv` key, 339 keys incl. `guide.*` manual and `pack.*` names;
+  `{item:<id>}` = game Korean item name). Old `ModEntry.Text` postfix + `artisan-workshop-ko.tsv` kept for the few unkeyed strings.
+  After a mod update, diff its en.csv keys against the tsv. Mod-list name/description: PersonalQoLTweaks `modname_/moddesc_artisan_workshop`.
+- `SkillTreeKo.cs` (0.5.1) = Korean for the Talent Tree workshop mod (深空当铺：天赋树系统, 3851003953, id `skilltree` 1.2.0): prefix on its `SkillTree.Loc.K(key, args)`
+  returns `data/mod-translations/skilltree-ko.tsv` (520 keys = its `Localization/en.csv`). Mod-list name/description: PersonalQoLTweaks `modname_/moddesc_skilltree`.
 - `KoreanPatchMod.cs` = Mulmaru font for display/sci-fi roles (runs after the translation's font patch).
 
 ## shop-expansion (0.9.1)

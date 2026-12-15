@@ -44,6 +44,13 @@ public class PenLabelerAssistMod : IMod
 		}
 		try
 		{
+			RealTimeClock.RealTimeClockModule.Ensure();
+		}
+		catch
+		{
+		}
+		try
+		{
 			BetterButcherMachine.BetterButcherMachineModule.OnEnable();
 		}
 		catch (Exception ex1)
@@ -188,6 +195,13 @@ public class PenLabelerAssistMod : IMod
 		catch
 		{
 		}
+		try
+		{
+			RealTimeClock.RealTimeClockModule.Dispose();
+		}
+		catch
+		{
+		}
 		Log.Info("disabled");
 	}
 
@@ -240,6 +254,7 @@ public class PenLabelerAssistMod : IMod
 	private void OnGameLoadedLate()
 	{
 		ForceSave.LoadFix.OnGameLoadedLate();
+		RealTimeClock.RealTimeClockModule.Ensure();
 		try
 		{
 			Assist.SetGameReady(ready: true);

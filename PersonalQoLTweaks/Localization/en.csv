@@ -151,6 +151,8 @@ modname_local.hologram_trade,Hologram Trade Panel
 modname_sfi.storageappearance,Storage Bay Appearance
 modname_ps_random_portrait_library_03,Generic NPC Portrait Expansion
 modname_sfi.vanillamachineanimations,Vanilla Machine Animations
+modname_artisan_workshop,Artisan Workshop
+modname_skilltree,Talent Tree
 visitor_cal_events,Events
 visitor_cal_visitors,Visitors
 visitor_cal_today,Visiting today: {0}

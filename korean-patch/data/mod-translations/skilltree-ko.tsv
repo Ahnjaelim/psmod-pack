@@ -1,0 +1,523 @@
+# 深空当铺：天赋树系统 / Talent Tree (workshop 3851003953, skilltree 1.2.0) Korean by key, for korean-patch SkillTreeKo.
+# key<TAB>korean. Keys = the mod's Localization/en.csv. \n = line break. Keep {0} {1:0.##} placeholders.
+# After a mod update: compare keys with the new en.csv and add the missing ones.
+ui_close_hint	F2: 열기/닫기    Esc: 닫기
+ui_need	필요
+ui_level	Lv.
+ui_close	닫기
+ui_title	{0}    Lv {1}/{2}    포인트 {3}    경험치 {4}/{5}
+ui_prev	◀ 이전 속성
+ui_next	다음 속성 ▶
+ui_tier1	기본
+ui_tier2	고급
+ui_tier3	궁극
+ui_locked	잠김
+ui_max	최대 등급
+ui_no_points	스킬 포인트가 부족합니다
+ui_reset	이 속성 초기화
+attr_eloquence	화술
+node_elo_speculation	기회주의 상인
+desc_elo_speculation	가격 인상 이벤트 중 해당 물건을 살 때, 실제 인상 폭이 원래 인상 폭의 70% / 50%로 줄어듭니다.
+attr_appraisal	감정
+attr_charisma	매력
+node_cha_sign_stock	간판 자석
+desc_cha_sign_stock	네온 간판에 끌려온 판매자가 물건을 한 무더기 더 가져올 수 있어, 들어오는 물건의 평균 기본 가치가 약 25% / 50% 오릅니다.
+node_cha_showcase_repeat	손님 한 명 더
+desc_cha_showcase_repeat	진열장에서 가장 비싼 물건의 분류에 끌린 구매자가 오면, 같은 유형의 구매자가 한 명 더 나타날 수 있습니다. 예산은 평소의 50% / 60%입니다.
+attr_ruthless	수완
+node_elo_bargain	달변
+node_elo_budget	생활 필수품
+node_elo_rep	입소문
+node_elo_supply	공급처 인맥
+node_elo_rent	약간의 여유
+node_elo_deal	웃돈
+node_elo_tough	서로 좋은 거래
+node_elo_return	동네 단골
+node_app_fee	감정 전문 지식
+node_app_wine	와인 감별가
+node_app_extra	하나만 더
+node_app_brew	장인의 양조
+node_app_premium	고급 주류
+node_app_aging	담배와 술
+node_app_extra_aging	저장 숙성 기술
+node_app_master	감정 명인
+node_app_treasure	숨은 보물
+node_app_wine_hospitality	벗을 위한 건배
+desc_app_wine_hospitality	매일 처음 마시는 5점 이상 자가 양조주가 그날 담배·술 구매자의 예산을 늘립니다.\n상층 구역 구매자는 와인 가치의 2배(최대 +600), 그 외 구매자는 1배(최대 +200)를 얻습니다.
+node_cha_attract	북적이는 가게 앞
+node_cha_rep	품위
+node_cha_luck	뜻밖의 행운
+node_cha_tips	후한 팁
+node_cha_luxury	좋은 안목
+node_cha_innocent	순진한 얼굴
+node_cha_perfume	남는 향기
+node_cha_social	사교계 인사
+node_rut_heat	흐릿한 출처
+node_rut_channel	뒷거래 통로
+node_rut_gun	경화
+node_rut_heatloss	잠잠해진 소문
+node_rut_crime	증거 인멸
+node_rut_corrupt	뒷돈
+node_rut_counter	연막
+node_rut_clean	사라지는 마술
+desc_elo_bargain	흥정 성공 확률이 3 / 6 / 10%p 오릅니다.
+desc_elo_budget	생활용품 판매 가격이 1% / 3% / 5% 오릅니다. 최대 등급에서는 "다양한 구색"을 요구하는 생활용품 구매자가 그 자리에서 일반 생활용품 구매자로 바뀌고, 즉석에서 생활용품을 사는 손님도 더 이상 구색을 요구하지 않습니다.
+desc_elo_rep	하층 구역 거래에서 얻는 평판이 3% / 6% / 10% 오릅니다.
+desc_elo_supply	공급업자(박사 포함)에게서 사는 가격이 5% / 10% / 15% 내려갑니다.
+desc_elo_rent	단골손님이 가게에 올 때 가져오는 예산이 5% / 10% 늘어납니다.
+desc_elo_deal	손님과 거래를 성사할 때 최종 거래 가격이 2% / 5% 오릅니다.
+desc_elo_tough	웃돈 판매와 할인 구매의 성공 확률이 5 / 10%p 오릅니다. 협상에 성공하면 그 거래의 평판 배율이 0배가 됩니다. 최대 등급에서는 웃돈 판매에 성공해도 손님 예산이 줄지 않습니다.
+desc_elo_return	하층 구역 손님이 가게에 올 때 가져오는 예산이 20% / 40% 늘어납니다.
+desc_app_fee	감정 서비스 수수료가 5% / 10% / 15% 오릅니다.
+desc_app_wine	등급이 매겨진 술을 팔 때 등급에 따라 판매 가격이 최대 5% / 10% / 15% 오릅니다.
+desc_app_extra	감정 손님이 같은 분류의 물건을 하나 더 가져올 수 있습니다.
+desc_app_brew	자가 양조주의 등급이 1점 오릅니다.
+desc_app_premium	거래에 술이 포함되면 그 거래에서 얻는 평판이 5% / 10% / 15% 오릅니다.
+desc_app_aging	담배와 술 판매 가격이 추가로 1% / 3% / 5% 오릅니다.
+desc_app_extra_aging	밤마다 모든 술이 숙성 주기를 1 / 2번 더 받습니다.
+desc_app_master	감정 서비스 수수료가 추가로 15% / 30% 오릅니다.
+desc_app_treasure	감정 추가 물건이 고가 등급으로 우선 정해집니다. 같은 분류의 물건이 정해 둔 목표 가격을 넘지 못하면 그 분류의 최고 등급이 대신 주어집니다.
+desc_cha_attract	가게 매력도가 30 / 60 / 100 오릅니다.
+desc_cha_rep	상층 구역 손님과의 거래에서 얻는 평판이 5% / 10% / 15% 오릅니다.
+desc_cha_luck	전체 행운이 5 / 10 / 15 오릅니다.
+desc_cha_tips	상층 구역 손님의 팁이 3% / 5% 늘어납니다.
+desc_cha_luxury	사치품 판매 가격이 3% / 6% / 10% 오릅니다.
+desc_cha_innocent	보안대 조사 속도가 5% / 10% 느려집니다.
+desc_cha_perfume	향수가 처음 뿌린 손님을 포함해 손님 3명에게 효과를 냅니다.
+desc_cha_social	상층 구역 손님이 가게에 올 때 가져오는 예산이 15% / 30% 늘어납니다.
+desc_rut_heat	장물을 얻을 때의 초기 수배도가 5% / 10% / 15% 낮아집니다.
+desc_rut_channel	암시장에서 장물과 밀수품을 사는 가격이 2% / 4% / 6% 내려갑니다.
+desc_rut_gun	무기와 탄약 판매 가격이 1% / 3% / 5% 오릅니다.
+desc_rut_heatloss	장물 수배도가 매일 줄어드는 속도가 25% / 38% / 50% 빨라집니다.
+desc_rut_crime	밀수품 거래로 생기는 범죄 증거가 10% / 20% 줄어듭니다.
+desc_rut_corrupt	보안대가 보낸 조사관이 50% / 100% 확률로 부패했거나 게으릅니다.
+desc_rut_counter	보안대 조사 진행도가 매일 1 / 3씩 줄어듭니다.
+desc_rut_clean	상세 패널에서 이 재능을 발동하면 조사 진행도를 즉시 모두 지웁니다. 발동하면 28 / 18일 재사용 대기시간이 시작됩니다.
+attr_fabrication	제작
+attr_husbandry	육성
+node_fab_material	고물 감식안
+node_fab_waterbuy	기계 싸게 사기
+node_fab_speed	전력 최적화
+node_fab_gun	정밀 보정
+node_fab_chem	고급 의약품
+node_fab_night	알뜰 살림
+node_fab_perf	설비 오버클럭
+node_fab_smelt	제련 명인
+node_hus_seed	오염에 강한 작물
+node_hus_thirst	생명줄
+node_hus_feed	느리지만 꾸준히
+node_hus_seedbuy	이른 수확
+node_hus_waterbuy	물을 금으로
+node_hus_meat	농장 직송 고기
+node_hus_harvest	대풍작
+node_hus_food	미식가
+desc_fab_material	제조 재료 구매 가격이 3% / 6% / 10% 내려갑니다.
+desc_fab_waterbuy	기계 구매 가격이 3% / 6% / 10% 내려갑니다.
+desc_fab_speed	설비 효율이 5% / 10% / 15% 오릅니다.
+desc_fab_perf	설비 성능이 15% / 30%, 품질이 10% / 20% 오르지만 효율이 5% / 10% 내려갑니다.
+desc_fab_gun	3D 프린터로 뽑은 무기 부품과 프레임의 능력치가 5% / 10% 오릅니다.
+desc_fab_chem	의료 제품을 팔 때 품질에 따라 판매 가격이 최대 7% / 14% / 20% 오릅니다.
+desc_fab_night	용광로와 3D 프린터가 15% / 30% 확률로 재료를 쓰지 않습니다. 3등급은 30% 확률을 유지하고, 총기를 뺀 모든 제작에서 한 번에 1개를 더 만듭니다.
+desc_fab_smelt	내 용광로의 기계 품질이 200%p 바로 오릅니다. 품질 모듈 보너스와 중첩됩니다.
+desc_hus_seedbuy	작물에 필요한 성장 진행도가 5% / 10% / 15% 줄어듭니다.
+desc_hus_waterbuy	물 판매 가격이 3% / 5% 오릅니다.
+desc_hus_thirst	물을 사는 손님이 가져오는 예산이 3% / 6% / 10% 늘어납니다.
+desc_hus_feed	작물의 미네랄 소비가 3% / 6% / 10%, 동물의 사료 소비가 3% / 6% / 10% 줄어듭니다.
+desc_hus_seed	물속 오염 물질에 대한 작물의 민감도가 7% / 15% / 20% 줄어듭니다.
+desc_hus_meat	고기 판매 가격이 3% / 5% 오릅니다.
+desc_hus_harvest	수확할 때마다 1 / 2개를 더 얻습니다.
+desc_hus_food	음식을 사는 손님의 예산이 20% 늘어납니다.
+elo_budget_max_note	최대 등급에서는 "다양한 구색"을 요구하는 생활용품 구매자가 그 자리에서 일반 생활용품 구매자로 바뀌고, 즉석에서 생활용품을 사는 손님도 더 이상 구색을 요구하지 않습니다.
+node_elo_words	물을 필요도 없지
+desc_elo_words	모든 손님이 기본으로 10% 흥정 단계에서 시작하고, 다시 협상할 수 있습니다. 10% 단계에서 거래를 성사해도 평판을 평소대로 얻습니다.
+node_cha_guarantee	서로의 보증
+desc_cha_guarantee	상층 구역 손님에게 밀수품을 팔 때 생기는 범죄 증거가 25% / 50% 줄어듭니다.
+node_rut_writeoff	깨끗한 장부
+desc_rut_writeoff	보안대에 물건을 팔면 실제 거래 가격의 2배만큼 범죄 증거가 줄어듭니다.
+node_fab_module	모듈 튜닝
+desc_fab_module	설비 모듈의 성능·효율·품질 긍정 보너스가 10% / 20% 커집니다.
+node_hus_growth	배고픈 입들
+desc_hus_growth	모든 동물의 하루 체중 증가량이 10% / 20% 늘어납니다.
+rut_clean_notice_1	사라지는 마술: 조사 진행도가 지워졌습니다! 축하합니다, 조사관님. 업무를 다시 정리할 기회가 생겼군요. (재사용 대기: {0}일)
+rut_clean_notice_2	사라지는 마술: 조사 진행도가 지워졌습니다. 조사관은 마음을 추스를 시간이 좀 필요하다고 합니다. (재사용 대기: {0}일)
+node_hus_calories	칼로리 폭탄
+desc_hus_calories	직접 키운 작물을 수확할 때, 유전 계산을 마친 칼로리가 15% / 30% / 50% 늘어납니다.
+node_hus_hugefruit	이거 엄청 크네!
+desc_hus_hugefruit	모든 뉴트리프루트가 거대 크기로 열립니다. 개수는 원래 수확물의 기본 가치 합계를 거대 열매 개수로 환산해 반올림합니다. 원래 수확물이 모두 거대 크기였다면 1개를 더 얻습니다. 2등급에서는 새로 수확한 뉴트리프루트에 고기 태그도 붙습니다.
+node_hus_calorieprice	칼로리 세금
+desc_hus_calorieprice	음식을 팔 때 개당 200 / 150kcal마다 가격이 1% 오릅니다. 기준치는 각 등급의 기본값을 설정한 배율로 나눠 계산합니다.
+node_rut_complaint	사태 수습
+desc_rut_complaint	그날 수상한 약을 산 손님이 한 명뿐이면, 밤사이 쌓이는 범죄 증거·평판 손실·환불·보상이 50% / 100% 줄어듭니다. 같은 손님이 여러 번 사도 됩니다. 두 번째 손님도 수상한 약을 사면 그날의 해당 거래는 모두 게임 기본 규칙으로 처리됩니다. 최대 등급에서는 항의 쪽지가 버려지고, 항의하러 온 손님을 내쫓을 수 있습니다.
+rut_complaint_demand	이거 해명 좀 해 보시죠!
+rut_complaint_leave	얘기 끝났습니다. 나가 주세요.
+rut_complaint_escort	누가 이 손님 좀 밖으로 모셔.
+rut_complaint_leave_shock	뭐라고요? 이걸 팔아 놓고 이제 와서 쫓아낸다고요?
+rut_complaint_escort_shock	잠깐, 뭐 하는 거예요? 이거 놔요! 혼자 나갈 수 있다고요!
+node_cha_report	익명 제보
+desc_cha_report	신고에 성공하면 대상 세력에 대한 평판 하락이 50% / 100% 줄어듭니다. 같은 유형의 단골손님은 14일 동안 오지 않습니다. 현상수배범은 게임 기본 재방문 규칙을 그대로 따릅니다.
+node_rut_dualrep	양다리
+desc_rut_dualrep	보안대나 암시장 중 한쪽의 평판을 얻으면, 두 세력 모두 그 거래 원래 평판의 50% / 60%를 얻습니다.
+node_rut_influence	연줄 당기기
+desc_rut_influence	신고 벨로 현장 조건을 만족하는 손님을 신고할 수 있습니다. 기존 증거나 수배 기록이 없으면 2등급 밀수품을 가진 것으로 처리합니다. 현상금과 보안대 평판은 50% / 100%만 주어지고, 사기 증거는 실제 지급된 현상금의 2배를 기준으로 늘어납니다.
+node_fab_adjacent	협업 가동
+desc_fab_adjacent	위·아래·옆에 바로 붙어 있는 내 멀쩡한 기계끼리 서로의 성능·효율·품질 긍정 보너스를 10% / 15%씩 얻습니다. 여러 이웃의 몫은 중첩되지만, 받은 보너스는 다시 넘겨주지 않습니다.
+node_fab_vending_robot	전력 역전
+node_fab_vending_robot_faulty	고장 난 로봇
+desc_fab_vending_robot	1등급에서는 두 기계 모두 전원 없이 밤새 팝니다. 2등급에서는 두 기계 모두 비어 있어도 매일 밤 평소 전력 사용량을 기준으로 맞는 배터리를 충전합니다.
+node_fab_talent_amp	설비 보강
+desc_fab_talent_amp	[전력 최적화]와 [설비 오버클럭]의 모든 수치가 50% 커집니다. 오버클럭의 효율 감소도 포함됩니다.
+node_elo_pitch	판매 권유
+node_app_counterfeit	매의 눈
+node_app_first_offer	내 가격, 내 규칙
+desc_elo_pitch	매일 처음 가게를 열 때 진열장의 물건 이름을 기록합니다. 구매자는 목록의 물건을 평소 제시 가격의 40% / 50%로 추가로 살 수 있으며, 게임 기본 거절 조건과 예산 한도는 그대로 적용됩니다. 원래 살 물건은 평소 가격 그대로입니다. 나중에 진열을 바꿔도 목록은 바뀌지 않습니다. 블랙 램프, 감정서, 허가증은 빠집니다.
+desc_app_counterfeit	손님이 물건을 팔러 오면, 알아볼 수 있는 위조품과 가짜 물을 자동으로 밝혀냅니다(지적에 성공한 경우). 해당 물건은 게임 기본 시장가 -15%가 적용되고, 같은 묶음의 다른 물건 매입 제안가가 5% 내려갑니다. 이 인하는 묶음당 한 번만 적용됩니다.
+desc_app_first_offer	감정 손님마다, 그 방문의 첫 공식 제안이 실제 감정가의 50% 이상 200% / 250% 이하이면 자동으로 받아들입니다. 정산은 내가 제시한 가격과 완벽 감정 수수료율로 합니다. 이 범위를 벗어난 제안과 이후 제안은 게임 기본 판정을 따릅니다.
+app_counterfeit_found	위조품 적발: {0}. 같은 묶음의 다른 물건 매입가가 5% 내려갔습니다.
+node_elo_dismissal	긴장 늦추지 마
+desc_elo_dismissal	아직 거래하지도 돈을 쓰지도 않은 손님을 직접 돌려보낼 때마다 중첩이 1 쌓입니다(최대 10). 중첩 하나당 판매 가격이 2% / 3% 오르고 매입 가격이 1% / 2% 내려갑니다. 거래, 유료 감정, 지정 결제를 하거나 밤이 지나면 중첩이 사라집니다.
+card_elo_bargain	흥정 성공 확률 증가
+card_elo_budget	생활용품 판매 가격 증가
+card_elo_rep	하층 구역 거래 평판 증가
+card_elo_supply	공급업자 구매 가격 감소
+card_elo_rent	단골손님 예산 증가
+card_elo_deal	최종 거래 가격 증가
+card_elo_tough	흥정 성공률 증가, 협상 후 평판 변경
+card_elo_return	하층 구역 손님 예산 증가
+card_elo_pitch	진열장 물건까지 판매 확대
+card_elo_dismissal	거래 없이 돌려보내면 중첩 보너스 · 현재: {0}중첩
+card_app_counterfeit	위조품과 가짜 물 자동 적발
+card_app_first_offer	첫 감정 제안 수락 범위 확대
+card_app_fee	감정 서비스 수수료 증가
+card_app_wine	등급에 따라 술 가격 증가
+card_app_extra	감정 손님이 물건을 더 가져올 수 있음
+card_app_brew	자가 양조주 등급 향상
+card_app_premium	술 거래 평판 증가
+card_app_aging	담배·술 판매 가격 증가
+card_app_treasure	감정 추가 물건의 가치 증가
+card_app_wine_hospitality	좋은 와인을 마시면 오늘 담배·술 구매자 예산 증가
+card_app_extra_aging	밤사이 술 숙성 가속
+card_app_master	감정 서비스 수수료 추가 증가
+card_cha_attract	가게 매력도 증가
+card_elo_speculation	가격 인상 이벤트 중 매입가 인상 감소
+card_cha_sign_stock	간판에 끌린 판매자가 물건을 더 가져옴
+card_cha_showcase_repeat	진열장이 같은 유형 구매자를 한 명 더 부름
+card_cha_rep	상층 구역 거래 평판 증가
+card_cha_luck	전체 행운 증가
+card_cha_tips	상층 구역 손님 팁 증가
+card_cha_luxury	사치품 판매 가격 증가
+card_cha_innocent	보안대 조사 속도 감소
+card_cha_perfume	향수 효과가 더 많은 손님에게
+card_cha_social	상층 구역 손님 예산 증가
+card_rut_heat	장물 초기 수배도 감소
+card_rut_channel	암시장 구매 가격 감소
+card_rut_gun	무기·탄약 판매 가격 증가
+card_rut_heatloss	장물 수배도 감소 가속
+card_rut_crime	거래로 생기는 범죄 증거 감소
+card_rut_corrupt	부패하거나 게으른 조사관을 만날 확률 증가
+card_rut_counter	조사 진행도 감소 가속
+card_rut_complaint	수상한 약 구매자 한 명으로 인한 불이익 감소
+card_cha_report	신고 성공 시 평판 하락 감소
+card_rut_dualrep	보안대와 암시장 평판을 함께 얻음
+card_rut_influence	신고할 수 있는 손님 범위 확대
+card_fab_adjacent	이웃한 기계와 설비 보너스 공유
+card_fab_talent_amp	[전력 최적화]와 [설비 오버클럭] 강화
+card_rut_clean	조사 진행도 직접 초기화
+card_fab_material	제조 재료 구매 가격 감소
+card_fab_waterbuy	기계 구매 가격 감소
+card_fab_speed	설비 효율 증가
+card_fab_perf	설비 성능과 제품 품질 증가
+card_fab_night	재료 절약, 3등급에서 생산량 증가
+card_fab_gun	프린터 무기 부품 성능 향상
+card_fab_chem	품질에 따라 의료 제품 가격 증가
+card_fab_smelt	용광로 품질 향상
+card_hus_seedbuy	작물 성장 가속
+card_hus_waterbuy	물 판매 가격 증가
+card_hus_thirst	물 구매 손님 예산 증가
+card_hus_feed	미네랄·사료 소비 감소
+card_hus_seed	작물의 오염 민감도 감소
+card_hus_meat	고기 판매 가격 증가
+card_hus_harvest	작물 수확량 증가
+card_hus_food	음식 구매 손님 예산 증가
+card_elo_words	기본으로 웃돈·할인 흥정 단계
+card_cha_guarantee	상층 구역 밀수품 판매 증거 감소
+card_rut_writeoff	보안대에 납품해 범죄 증거 상쇄
+card_fab_module	모듈 긍정 보너스 강화
+card_hus_growth	동물 하루 체중 증가량 증가
+card_hus_calories	작물 칼로리 증가
+card_hus_hugefruit	거대 뉴트리프루트 수확
+card_hus_calorieprice	칼로리에 따라 판매 가격 증가
+card_fab_vending_robot	전원 없이 물건·물 자판기 판매
+card_fab_vending_robot_2	물건·물 자판기가 배터리 충전
+card_fab_vending_robot_3	판 물건이 남을 확률
+effect_elo_tough_max	최대 등급에서는 웃돈 판매에 성공해도 손님 예산이 줄지 않습니다.
+effect_rut_complaint_2	항의 쪽지가 버려지고, 항의하러 온 손님을 내쫓을 수 있습니다.
+effect_hus_hugefruit_2	새로 수확한 뉴트리프루트에 고기 태그도 붙어서, 초식 물고기가 먹지 않습니다.
+effect_elo_bargain	흥정 성공 확률이 {0}%p 오릅니다.
+effect_elo_budget	생활용품 판매 가격이 {0}% 오릅니다.
+effect_elo_rep	하층 구역 거래에서 얻는 평판이 {0}% 오릅니다.
+effect_elo_supply	공급업자(박사 포함)에게서 사는 가격이 {0}% 내려갑니다.
+effect_elo_rent	단골손님이 가게에 올 때 가져오는 예산이 {0}% 늘어납니다.
+effect_elo_deal	손님과 거래를 성사할 때 최종 거래 가격이 {0}% 오릅니다.
+effect_elo_dismissal	현재 중첩: {0}/{1}. 거래하지도 돈을 쓰지도 않은 손님을 직접 돌려보내면 중첩이 1 쌓입니다. 중첩 하나당 판매 가격이 {2}% 오르고 매입 가격이 {3}% 내려갑니다. 거래, 유료 감정, 지정 결제를 하거나 밤이 지나면 중첩이 사라집니다.
+effect_elo_pitch	매일 처음 가게를 열 때 진열장 목록이 고정됩니다. 구매자는 목록의 물건을 평소 가격의 {0}%로 살 수 있으며, 거절 조건과 예산 한도는 그대로 적용됩니다. 원래 살 물건은 평소 가격 그대로입니다. 블랙 램프, 감정서, 허가증은 빠집니다.
+effect_elo_tough	웃돈 판매와 할인 구매의 성공 확률이 {0}%p 오릅니다. 협상에 성공하면 그 거래의 평판 배율이 0배가 됩니다.
+effect_elo_return	하층 구역 손님이 가게에 올 때 가져오는 예산이 {0}% 늘어납니다.
+effect_app_fee	감정 서비스 수수료가 {0}% 오릅니다.
+effect_app_first_offer	손님마다, 그 방문의 첫 제안이 실제 감정가의 50% 이상 {0}% 이하이면 자동으로 받아들입니다. 정산은 내가 제시한 가격과 완벽 감정 수수료율로 합니다. 이 범위를 벗어난 제안과 이후 제안은 기본 규칙을 따릅니다.
+effect_app_wine	등급이 매겨진 술을 팔 때 등급에 따라 판매 가격이 최대 {0}% 오릅니다.
+effect_app_extra	감정 손님이 {0}% 확률로 물건을 하나 더 가져옵니다.
+effect_app_premium	거래에 술이 포함되면 그 거래에서 얻는 평판이 {0}% 오릅니다.
+effect_app_aging	담배와 술 판매 가격이 추가로 {0}% 오릅니다.
+effect_app_treasure	감정 추가 물건은 손님 물건과 같은 분류이며, 목표 실제 감정가는 {0}입니다. 목표에 못 미치면 최고 등급이 주어집니다.
+effect_app_wine_hospitality	매일 처음 마시는 5점 이상 자가 양조주가 그날 담배·술 구매자의 예산을 늘립니다.\n상층 구역 구매자는 와인 가치의 {0:0.##}배(최대 +600), 그 외 구매자는 {1:0.##}배(최대 +200)를 얻습니다.
+effect_app_extra_aging	밤마다 모든 술이 숙성 주기를 {0}번 더 받습니다.
+effect_app_master	감정 서비스 수수료가 추가로 {0}% 오릅니다.
+effect_cha_attract	가게 매력도가 {0} 오릅니다.
+effect_elo_speculation	가격 인상 이벤트의 영향을 받는 물건을 살 때, 원래 인상 폭의 {0}%만 적용됩니다.
+effect_cha_sign_stock	네온 간판에 끌려온 판매자가 물건을 한 무더기 더 가져올 수 있어, 들어오는 물건의 평균 기본 가치가 약 {0}% 오릅니다.
+effect_cha_showcase_repeat	하루 한 번, 진열장에서 가장 비싼 물건이 같은 유형의 구매자를 한 명 더 부릅니다. 원래 구매자 다음에 나타나며 예산은 평소의 {0}%입니다.
+effect_cha_rep	상층 구역 손님과의 거래에서 얻는 평판이 {0}% 오릅니다.
+effect_cha_luck	전체 행운이 {0} 오릅니다.
+effect_cha_tips	상층 구역 손님의 팁이 {0}% 늘어납니다.
+effect_cha_luxury	사치품 판매 가격이 {0}% 오릅니다.
+effect_cha_innocent	보안대 조사 속도가 {0}% 느려집니다.
+effect_cha_perfume	향수가 처음 뿌린 손님을 포함해 손님 {0}명에게 효과를 냅니다.
+effect_cha_social	상층 구역 손님이 가게에 올 때 가져오는 예산이 {0}% 늘어납니다.
+effect_rut_heat	장물을 얻을 때의 초기 수배도가 {0}% 낮아집니다.
+effect_rut_channel	암시장에서 장물과 밀수품을 사는 가격이 {0}% 내려갑니다.
+effect_rut_gun	무기와 탄약 판매 가격이 {0}% 오릅니다.
+effect_rut_heatloss	장물 수배도가 매일 줄어드는 속도가 {0}% 빨라집니다.
+effect_rut_crime	밀수품 거래로 생기는 범죄 증거가 {0}% 줄어듭니다.
+effect_rut_corrupt	보안대가 보낸 조사관이 {0}% 확률로 부패했거나 게으릅니다.
+effect_rut_counter	보안대 조사 진행도가 매일 {0}씩 줄어듭니다.
+effect_rut_complaint	그날 수상한 약을 산 손님이 한 명뿐이면(같은 손님의 여러 번 구매 포함), 밤사이 쌓이는 범죄 증거·평판 손실·환불·보상이 {0}% 줄어듭니다. 여러 손님이 사면 모든 거래가 게임 기본 규칙을 따릅니다.
+effect_cha_report	신고에 성공하면 대상 세력의 평판 하락이 {0}% 줄어듭니다(난이도와 다른 배율 무시). 같은 유형의 단골손님은 {1}일 동안 오지 않습니다.
+effect_rut_dualrep	보안대나 암시장 중 한쪽의 평판을 얻으면, 두 세력 모두 원래 평판의 {0}%를 얻습니다.
+effect_rut_influence	신고 벨로 지금 손님을 신고할 수 있습니다. 기존 증거나 수배 기록이 없으면 2등급 밀수품을 가진 것으로 처리합니다. 현상금과 보안대 평판은 {0}%만 주어집니다. 사기 증거는 실제 지급된 현상금의 2배로 계산합니다.
+effect_fab_adjacent	바로 붙어 있는 내 멀쩡한 기계끼리 성능·효율·품질 긍정 보너스의 {0}%를 나눕니다. 여러 이웃의 몫은 중첩되지만, 받은 보너스는 다시 넘겨주지 않습니다.
+effect_rut_clean	상세 패널에서 이 재능을 발동하면 조사 진행도를 즉시 모두 지웁니다. 재사용 대기: {0}일.
+effect_fab_material	제조 재료 구매 가격이 {0}% 내려갑니다.
+effect_fab_waterbuy	기계 구매 가격이 {0}% 내려갑니다.
+effect_fab_speed	설비 효율이 {0}% 오릅니다.
+effect_fab_perf	설비 성능 +{0}%, 품질 +{1}%, 효율 {2}%.
+effect_fab_vending_robot_1	자판기와 물 자판기가 배터리 칸이 비어 있어도 전원 없이 밤새 팝니다.
+effect_fab_vending_robot_2	두 기계 모두 전원 없이 밤새 팔고, 비어 있어도 매일 밤 평소 밤 전력 사용량의 {0:0.##}배로 맞는 배터리를 충전합니다.
+effect_fab_vending_robot_3	두 기계 모두 전원 없이 밤새 팔고, 매일 밤 평소 전력 사용량의 {0:0.##}배로 배터리를 충전합니다. 물건 자판기만, 팔린 물건마다 {1}% 확률로 판매 수익은 받으면서 물건이 재고에 남습니다.
+effect_fab_night	용광로와 3D 프린터가 {0}% 확률로 재료를 쓰지 않습니다.
+effect_fab_night_3	용광로와 3D 프린터가 {0}% 확률로 재료를 쓰지 않습니다. 총기를 뺀 모든 제작에서 한 번에 1개를 더 만듭니다.
+effect_fab_gun	3D 프린터로 뽑은 무기 부품과 프레임의 능력치가 {0}% 오릅니다.
+effect_fab_chem	의료 제품을 팔 때 품질에 따라 판매 가격이 최대 {0}% 오릅니다.
+effect_fab_smelt	내 용광로의 기계 품질이 {0}%p 바로 오릅니다. 품질 모듈 보너스와 중첩됩니다.
+effect_hus_seedbuy	작물에 필요한 성장 진행도가 {0}% 줄어듭니다.
+effect_hus_waterbuy	물 판매 가격이 {0}% 오릅니다.
+effect_hus_thirst	물을 사는 손님이 가져오는 예산이 {0}% 늘어납니다.
+effect_hus_feed	작물의 미네랄 소비가 {0}%, 동물의 사료 소비가 {0}% 줄어듭니다.
+effect_hus_seed	물속 오염 물질에 대한 작물의 민감도가 {0}% 줄어듭니다.
+effect_hus_meat	고기 판매 가격이 {0}% 오릅니다.
+effect_hus_harvest	수확할 때마다 {0}개를 더 얻습니다.
+effect_hus_food	음식을 사는 손님의 예산이 {0}% 늘어납니다.
+effect_cha_guarantee	상층 구역 손님에게 밀수품을 팔 때 생기는 범죄 증거가 {0}% 줄어듭니다.
+effect_rut_writeoff	보안대에 물건을 팔면 실제 거래 가격의 {0:0.#}배만큼 범죄 증거가 줄어듭니다.
+effect_fab_module	설비 모듈의 성능·효율·품질 긍정 보너스가 {0}% 커집니다.
+effect_hus_growth	모든 동물의 하루 체중 증가량이 {0}% 늘어납니다.
+effect_hus_calories	직접 키운 작물을 수확할 때, 유전 계산을 마친 칼로리가 {0}% 늘어납니다.
+effect_hus_hugefruit	모든 뉴트리프루트가 거대 크기가 됩니다. 개수는 원래 수확물의 기본 가치 합계를 거대 열매 개수로 환산해 반올림합니다. 원래 수확물이 모두 거대 크기였다면 1개를 더 얻습니다.
+effect_hus_calorieprice	음식을 팔 때 개당 {0:0.##}kcal마다 가격이 1% 오릅니다. 기준치는 반올림 전에 계산합니다.
+ui_effect_inactive	이 재능의 효과를 아직 열지 않았습니다.
+flavor_elo_bargain	손님은 아직 망설이고 있다. 당신은 이미 그가 살 만한 완벽한 이유를 생각해 두었다.
+flavor_elo_budget	카운터 위 자잘한 물건들은 별것 아닌 것 같아도, 계산할 때가 되면 쌓여 있다.
+flavor_elo_rep	동네 사람들이 이 가게를 기억하기 시작했다. 카운터가 예전보다 바쁘다.
+flavor_elo_supply	친구에겐 다 퍼 주고, 낯선 이에겐 반만 준다. 일단 안면을 트면, 적어도 어디서부터 깎을지는 안다.
+flavor_elo_rent	손님 지갑에 여유가 조금 생기니, 장사 얘기를 꺼내기가 한결 쉽다.
+flavor_elo_deal	같은 물건이라도 어떻게 내보이느냐에 따라 값을 흥정할 여지가 더 생긴다.
+flavor_elo_tough	손님은 모두 자기가 협상의 달인이라고 생각한다. 당신은 굳이 아니라고 말하지 않는다.
+flavor_elo_return	하층 구역 장사의 핵심은 낯익은 얼굴이 되는 것이다. 손님 주머니가 두둑하면 거래도 술술 풀린다.
+flavor_app_fee	물건의 가치를 알려면 상태만 봐서는 안 된다. 진짜 비밀은 세부에 있다.
+flavor_app_wine	색, 향, 여운 모두에 비밀이 있다. 그걸 음미할 줄 아는 사람만이 값을 매길 줄 안다.
+flavor_app_extra	물건 하나만 들고 왔다가, 나가는 길에 주머니에서 하나를 더 꺼낸다. "이걸 깜빡할 뻔했네."
+flavor_app_brew	정성껏 블렌딩하면 같은 재료로도 훨씬 좋은 맛을 낼 수 있다.
+flavor_app_premium	좋은 와인은 억지로 팔 필요가 없다. 카운터에 올라가기만 해도 가게에 품격을 조금 더해 준다.
+flavor_app_aging	담배와 술에는 저마다 요령이 있다. 무엇을 고르고 어떻게 진열할지 알면 값을 더 받는다.
+flavor_app_extra_aging	저장고에서의 하룻밤이 와인에 깊이를 조금 더한다. 인내에는 보상이 따른다.
+flavor_app_master	감정사의 경험과 명성은 서비스 가치의 일부다.
+flavor_app_treasure	손님이 내키는 대로 들고 온 그 물건이, 집에 숨겨 둔 진짜 보물일지도 모른다.
+flavor_cha_attract	진열이 딱 알맞게 놓였다. 지나가던 사람들이 자기도 모르게 한 번 더 쳐다본다.
+flavor_cha_rep	상층 구역 손님들 사이에서 이 가게 얘기가 나온다. 이름이 오르내리는 모임이 점점 늘고 있다.
+flavor_cha_luck	특별히 운이 좋은 건 아닐지도 모른다. 그냥 불운이 당신을 피해 가는 것뿐.
+flavor_cha_tips	상층 구역 손님은 체면을 중시한다. 고마움을 표할 때도 너그러움이 조금 묻어난다.
+flavor_cha_luxury	사치품의 가치는 재료에만 있지 않다. 그걸 알아볼 줄 아는 사람에게도 있다.
+flavor_cha_innocent	보안대가 가게를 몇 번 점검했다. 보고서는 매번 같은 말로 끝난다. "평소와 다름없음."
+flavor_cha_perfume	향기가 금방 사라지지 않는다. 다음 몇 손님도 그 절묘한 향을 기억할 것이다.
+flavor_cha_social	상층 구역 파티에 새 소문이 돈다. 명성에 끌려온 손님은 지갑도 더 잘 연다.
+flavor_rut_heat	물건이 하도 여러 손을 거쳐서 출처를 추적할 수 없다. 원래 주인도 못 알아볼지 모른다.
+flavor_rut_channel	암시장에는 낯익은 얼굴을 위한 규칙이 따로 있다. 오래 거래하다 보면 값도 흥정이 된다.
+flavor_rut_gun	이 우주 정거장에서 무기와 탄약은 장비 이상이다. 그건 경화(硬貨)다.
+flavor_rut_heatloss	열기는 언젠가 식는다. 아무리 열성적인 밀고자도 결국 말하는 데 지친다.
+flavor_rut_crime	어떤 기록은 사라진 게 아니다. 그냥 마침 저장이 안 됐을 뿐.
+flavor_rut_corrupt	뒷돈을 받는 사람이 있고, 그냥 일찍 퇴근하고 싶은 사람도 있다.
+flavor_rut_counter	단서는 날마다 희미해진다. 조사관들은 애초에 뭘 찾고 있었는지 잊어 가기 시작한다.
+flavor_rut_clean	조사가 진실에 거의 다가간 것 같았다. 그런데 조사관이 다음에 파일을 열었을 때... 잠깐, 어디 갔지?
+flavor_fab_material	재료를 볼 줄 아는 사람은 별것 없어 보이는 재고 더미에서도 늘 쓸 만한 걸 찾아낸다.
+flavor_fab_waterbuy	값이 정말 쌌다. 전 주인이 왜 그렇게 팔고 싶어 했는지는 당신이 알 바 아니다.
+flavor_fab_speed	설비 매개변수를 세심하게 조정해, 같은 조건에서 더 많은 효율을 끌어낸다.
+flavor_fab_gun	치수와 공차가 정밀할수록 출력한 부품은 더 믿을 만하다.
+flavor_fab_chem	품질은 제품에 자신감을 준다. 가격 매기기는 상인의 기술이다.
+flavor_fab_night	원료는 그냥 사라지지 않는다. 다른 모습으로 생산 라인에 돌아올 뿐이다.
+flavor_fab_perf	기계의 정격 사양은 그저 권장 사항일 뿐이다. 보증은 또 다른 문제지만.
+flavor_fab_smelt	용광로 온도와 제련 공정을 정밀하게 다루면 더 좋은 금속이 나온다.
+flavor_hus_seed	수질이 별로라고? 문제없다. 이 특별히 개량한 작물들은 적응하는 법을 배웠다.
+flavor_hus_thirst	물은 우주 정거장의 생명줄이다. 사람들은 수도꼭지가 마를 때에야 그걸 깨닫는다.
+flavor_hus_feed	자원은 늘 한정돼 있다. 다행히 작물과 동물은 배급 지침을 읽지 않는다.
+flavor_hus_seedbuy	다들 이번 수확이 익기를 기다릴 때, 당신은 벌써 다음 수확을 계획하고 있다.
+flavor_hus_waterbuy	물값이 오르면 불평이 나온다. 물이 떨어지면 불평도 안 나온다.
+flavor_hus_meat	농장에서 카운터까지, 쓸데없는 중간 상인을 빼면 운송비도 꽤 줄어든다.
+flavor_hus_harvest	재배 계획서에는 예상 수확량만 적혀 있었다. 수확물은 그걸 안 읽은 모양이다.
+flavor_hus_food	좋은 음식은 즐길 줄 아는 사람을 끌어들이고, 그들은 좋은 한 끼에 기꺼이 돈을 낸다.
+flavor_elo_words	그냥 구경하러 들어왔다. 그런데 할인을 보고 놓칠까 봐 걱정이 됐다.
+flavor_cha_guarantee	상층 구역 장사는 규칙이 전부다. 특히 글로 쓸 수 없는 규칙이.
+flavor_rut_writeoff	장부를 정리하는 가장 확실한 방법은 장부 관리하는 사람에게 물건을 한 무더기 갖다주는 것이다.
+flavor_fab_module	박사는 아마추어라니까. 여기 누구 더 잘 아는 사람 있어?
+flavor_fab_talent_amp	공장 사양은 참고일 뿐이다. 성능의 한계는 당신이 정한다.
+flavor_hus_growth	농장은 먹이 시간이 되면 언제나 가장 시끌벅적하다.
+flavor_elo_speculation	남들이 사재기에 바쁠 때, 당신은 빈틈을 찾느라 바쁘다. 우리 모두에게 밝은 미래가 기다린다.
+flavor_elo_dismissal	일 년 내내 못 팔다가, 하루에 일 년 치를 번다.
+flavor_elo_pitch	마침내 손님은 자기에게 필요한 게 바로 당신이 파는 물건이라는 걸 깨닫는다.
+flavor_app_counterfeit	상인이 가장 두려워하는 사람은 두 부류다. 가치를 못 알아보는 손님, 그리고 너무 잘 알아보는 손님.
+flavor_app_first_offer	전문가가 당신이야, 나야?
+flavor_app_wine_hospitality	마음 맞는 이와 나누는 좋은 술은 언제나 모자라다.
+flavor_cha_report	누가 날 배신했지?
+flavor_cha_sign_stock	"보여 줄 게 있어." 그러더니 주머니에서 아파트 한 채가 통째로 나왔다.
+flavor_cha_showcase_repeat	한 잔 더!
+flavor_rut_dualrep	암시장도 당신이 필요하다. 보안대도 당신이 필요하다. 어느 편인지는 별로 중요하지 않다.
+flavor_rut_influence	보안대는 실적이 필요하다. 당신은 현상금이 필요하다.
+flavor_rut_complaint	이 가게는 손님의 의견을 매우 소중히 여깁니다. 의견을 주신 손님께는 ... 적절한 조치도 해 드립니다.
+flavor_fab_adjacent	드디어, 곤경에 빠진 코어 하나가 다른 코어들의 구경거리가 되지 않는다...
+flavor_hus_calories	하나 먹으면 신장(新疆)을 단숨에 가로질러 행군할 수 있을 것 같다.
+flavor_hus_hugefruit	수경 재배실을 넓힐 방법이 있기를 바라는 게 좋을 거다.
+flavor_hus_calorieprice	칼로리와 죄책감이 꽉 차 있다.
+flavor_fab_vending_robot	전력계의 입력선과 출력선이 바뀌어 있다는 걸 기술자들이 절대 알아채지 못하길 빌자.
+flavor_fab_vending_robot_3	밤이 되면 그 녹음이 들리는 것 같다. "온라인 상태입니다."
+overview_eloquence	흥정을 연습하고 좋은 평판을 쌓아, 단골과 공급업자가 당신과 더 기꺼이 거래하게 만듭니다.
+xp_source_eloquence_1	물건을 사거나 판다.
+overview_appraisal	물건의 가치를 알아보는 법, 그리고 좋은 와인을 빚고 숙성하고 파는 법을 배웁니다.
+xp_source_appraisal_1	감정을 마치고 서비스 수수료를 받는다.
+xp_source_appraisal_2	술을 사거나 판다.
+xp_source_appraisal_3	자가 양조주의 1차 발효를 마친다.
+overview_charisma	가게 외관, 안목, 환대로 손님을, 특히 상층 구역 손님을 끌어들입니다.
+xp_source_charisma_1	상층 구역 손님과 거래를 마친다.
+xp_source_charisma_2	향수 효과를 성공적으로 적용한다.
+overview_ruthless	수배도와 조사 위험을 관리하면서 무기, 장물, 밀수품 장사를 헤쳐 나갑니다.
+xp_source_ruthless_1	총기, 탄약, 군용품을 판다.
+xp_source_ruthless_2	장물과 밀수품을 사거나 판다.
+overview_fabrication	작업장 재료를 완제품으로 만들며 설비, 소모품, 제조 품질을 높입니다.
+xp_source_fabrication_1	용광로, 3D 프린터 같은 기계로 유효한 가공을 마친다. 완제품을 직접 쓰려고 남겨 둬도 밤에 경험치를 얻는다.
+xp_source_fabrication_2	제조 재료, 무기, 탄약, 물, 화학 제품을 사거나 판다.
+overview_husbandry	작물과 가축을 돌보며 수경재배, 축산, 음식 장사를 함께 키웁니다.
+xp_source_husbandry_1	수경재배 작물을 수확하거나, 쥐나 물고기 도축을 마친다.
+xp_source_husbandry_2	알맞은 기계가 인정되는 농산물이나 축산물을 만든다. 경험치는 밤에 얻는다.
+xp_source_husbandry_3	음식, 씨앗, 물을 사거나 판다.
+ui_terminal	재능 트리 단말기
+ui_header_level	레벨 {0}
+ui_experience	경험치  {0} / {1}
+ui_experience_full	경험치 MAX
+ui_available_points	남은 스킬 포인트  {0}
+ui_tab_points	{0} · {1}점
+ui_reset_cooldown	초기화 대기 · {0}일
+ui_debug_xp	디버그: 경험치 +{0}
+ui_debug_reset	디버그: 대기 없이 초기화
+ui_confirm_exit	확인 후 나가기
+ui_experience_sources	경험치 얻는 법
+ui_talent_rank_status	등급 {0}/{1} · {2}
+ui_talent_rank	등급 {0} / {1}
+ui_current_effect	현재 효과
+ui_next_level	다음 등급
+ui_upgrade	강화
+ui_upgrade_prereqs	선행 재능 강화
+ui_prereq_hint	조건을 만족하는 재능만
+config_infinite_cost	승화 등급당 스킬 포인트
+config_infinite_cost_help	등급당 1–5점을 고릅니다(기본 2). 앞으로의 강화에만 적용됩니다. 초기화하면 쓴 포인트를 돌려받습니다.
+infinite_cost_one	스킬 포인트 1 필요
+infinite_upgrade_one	강화 (1점)
+ui_activate_talent	사라지는 마술 발동
+ui_activation_status	발동 · {0}
+ui_night_report	밤사이 보고 · 남은 스킬 포인트 {0}
+ui_level_up	{0}   {1} → {2}   ·   스킬 포인트 +{3}
+ui_prereq_rank	{0} {2} {1}
+list_separator	,
+ui_cross_attribute	{0} ({1})
+ui_prereq_progress	{0}/{1}
+ui_prereq_list	{0} {1}
+ui_activation_locked	잠김
+ui_activation_unavailable	지금은 쓸 수 없음
+ui_activation_cooldown	재사용 대기: {0}일
+ui_activation_ready	준비됨
+ui_activation_no_investigation	조사 진행도 없음
+config_section_controls	조작
+config_section_debug	디버그
+config_section_talents	재능
+config_section_tuning	재능 조정
+config_terminal_hotkey	재능 트리 단말기 단축키
+config_terminal_hotkey_help	재능 트리 단말기를 열고 닫는 단축키를 정합니다. 기본: F2. 끌 수도 있습니다.
+config_hotkey_disabled	끔
+config_terminal_font	재능 트리 단말기 글꼴
+config_terminal_font_help	표준 스타일은 원래 글꼴을 씁니다. 단순 스타일은 단말기 제목만 남기고 나머지는 설명 글꼴을 씁니다. 카드 스타일은 오른쪽 설명만 남기고 나머지는 짧은 카드 설명 글꼴을 씁니다.
+config_terminal_font_standard	표준 스타일
+config_terminal_font_simple	단순 스타일
+config_terminal_font_card	카드 스타일
+config_debug_buttons	디버그 버튼 표시
+config_level_up_notification	즉시 레벨 업 알림 표시
+config_level_up_notification_help	속성 레벨이 올라 재능 포인트를 얻으면 알림을 띄웁니다.
+config_night_level_up_notification	밤사이 레벨 업 요약 표시
+config_night_level_up_notification_help	밤이 끝난 뒤 오른 속성 레벨과 남은 재능 포인트를 보여 줍니다.
+config_debug_buttons_help	재능을 주거나 빠르게 시험할 때 씁니다. 평소 플레이에는 필요 없습니다.
+config_experience	경험치 배율
+config_experience_help	최종 경험치 배율입니다. 기본: 1.0. 슬라이더를 끌거나 0.5–5.0 사이 값을 입력하세요.
+config_unlimited_levels	레벨 제한 없음
+config_unlimited_levels_help	18 레벨 위로는 레벨마다 경험치 3310이 필요하고 스킬 포인트 1을 줍니다. 끄면 18 레벨 이상에서 경험치 획득이 멈추고, 이미 얻은 레벨과 스킬 포인트는 유지됩니다.
+config_talent_strength	재능 강도
+config_talent_strength_help	표준: 1.0, 낮음: 0.8, 높음: 1.2. 프리셋을 고르면 모든 재능 배율에 적용되고 고정 등급은 유지됩니다. 재능을 하나라도 직접 바꾸면 사용자 지정으로 바뀝니다.
+config_preset_standard	표준
+config_preset_low	낮음
+config_preset_high	높음
+config_preset_custom	사용자 지정
+config_default_effect	기본 효과 (1.0배)\n{0}
+config_default_choice	기본 프리셋: {0}\n{1}
+config_rut_writeoff_note	0.5는 거래 가격의 1배, 2.0은 4배에 해당합니다.
+config_app_first_offer_note	배율은 첫 제안의 상한만 조정합니다. 하한은 50%로 고정입니다.
+config_app_wine_hospitality_note	배율은 가치 배율에 적용됩니다. 세력별 최대 보너스는 고정입니다.
+config_fab_vending_robot_note	같은 배율로 2등급 충전량과 3등급 물건 유지 확률을 함께 조정합니다.
+tooltip_hus_growth_fish	{0}: 하루 체중 증가 +{1}%
+tooltip_hus_growth_animal	{0}: 체중 증가 +{1}% (예상 하루 체중 변화: {2:+0;-0;0} g)
+tooltip_hus_seedbuy	{0}: 필요한 성장 진행도 −{1}% (현재 필요량: {2})
+tooltip_fab_adjacent	{0}: 성능 +{1}%, 효율 +{2}%, 품질 +{3}%
+tooltip_fab_vending_robot_1	전원 없이 밤새 판매
+tooltip_fab_vending_robot_recharge	전력을 쓰지 않고, 매일 밤 기계의 평소 전력 소비량만큼 충전
+notice_app_wine_hospitality	{0} 발동. 하층 구역 담배·술 구매자 예산 +{1}, 상층 구역 +{2}.
+feature_skilltree	재능 트리
+ui_night_level_up	{0}    Lv.{1} → Lv.{2}    남은 포인트: {3}점
+config_terminal_classic_layout	클래식 배치 사용
+config_terminal_classic_layout_help	클래식 배치를 켜면 마우스 휠이나 가로 스크롤바로 재능을 둘러보고 오른쪽에 상세 내용을 봅니다. 끄면 네 열을 한 번에 보고 상세 내용은 아래에 나옵니다.
+infinite_title	{0} Lv. {1}
+infinite_name_eloquence	승화 · 관대
+infinite_name_appraisal	승화 · 박식
+infinite_name_charisma	승화 · 우아
+infinite_name_ruthless	승화 · 지배
+infinite_name_husbandry	승화 · 풍요
+infinite_name_fabrication	승화 · 숙련
+infinite_required	이 속성에 투자한 포인트: {0}/{1}점
+infinite_upgrade	강화 ({1}점)
+infinite_cost	스킬 포인트 {0} 필요
+infinite_locked	{0} 레벨에 승화 등급이 무제한으로 열립니다.
+infinite_eloquence	손님 예산 +{0}%
+infinite_appraisal	감정 수수료와 술 가격 +{0}%
+infinite_charisma	사치품 판매 가격 +{0}%
+infinite_ruthless	밀수품 또는 무기 가격 +{0}% (물건당 한 번)
+infinite_fabrication	기계 성능·효율·품질 각각 +{0}%
+infinite_husbandry	물과 음식 판매 가격 +{0}%
+infinite_overview_eloquence	당신은 그저 손님이 얼마나 쓸 수 있는지 깨닫게 도왔을 뿐이다.
+infinite_overview_appraisal	당신이 곧 권위다.
+infinite_overview_charisma	당신은 가게가 바랄 수 있는 최고의 광고다.
+infinite_overview_ruthless	당신은 스스로를 법을 지키는 상인이라고 굳게 믿는다. 어쨌든 보안대는 아직 증거를 충분히 모으지 못했으니까.
+infinite_overview_fabrication	기계의 설계 한계는 그저 권장 사항일 뿐이다.
+infinite_overview_husbandry	당신은 살아남는 데 무엇이 필요한지, 그리고 그걸 끊이지 않게 하는 법을 안다.
+price_source_detail	{0} · {1}

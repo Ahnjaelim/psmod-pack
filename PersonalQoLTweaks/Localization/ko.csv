@@ -69,6 +69,10 @@ modname_local.hologram_trade,홀로그램 거래 패널
 modname_sfi.storageappearance,보관함 꾸미기
 modname_ps_random_portrait_library_03,일반 NPC 초상화 확장
 modname_sfi.vanillamachineanimations,바닐라 기계 작동 애니메이션
+modname_artisan_workshop,장인 공방
+moddesc_artisan_workshop,"포장기로 낱개 물건을 묶음으로 정리하고, 화학 압착·커피·의약품 제조를 늘립니다. 포장기와 슬래그 회수 칩은 잭슨 박사에게서 살 수 있습니다."
+modname_skilltree,심우주 전당포: 재능 트리
+moddesc_skilltree,"가게 운영에 따로 성장하는 재능 트리 여섯 개(화술, 감정, 매력, 수완, 제작, 육성)를 더합니다. 트리마다 3단계, 일반 재능 72개와 승화 재능 6개가 있습니다. 사고팔기, 감정, 양조, 제작, 수확, 도축 같은 가게 일로 해당 속성의 경험치가 쌓입니다. 속성 레벨이 오르면 스킬 포인트로 흥정, 술 장사, 손님 끌기, 위험 관리, 설비 가공, 재배·사육을 강화할 수 있습니다. 시작부터 가게 전화로 5952를 걸거나 연락처에서 「재능 트리 단말기」를 부르면 됩니다. 기본으로 F2로도 단말기를 열고 닫으며, Esc로 닫습니다. 단말기에서 경험치 얻는 법, 선행 재능, 등급별 효과를 보고 속성별로 포인트를 초기화할 수 있습니다. 단축키는 모드 설정에서 바꾸거나 끌 수 있습니다."
 visitor_cal_events,이벤트
 visitor_cal_visitors,방문 손님
 visitor_cal_today,오늘 방문: {0}
