@@ -36,9 +36,9 @@ namespace ShopExpansion
             return m;
         }
 
-        // ---- 구조: 수조 크기 + 필터 10칸 (5x2) (공장 함수와 옮겨 담기에서 씀) ----
-        internal const int FilterCount = 10;
-        internal const int FilterColumns = 5;
+        // ---- 구조: 수조 크기 + 필터 16칸 (8x2, 0.11.28. 전엔 10칸 5x2) (공장 함수와 옮겨 담기에서 씀) ----
+        internal const int FilterCount = 16;
+        internal const int FilterColumns = 8;
 
         internal static void Structure(GameItem m)
         {
@@ -50,10 +50,10 @@ namespace ShopExpansion
         }
 
         // 세이브는 기계 안 칸들을 순서 번호로 기억한다 → 필터 칸 수가 다르면 그 뒤 칸(급이기/도축기/수조)이 밀린다.
-        // 그래서 불러올 때는 그 세이브를 쓴 때의 필터 수로 만들고(HiddenStore.Read 가 정함), 다 불러온 뒤 10칸으로 늘린다 (0.11.5).
+        // 그래서 불러올 때는 그 세이브를 쓴 때의 필터 수로 만들고(HiddenStore.Read 가 정함), 다 불러온 뒤 16칸으로 늘린다 (0.11.5, 0.11.28).
         internal static int BuildFilters = FilterCount;
 
-        // 게임 필터 칸은 4x1 고정 배열 → 배열을 5x2 로 늘리고 새 칸을 원래 칸과 같은 규칙으로 붙인다.
+        // 게임 필터 칸은 4x1 고정 배열 → 배열을 8x2 로 늘리고 새 칸을 원래 칸과 같은 규칙으로 붙인다.
         // 원래 4칸은 첫 줄(인덱스 0~3)이라 너비를 바꿔도 자리가 그대로다.
         // 밤 처리(TickTank)는 기계를 만들 때 잡아 둔 필터 목록을 쓰므로 그 목록에도 새 칸을 넣는다.
         private static void ExtendFilters(GameItem m, int count)

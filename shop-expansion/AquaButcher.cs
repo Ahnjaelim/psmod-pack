@@ -18,12 +18,22 @@ namespace ShopExpansion
         internal const string OnTag = "VSE_AB_WATER_ON_BOOL";
         internal const string PctTag = "VSE_AB_WATER_PCT_INT";
         internal const int DefaultPct = 90, MinPct = 50, MaxPct = 100;
+        // 0.11.33: 틸라피아 최대 개체수 (0 = 끔). 넘으면 어린 개체부터 잡는다. 치어 무리(그룹)는 세지 않는다
+        internal const string MaxCountTag = "VSE_AB_MAX_COUNT_INT";
+        internal const int MaxCountLimit = 200, MaxCountStep = 5;
+        // 0.11.34: 틸라피아 몸무게 상한 (0 = 끔). 이 무게 이상 자란 개체는 밤마다 잡는다
+        internal const string MaxWeightTag = "VSE_AB_MAX_WEIGHT_INT";
+        internal const int MaxWeightLimit = 2000, MaxWeightStep = 50;
         private const int HeavyGrams = 600, OldDays = 13;
 
         private static readonly HashSet<string> Tilapia = new HashSet<string> { "FISH_TILAPIA", "FISH_GUTTER_TILAPIA", "FISH_GRAFT_TILAPIA" };
 
         internal static bool IsOn(GameItem m) => !m.IsTag(OnTag) || m.GetTagReadonly(OnTag).GetBool();
         internal static int Pct(GameItem m) => m.IsTag(PctTag) ? Mathf.Clamp(m.GetTagReadonly(PctTag).GetInt(), MinPct, MaxPct) : DefaultPct;
+        internal static int MaxCount(GameItem m) => m.IsTag(MaxCountTag) ? Mathf.Clamp(m.GetTagReadonly(MaxCountTag).GetInt(), 0, MaxCountLimit) : 0;
+        internal static int MaxWeight(GameItem m) => m.IsTag(MaxWeightTag) ? Mathf.Clamp(m.GetTagReadonly(MaxWeightTag).GetInt(), 0, MaxWeightLimit) : 0;
+        private static string WeightCaption(int g) => g > 0 ? "틸라피아 몸무게: " + g + "g 이상이면 잡음" : "틸라피아 몸무게: 제한 없음";
+        private static string MaxCaption(int n) => n > 0 ? "틸라피아 최대 개체수: " + n + "마리" : "틸라피아 최대 개체수: 제한 없음";
 
         private static bool IsTilapia(GameItem f) => Tilapia.Contains(f.GetTagReadonly("FISH_SPECIES_TAG").GetString() ?? "");
         private static int Age(GameItem f) => f.GetTagReadonly("FISH_AGE_TAG").GetInt();
@@ -40,6 +50,22 @@ namespace ShopExpansion
             MachineryText pctText = new MachineryText(PctCaption(DefaultPct), 6, HorizontalAlignmentOptions.Left, uppercase: false);
             MachinerySlider pct = new MachinerySlider(DefaultPct).SetRange(MinPct, MaxPct, 1f);
             MachineryText status = new MachineryText("", 6, HorizontalAlignmentOptions.Left, uppercase: false);
+            MachineryText wText = new MachineryText(WeightCaption(0), 6, HorizontalAlignmentOptions.Left, uppercase: false);
+            MachinerySlider wSlider = new MachinerySlider(0).SetRange(0, MaxWeightLimit, MaxWeightStep);
+            wSlider.onChanged = v =>
+            {
+                int g = Mathf.RoundToInt(v);
+                m.ModifyTag(MaxWeightTag, s => s.Enable().SetInt(g));
+                wText.SetText(WeightCaption(g));
+            };
+            MachineryText maxText = new MachineryText(MaxCaption(0), 6, HorizontalAlignmentOptions.Left, uppercase: false);
+            MachinerySlider max = new MachinerySlider(0).SetRange(0, MaxCountLimit, MaxCountStep);
+            max.onChanged = v =>
+            {
+                int n = Mathf.RoundToInt(v);
+                m.ModifyTag(MaxCountTag, s => s.Enable().SetInt(n));
+                maxText.SetText(MaxCaption(n));
+            };
             on = new MachineryRadioButton("틸라피아 물 관리 도축", true, v =>
             {
                 m.ModifyTag(OnTag, s => s.Enable().SetBool(v));
@@ -61,7 +87,12 @@ namespace ShopExpansion
                 new MachineryText("1. " + HeavyGrams + "g 넘은 틸라피아", 6, HorizontalAlignmentOptions.Left, uppercase: false),
                 new MachineryText("2. " + OldDays + "일 넘은 틸라피아", 6, HorizontalAlignmentOptions.Left, uppercase: false),
                 new MachineryText("3. 가장 작은 틸라피아부터", 6, HorizontalAlignmentOptions.Left, uppercase: false),
-                new MachineryText("장어·철갑상어, 이름 붙인 개체는 안 잡음", 6, HorizontalAlignmentOptions.Left, uppercase: false));
+                new MachineryText("장어·철갑상어, 이름 붙인 개체는 안 잡음", 6, HorizontalAlignmentOptions.Left, uppercase: false),
+                wText,
+                wSlider,
+                maxText,
+                max,
+                new MachineryText("넘으면 어린 개체부터 잡음 (치어 무리 제외)", 6, HorizontalAlignmentOptions.Left, uppercase: false));
             page.SetAlign(MachineryStack.Align.Start);
 
             int added = tabs.AddTab("틸라피아", page);
@@ -80,6 +111,12 @@ namespace ShopExpansion
                     pct.SetDisabled(!o);
                     pctText.SetText(PctCaption(p));
                     status.SetText(StatusText(m));
+                    int g = MaxWeight(m);
+                    wSlider.SetValue(g);
+                    wText.SetText(WeightCaption(g));
+                    int n = MaxCount(m);
+                    max.SetValue(n);
+                    maxText.SetText(MaxCaption(n));
                 }
                 catch (Exception ex) { Debug.LogWarning("[ShopExpansion] aqua butcher sync: " + ex.Message); }
             }
@@ -130,6 +167,36 @@ namespace ShopExpansion
                 if (r == 0) count++;
                 else if (r == 1) return; // 출력 칸이 꽉 참
             }
+            // 0.11.34: 몸무게 상한 이상 자란 개체 (무거운 것부터)
+            int maxG = MaxWeight(m);
+            if (maxG > 0)
+            {
+                int culledW = 0;
+                foreach (GameItem f in fish.Where(f => !AquacultureHelper.IsDead(f) && !AquacultureHelper.IsGroup(f) && !MachineAutoButcher.IsProtected(f)
+                             && AquacultureHelper.GetWeightGrams(f) >= maxG).OrderByDescending(AquacultureHelper.GetWeightGrams).ToList())
+                {
+                    int r = ButcherCalls.ProcessFish(m, f, tray, dispenser);
+                    if (r == 0) { count++; culledW++; fish.Remove(f); }
+                    else if (r == 1) { Debug.Log("[ShopExpansion] aqua butcher: tray full"); return; }
+                }
+                if (culledW > 0) Debug.Log("[ShopExpansion] aqua butcher: weight >= " + maxG + "g, culled " + culledW + " tilapia");
+            }
+            // 0.11.33: 최대 개체수를 넘으면 어린 개체부터 (같은 나이면 가벼운 것부터)
+            int maxN = MaxCount(m);
+            if (maxN > 0)
+            {
+                List<GameItem> alive = fish.Where(f => !AquacultureHelper.IsDead(f) && !AquacultureHelper.IsGroup(f)).ToList();
+                int over = alive.Count - maxN, culled = 0;
+                foreach (GameItem f in alive.Where(f => !MachineAutoButcher.IsProtected(f)).OrderBy(Age).ThenBy(AquacultureHelper.GetWeightGrams).ToList())
+                {
+                    if (over <= 0) break;
+                    int r = ButcherCalls.ProcessFish(m, f, tray, dispenser);
+                    if (r == 0) { count++; culled++; over--; fish.Remove(f); }
+                    else if (r == 1) { Debug.Log("[ShopExpansion] aqua butcher: tray full"); return; }
+                }
+                if (culled > 0) Debug.Log("[ShopExpansion] aqua butcher: population cap " + maxN + ", culled " + culled + " young tilapia");
+            }
+            if (!IsOn(m)) return;
             if (!Water(m, out int water, out int need)) return;
             int cap = water * Pct(m) / 100;
             if (need <= cap) return;
@@ -170,7 +237,7 @@ namespace ShopExpansion
     {
         private static bool Prefix(GameItem machine, IEnumerable<GameItem> items, GameItem dispenser, GameGridInventory tray, ref int count)
         {
-            if (machine == null || machine.identifier != ShopItems.AquaButcher || !AquaButcher.IsOn(machine)) return true;
+            if (machine == null || machine.identifier != ShopItems.AquaButcher || (!AquaButcher.IsOn(machine) && AquaButcher.MaxCount(machine) == 0 && AquaButcher.MaxWeight(machine) == 0)) return true;
             try { AquaButcher.Run(machine, items, dispenser, tray, ref count); }
             catch (Exception ex) { Debug.LogWarning("[ShopExpansion] aqua butcher run: " + ex); }
             return false;

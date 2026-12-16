@@ -108,7 +108,7 @@ namespace ShopExpansion
         }
 
         // 숨김 인벤 안 모든 아이템 (기계 안의 물고기, 배터리 등까지)
-        private static List<GameItem> AllItems()
+        internal static List<GameItem> AllItems()
         {
             var list = new List<GameItem>();
             foreach (Holder h in holders.Values)
@@ -147,10 +147,11 @@ namespace ShopExpansion
         // 0.11.5: 수조 필터 10칸 형식으로 쓴 세이브 표시. 없으면 예전 8칸 형식 (그때 순서로 불러온 뒤 10칸으로 늘린다)
         private const string FormatKey = "hidden_format";
         private const string FormatFilters10 = "filters10";
+        private const string FormatFilters16 = "filters16";
 
         internal static void Write()
         {
-            ModHelper.SetModData(ShopExpansionMod.ModId, FormatKey, FormatFilters10);
+            ModHelper.SetModData(ShopExpansionMod.ModId, FormatKey, FormatFilters16);
             foreach (var kv in holders)
             {
                 try
@@ -182,8 +183,11 @@ namespace ShopExpansion
                 catch { }
             }
             int n = 0;
-            bool legacy = ModHelper.GetModData(ShopExpansionMod.ModId, FormatKey) != FormatFilters10;
-            AquaTank.BuildFilters = legacy ? 8 : AquaTank.FilterCount;
+            // 세이브를 쓴 때의 필터 수로 만들어 불러온다: 표시 없음 = 8칸, filters10 = 10칸, filters16 = 16칸
+            string format = ModHelper.GetModData(ShopExpansionMod.ModId, FormatKey);
+            int savedFilters = format == FormatFilters16 ? AquaTank.FilterCount : format == FormatFilters10 ? 10 : 8;
+            bool legacy = savedFilters != AquaTank.FilterCount;
+            AquaTank.BuildFilters = savedFilters;
             try
             {
             foreach (string k in ModHelper.GetModDataKeys(ShopExpansionMod.ModId) ?? new List<string>())
@@ -201,12 +205,12 @@ namespace ShopExpansion
             }
             }
             finally { AquaTank.BuildFilters = AquaTank.FilterCount; }
-            // 예전 형식으로 불러온 수조 → 이제 10칸으로
+            // 예전 형식으로 불러온 수조 → 이제 16칸으로
             foreach (Holder h in holders.Values)
                 foreach (GameItem i in new List<GameItem>(h.Inv.childItems))
                     if (i != null && i.identifier == ShopItems.AquaTank)
                         try { AquaTank.Structure(i); } catch (Exception ex) { Debug.LogWarning("[ShopExpansion] tank widen: " + ex.Message); }
-            Debug.Log("[ShopExpansion] hidden store: " + n + " loaded" + (legacy ? " (old 8-filter format)" : ""));
+            Debug.Log("[ShopExpansion] hidden store: " + n + " loaded" + (legacy ? " (old " + savedFilters + "-filter format)" : ""));
         }
     }
 

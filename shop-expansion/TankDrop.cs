@@ -86,18 +86,51 @@ namespace ShopExpansion
             return "?";
         }
 
+        private static bool UnderRoomCover(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name == "VSE_RoomCover") return true;
+            return false;
+        }
+
+        // 0.11.29: 창 몸통만 보던 것 → 창을 끄는 손잡이(UIDragHandler: 제목줄·테두리)와 메인 인벤 창, 창 안 아무 칸도 창으로 본다.
+        // 인벤 창을 끌 때 손잡이가 창 사각형 밖에 있어 뒤의 헤엄치는 물고기가 같이 집혔다.
         internal static bool OverAnyWindow(Vector2 mouse)
         {
-            if (WindowsHandler.current?.visibleWindows == null) return false;
-            foreach (PixelWindow w in WindowsHandler.current.visibleWindows)
-            {
-                try
+            if (UIDragHandler.isDraggingAnyUI) return true;
+            if (WindowsHandler.current?.visibleWindows != null)
+                foreach (PixelWindow w in WindowsHandler.current.visibleWindows)
                 {
-                    if (w?.handler == null || !w.handler.gameObject.activeInHierarchy) continue;
-                    if (RectTransformUtility.RectangleContainsScreenPoint(w.rectTransform, mouse, null)) return true;
+                    try
+                    {
+                        if (w?.handler == null || !w.handler.gameObject.activeInHierarchy) continue;
+                        if (RectTransformUtility.RectangleContainsScreenPoint(w.rectTransform, mouse, null)) return true;
+                    }
+                    catch { }
                 }
-                catch { }
+            try
+            {
+                PixelWindow inv = EmporiumEntry.Instance?.invWindow;
+                if (inv?.handler != null && inv.handler.gameObject.activeInHierarchy
+                    && RectTransformUtility.RectangleContainsScreenPoint(inv.rectTransform, mouse, null)) return true;
+                // 방 배경(VSE_RoomCover)보다 위에 있는 것만 본다. 그 아래엔 숨은 가게 창들이 깔려 있어 같이 걸린다.
+                var es = UnityEngine.EventSystems.EventSystem.current;
+                if (es != null)
+                {
+                    var ev = new UnityEngine.EventSystems.PointerEventData(es) { position = mouse };
+                    var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                    es.RaycastAll(ev, hits);
+                    foreach (var h in hits)
+                    {
+                        GameObject go = h.gameObject;
+                        if (go == null) continue;
+                        if (UnderRoomCover(go.transform)) break;
+                        if (go.GetComponentInParent<UIDragHandler>() != null) return true;
+                        TreeNodeRender r = go.GetComponent<TreeNodeRender>();
+                        if (r != null && r.FindParentElement<PixelWindow>() != null) return true;
+                    }
+                }
             }
+            catch { }
             return false;
         }
     }
@@ -133,6 +166,12 @@ namespace ShopExpansion
                     }
                     else if (GeneralHelper.MayPlayerInsertInto(target) && target.MayHaveValidInventorySlot(item))
                         GraphUtils.TryAcceptAll(target, item);
+                    // 0.11.31: 넣을 칸이 없으면 게임 한 개 끌기(EndDrag)와 같이 "대상 지정"으로 넘긴다 (도축기에 물고기 → 바로 손질)
+                    if (!item.IsDestroyed() && item.parentInventory == from && item.MayTarget(target) && item.CanTarget(target))
+                    {
+                        ItemBehaviourManager.current?.Target(item, target);
+                        if (!item.IsDestroyed() && item.MayTarget(target) && item.CanTarget(target)) item.Target(target);
+                    }
                     if (item.IsDestroyed() || item.parentInventory != from) moved++;
                 }
                 Debug.Log("[ShopExpansion] group drop into " + target.identifier + ": " + moved + "/" + items.Count);

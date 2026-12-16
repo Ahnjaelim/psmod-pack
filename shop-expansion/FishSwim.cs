@@ -237,7 +237,7 @@ namespace ShopExpansion
         private static readonly Color GlassColor = Color.white;                       // 0.11.19: 100%
         private static readonly Color GlassShadowColor = new Color(0.04f, 0.32f, 0.58f, 1f); // 진한 하늘색 그림자
         private static readonly Vector2 GlassShadowOffset = new Vector2(2f, -2f);
-        private const float GlassPad = 22f, GlassW = 460f, GlassFont = 15f;
+        private const float GlassPad = 22f, GlassW = 460f, GlassFont = 17f;
 
         private void UpdateGlassText()
         {
