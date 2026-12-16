@@ -31,7 +31,7 @@ namespace ShopExpansion
         private RectTransform coverRt, coverImgRt;
         private Image coverImg;
         // 방 배경 위 누를 수 있는 자리 (덮개 안 = 메인 인벤/기계 창보다 뒤라 창을 가리지 않는다)
-        private GameObject tankSpot, aquaTable, fishLayer;
+        private GameObject tankSpot, aquaTable, fishLayer, seaweedLayer;
 
         // 화면 좌표가 지금 보이는 수조 자리 안인가 (TankDrop: 끌어다 놓기)
         internal static bool IsOverTankSpot(Vector2 screen)
@@ -73,6 +73,7 @@ namespace ShopExpansion
                 coverImg.raycastTarget = false;
                 // 양식장 배경의 큰 유리 수조 자리 (1920x1080 기준, 아래 왼쪽 원점)
                 // 수조 안에서 헤엄치는 물고기 (수조 자리보다 먼저 = 아래에 그린다)
+                seaweedLayer = Seaweed.Build(coverRt, LoadArt); // 0.11.17: 수조 바닥 해초 (물고기보다 아래)
                 fishLayer = new GameObject("FishSwim", typeof(RectTransform));
                 fishLayer.transform.SetParent(coverRt, false);
                 var flr = (RectTransform)fishLayer.transform;
@@ -82,7 +83,13 @@ namespace ShopExpansion
                 fishLayer.AddComponent<FishSwim>();
                 tankSpot = Hotspot(coverRt, "TankSpot", 274f, 270f, 1380f, 724f, () => AquaTank.Toggle(Rooms.Current));
                 tankSpot.AddComponent<TankHover>(); // 마우스를 올리면 대형 수조 툴팁 (TankTooltip.cs)
-                if (DebugTankBorder) tankBorder = DebugBorder((RectTransform)tankSpot.transform, BorderIdle, 3f);
+                var tbHolder = new GameObject("TankBorder", typeof(RectTransform)); // 0.11.12: 테두리는 수조 자리보다 사방 TankBorderPad 만큼 바깥
+                tbHolder.transform.SetParent(tankSpot.transform, false);
+                var tbr = (RectTransform)tbHolder.transform;
+                tbr.anchorMin = Vector2.zero; tbr.anchorMax = Vector2.one; tbr.pivot = new Vector2(0.5f, 0.5f);
+                tbr.offsetMin = new Vector2(-TankBorderPad, -TankBorderPad); tbr.offsetMax = new Vector2(TankBorderPad, TankBorderPad);
+                tankBorder = DebugBorder(tbr, BorderHover, 3f, TankBorderChamfer); // 0.11.3: 마우스를 올리면 / 넣을 수 있는 물건을 끌면 수조 범위 테두리
+                SetBorder(tankBorder, false);
                 // 양식장 바닥 위 기계 그림: 급이기 / 도축기 (왼쪽), 냉동고 (오른쪽, 가진 개수만큼 + 추가 자리) (0.10.0)
                 // 진짜 기계는 숨김 인벤에 그대로. 누르면 창, 끌어다 놓으면 그 기계에 넣기, 올리면 툴팁 (MachineSpot)
                 aquaTable = new GameObject("AquaTable", typeof(RectTransform));
@@ -115,6 +122,7 @@ namespace ShopExpansion
             RoomPurpose cp = Rooms.Purpose(Rooms.Current);
             tankSpot.SetActive(cp != null && cp.Key == "aquaculture");
             fishLayer.SetActive(cp != null && cp.Key == "aquaculture");
+            if (seaweedLayer != null) seaweedLayer.SetActive(cp != null && cp.Key == "aquaculture");
             aquaTable.SetActive(cp != null && cp.Key == "aquaculture");
             cover.SetActive(true);
             KeepBehindWindows();
@@ -773,7 +781,8 @@ namespace ShopExpansion
         // 디버그: 수조 누름 자리에 빨간 테두리 (자리 맞추기용, 다 맞추면 false)
         private const bool DebugTankBorder = false;
 
-        private static readonly Color BorderIdle = new Color(1f, 0.15f, 0.15f, 1f);   // 빨강: 평소
+        private static readonly Color BorderIdle = new Color(1f, 0.15f, 0.15f, 1f);   // 빨강: 디버그 평소
+        private static readonly Color BorderHover = new Color(0.85f, 0.97f, 1f, 0.75f); // 연한 하늘색: 마우스를 올렸을 때
         private static readonly Color BorderDrop = new Color(1f, 0.85f, 0.1f, 1f);    // 노랑: 수조에 놓을 수 있는 물건을 끌고 있을 때
         private List<Image> tankBorder;
 
@@ -792,14 +801,29 @@ namespace ShopExpansion
                           || (GeneralHelper.MayPlayerInsertInto(tank) && tank.MayHaveValidInventorySlot(item));
             }
             catch { can = false; }
-            Color c = can ? BorderDrop : BorderIdle;
+            bool hover = false;
+            try { hover = TankHover.Over && !TankDropPatch.OverAnyWindow(Input.mousePosition); } catch { hover = TankHover.Over; }
+            bool show = DebugTankBorder || can || hover;
+            SetBorder(tankBorder, show);
+            if (!show) return;
+            Color c = can ? BorderDrop : (hover ? BorderHover : BorderIdle);
             foreach (Image i in tankBorder) if (i != null && i.color != c) i.color = c;
         }
 
-        private static List<Image> DebugBorder(RectTransform rt, Color color, float t)
+        private static void SetBorder(List<Image> border, bool on)
+        {
+            if (border == null) return;
+            foreach (Image i in border) if (i != null && i.enabled != on) i.enabled = on;
+        }
+
+        private const float TankBorderPad = 15f; // 0.11.12: 테두리를 수조 자리보다 바깥으로 넓히는 길이
+        private const float TankBorderChamfer = 36f; // 0.11.8: 수조 테두리 모서리를 비스듬히 깎는 길이 (팔각형 모양)
+
+        private static List<Image> DebugBorder(RectTransform rt, Color color, float t, float chamfer = 0f)
         {
             var list = new List<Image>();
-            void Edge(string n, Vector2 aMin, Vector2 aMax, Vector2 size)
+            float c = Mathf.Max(0f, chamfer);
+            void Edge(string n, Vector2 aMin, Vector2 aMax, Vector2 size, Vector2 pos = default, float rot = 0f)
             {
                 var go = new GameObject("DebugBorder_" + n, typeof(RectTransform));
                 go.transform.SetParent(rt, false);
@@ -808,16 +832,27 @@ namespace ShopExpansion
                 e.anchorMax = aMax;
                 e.pivot = new Vector2(0.5f, 0.5f);
                 e.sizeDelta = size;
-                e.anchoredPosition = Vector2.zero;
+                e.anchoredPosition = pos;
+                e.localRotation = Quaternion.Euler(0f, 0f, rot);
                 var img = go.AddComponent<Image>();
                 img.color = color;
                 img.raycastTarget = false;
                 list.Add(img);
             }
-            Edge("Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, t));
-            Edge("Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, t));
-            Edge("Left", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(t, 0f));
-            Edge("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(t, 0f));
+            Edge("Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(-2f * c, t));
+            Edge("Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(-2f * c, t));
+            Edge("Left", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(t, -2f * c));
+            Edge("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(t, -2f * c));
+            if (c > 0f)
+            {
+                // 깎인 모서리: 45도 짧은 선
+                Vector2 d = new Vector2(c * 1.41421f, t);
+                float h = c * 0.5f;
+                Edge("CornerTL", new Vector2(0f, 1f), new Vector2(0f, 1f), d, new Vector2(h, -h), 45f);
+                Edge("CornerTR", new Vector2(1f, 1f), new Vector2(1f, 1f), d, new Vector2(-h, -h), -45f);
+                Edge("CornerBL", new Vector2(0f, 0f), new Vector2(0f, 0f), d, new Vector2(h, h), -45f);
+                Edge("CornerBR", new Vector2(1f, 0f), new Vector2(1f, 0f), d, new Vector2(-h, h), 45f);
+            }
             return list;
         }
 

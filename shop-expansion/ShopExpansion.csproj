@@ -30,11 +30,13 @@
   <Target Name="CopyToMods" AfterTargets="Build">
     <ItemGroup>
       <ImgFiles Include="$(MSBuildThisFileDirectory)img\**\*" />
+      <SoundFiles Include="$(MSBuildThisFileDirectory)Sounds\**\*" />
     </ItemGroup>
     <MakeDir Directories="$(ModOut)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModOut)" />
     <Copy SourceFiles="$(MSBuildThisFileDirectory)manifest.xml" DestinationFolder="$(ModOut)" />
     <Copy SourceFiles="@(ImgFiles)" DestinationFolder="$(ModOut)\img\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(SoundFiles)" DestinationFolder="$(ModOut)\Sounds\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

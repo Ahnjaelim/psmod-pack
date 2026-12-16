@@ -172,7 +172,15 @@ namespace ShopExpansion
                 try { UpdateGlassText(); } catch (Exception ex) { Debug.LogWarning("[ShopExpansion] glass text: " + ex.Message); }
             }
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            foreach (Swimmer s in swimmers.Values) Move(s, dt);
+            // 0.11.14: 집어서 끌고 있는 물고기는 물속에서 안 보이게 (손에 들린 것처럼)
+            GameItem held = null;
+            try { var d = ItemMouseDragHandler.current; if (d != null && d.IsDraggingItem) held = d.GetCurrentItem(); } catch { }
+            foreach (Swimmer s in swimmers.Values)
+            {
+                Move(s, dt);
+                bool show = s.Item != held;
+                if (s.Img != null && s.Img.enabled != show) s.Img.enabled = show;
+            }
             try { UpdateBubbles(dt); } catch (Exception ex) { Debug.LogWarning("[ShopExpansion] bubbles: " + ex.Message); }
         }
 

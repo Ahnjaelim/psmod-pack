@@ -68,3 +68,19 @@
 - 0.10.8: 방 이름 액자 안 버튼 두 개 [이름 변경] [개조/폐쇄], 액자에 맞춘 푸른 금속판 버튼(FrameButton). 이름 변경 = 게임 이름 붙이기 창(LabelerBlueUIManager, 12자), 저장 room/<n>/name, 초기화하면 용도 이름, 폐쇄하면 지움. 방 버튼(오른쪽 벽)에도 그 이름.
 - 0.10.9: 액자 안 버튼을 윈도우 98 스타일로 (회색 C0C0C0 면, 2겹 입체 테두리, 검은 글씨, 누르면 테두리 뒤집힘 + 글씨 1px 이동: Win98Press).
 - 0.11.0: 수족관 전용 도축기 = 틸라피아 물 관리 (AquaButcher.cs). 수조 탭 대신 "틸라피아" 탭 [켜기 / 물 사용량 상한 슬라이더 50~100%(기본 90) / 지금 물 사용량 / 순서]. RunTank prefix(이 도축기만): 틸라피아 3종만, 죽은 것 손질, 필요량 > 물 x 상한이면 1) 600g 넘은 것(무거운 순) 2) 13일 넘은 것(나이 순) 3) 가장 작은 것부터, 상한 아래까지. 장어·철갑상어·이름/표시 개체·치어 무리 제외. ProcessFish reverse patch. 태그 VSE_AB_WATER_ON_BOOL / VSE_AB_WATER_PCT_INT.
+- 0.11.2: 대형 수조 필터 10칸(5x2, 원래 4칸은 첫 줄 그대로). 새 필터 칸에 SetMachineryStyle 을 안 해서 남던 빨간 안쪽 테두리 제거.
+- 0.11.3: 수조 자리에 마우스를 올리면 연한 하늘색 범위 테두리, 수조에 넣을 수 있는 물건을 끌면 노란 테두리 (디버그 테두리 재활용, 창 위에서는 안 보임).
+- 0.11.4: 헤엄치는 물고기를 눌러 끌면 수조 안 그 물고기를 게임 드래그로 집음 (FishDrag.cs: OnEventPress postfix 로 currentItem 지정, StartDrag postfix 로 드래그 그림을 마우스 아래로).
+- 0.11.5: 필터 10칸이 예전 세이브(8칸)의 칸 순서를 밀어 급이기/도축기가 필터 칸에 들어가던 문제. 세이브는 기계 안 칸을 BFS 순서 번호로 기억함 → 모드 데이터 hidden_format=filters10 표시가 없으면 8칸으로 만들어 불러온 뒤 10칸으로 늘림 (AquaTank.BuildFilters).
+- 0.11.6: 방 바닥 기계 그림(급이기/도축기/냉동고) 오른쪽 클릭 = 그 기계의 게임 오른쪽 메뉴 (급이기 [전환] 등). ItemContextHandler.OnEventPress postfix (MachineSpotContext.cs).
+- 0.11.7: 물고기(FISH_ITEM_TAG / FISH_GROUP_TAG)를 수조 자리에 놓으면 수조 물고기 칸(GetTankGrid)에 바로 넣음. 수조 전체(lastItem)로 넘기면 앞 칸(급이기 먹이 저장 등)부터 찾음.
+- 0.11.8: 수조 범위 테두리 모서리를 18px 비스듬히 깎음 (팔각형, DebugBorder chamfer).
+- 0.11.9: 여러 개 골라 끌기(ItemMultiSelectHandler.EndGroupDrag prefix)도 수조 자리/기계 그림에 놓으면 넣음 (물고기는 수조 물고기 칸).
+- 0.11.10: 헤엄치는 물고기를 누르면 여러 개 고르기 영역(PendingBand)이 시작돼 물고기 집기를 초기화하던 문제 → ItemMultiSelectHandler.OnEventPress postfix 로 물고기 위면 Idle.
+- 0.11.11: 수조 테두리 모서리 깎기 18 → 36px.
+- 0.11.12: 수조 테두리를 수조 자리보다 사방 15px 바깥으로 (TankBorderPad, 누름 영역은 그대로).
+- 0.11.13: 물고기를 수조에 넣으면(하나/여러 개) 물 튀는 소리. Sounds/water-splash.mp3 (사용자 제공, universfield water splash), 게임이 모드 Sounds 폴더를 자동으로 불러옴 → ModHelper.PlaySound(modId, "water-splash").
+- 0.11.14: 헤엄치는 물고기를 집으면 드래그 그림을 게임 방식(SetCenteredPosition)으로 바로 마우스 아래에 두고(숨은 수조 창에서 미끄러져 오던 것), 끄는 동안 그 물고기는 물속에서 숨김.
+- 0.11.15: 헤엄치는 물고기에서 집은 드래그는 OnEventUpdate postfix 로 매 프레임 그림을 마우스에 딱 붙임 (게임의 늦게 따라오는 보간 때문에 끌려오는 느낌).
+- 0.11.16: 0.11.15 의 마우스 고정이 안 걸리던 원인 = fakeMiddle 은 필드가 아니라 공개 속성(Traverse.Field → null). e.fakeMiddle 로 직접.
+- 0.11.17: 수조 바닥 해초/산호 11개 (Seaweed.cs, img/seaweed-01..07.png 사용자 제공). 물고기 아래 층, 뒷줄 작고 흐리게/앞줄 크게, 하늘하늘한 해초는 바닥 축으로 2~3.5도 흔들림.

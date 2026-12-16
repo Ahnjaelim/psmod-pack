@@ -14,7 +14,7 @@ on another machine find the Steam install). Each folder is a separate mod:
 | `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.43.6 |
 | `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.5 |
 | `trade-enhancer/` | 거래창 개선 (`trade-enhancer`, was ui-enhancer) | `Mods/TradeEnhancer` | 0.11.1 |
-| `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.1 |
+| `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.17 |
 | `appraisal-enhancer/` | 감정 개선 (`appraisal-enhancer`) | `Mods/AppraisalEnhancer` | 1.2.0 (split from PersonalQoLTweaks 2.27.8) |
 
 `map-extension/NOTES.md` is the detailed per-version design log (Korean). Read it before touching map-extension.
@@ -26,7 +26,7 @@ on another machine find the Steam install). Each folder is a separate mod:
 - `MSB3021/MSB3027` = the game is running and the DLL is locked. Compile still succeeded; tell the user, deploy after they close the game.
 - Verify a deploy with `md5sum bin/Release/netstandard2.1/X.dll ../../Mods/X/X.dll`.
 - Bump `<ModVersion>` in the mod's `manifest.xml` on every change, and append a line to `map-extension/NOTES.md` for map-extension changes.
-- "반영 좀/패치 좀" = build + deploy. Commit/push only when the user asks ("커밋하고 푸시 좀"). Remote: github.com/Ahnjaelim/psmod-pack (one repo for all mods, user's choice; can be split later with `git subtree split`).
+- "반영 좀/패치 좀" = build + deploy. Commit/push on your own judgment when a coherent chunk of work is done (user OK 2026-12-16; also on "커밋하고 푸시 좀"); never push debug/diagnostic builds. Remote: github.com/Ahnjaelim/psmod-pack (one repo for all mods, user's choice; can be split later with `git subtree split`).
 
 ## Hard rules
 

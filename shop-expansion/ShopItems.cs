@@ -13,7 +13,7 @@ namespace ShopExpansion
         internal const string AquaFeeder = "vse_aqua_feeder";
         internal const string AquaButcher = "vse_aqua_butcher";
         internal const string AquaWaterTank = "vse_aqua_water_tank";
-        // 대형 수조 = 게임 양식 기계(ras) + 크기/필터 8칸 구조. 구조가 달라 세이브에서 같은 모양으로 다시 만들려면 자기 id 가 필요하다 (0.6.4)
+        // 대형 수조 = 게임 양식 기계(ras) + 크기/필터 10칸(5x2) 구조. 구조가 달라 세이브에서 같은 모양으로 다시 만들려면 자기 id 가 필요하다 (0.6.4)
         internal const string AquaTank = "vse_aqua_tank";
         internal const string RoomTable = "vse_room_table"; // 방 앞 내 테이블 (18x4 투명 격자, RoomTable.cs)
         internal const string AquaFreezer = "vse_aqua_freezer"; // 냉동고 (하이퍼테크 보관함 복제, 생선 부속물만, Freezers.cs)

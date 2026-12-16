@@ -130,8 +130,13 @@ namespace ShopExpansion
         }
 
         // ---- 저장 ----
+        // 0.11.5: 수조 필터 10칸 형식으로 쓴 세이브 표시. 없으면 예전 8칸 형식 (그때 순서로 불러온 뒤 10칸으로 늘린다)
+        private const string FormatKey = "hidden_format";
+        private const string FormatFilters10 = "filters10";
+
         internal static void Write()
         {
+            ModHelper.SetModData(ShopExpansionMod.ModId, FormatKey, FormatFilters10);
             foreach (var kv in holders)
             {
                 try
@@ -162,6 +167,10 @@ namespace ShopExpansion
                 catch { }
             }
             int n = 0;
+            bool legacy = ModHelper.GetModData(ShopExpansionMod.ModId, FormatKey) != FormatFilters10;
+            AquaTank.BuildFilters = legacy ? 8 : AquaTank.FilterCount;
+            try
+            {
             foreach (string k in ModHelper.GetModDataKeys(ShopExpansionMod.ModId) ?? new List<string>())
             {
                 if (!k.StartsWith(Prefix)) continue;
@@ -175,7 +184,14 @@ namespace ShopExpansion
                 }
                 catch (Exception ex) { Debug.LogWarning("[ShopExpansion] hidden store read " + key + ": " + ex.Message); }
             }
-            Debug.Log("[ShopExpansion] hidden store: " + n + " loaded");
+            }
+            finally { AquaTank.BuildFilters = AquaTank.FilterCount; }
+            // 예전 형식으로 불러온 수조 → 이제 10칸으로
+            foreach (Holder h in holders.Values)
+                foreach (GameItem i in new List<GameItem>(h.Inv.childItems))
+                    if (i != null && i.identifier == ShopItems.AquaTank)
+                        try { AquaTank.Structure(i); } catch (Exception ex) { Debug.LogWarning("[ShopExpansion] tank widen: " + ex.Message); }
+            Debug.Log("[ShopExpansion] hidden store: " + n + " loaded" + (legacy ? " (old 8-filter format)" : ""));
         }
     }
 

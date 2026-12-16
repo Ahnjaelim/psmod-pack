@@ -36,8 +36,9 @@ namespace ShopExpansion
             return m;
         }
 
-        // ---- 구조: 수조 크기 + 필터 8칸 (공장 함수와 옮겨 담기에서 씀) ----
-        internal const int FilterCount = 8;
+        // ---- 구조: 수조 크기 + 필터 10칸 (5x2) (공장 함수와 옮겨 담기에서 씀) ----
+        internal const int FilterCount = 10;
+        internal const int FilterColumns = 5;
 
         internal static void Structure(GameItem m)
         {
@@ -45,45 +46,56 @@ namespace ShopExpansion
             m.ModifyTag("RAS_WIDTH_UPGRADE_COUNT_TAG", s => s.Enable().SetInt(W - 8));
             m.ModifyTag("RAS_HEIGHT_UPGRADE_COUNT_TAG", s => s.Enable().SetInt(H - 4));
             try { MachineRAS.ApplyTankSize(m); } catch (Exception ex) { Debug.LogWarning("[ShopExpansion] tank size: " + ex.Message); }
-            try { ExtendFilters(m); } catch (Exception ex) { Debug.LogWarning("[ShopExpansion] tank filters: " + ex); }
+            try { ExtendFilters(m, BuildFilters); } catch (Exception ex) { Debug.LogWarning("[ShopExpansion] tank filters: " + ex); }
         }
 
-        // 게임 필터 칸은 4x1 고정 배열 → 배열을 늘리고(4x2) 새 칸 4개를 원래 칸과 같은 규칙으로 붙인다.
+        // 세이브는 기계 안 칸들을 순서 번호로 기억한다 → 필터 칸 수가 다르면 그 뒤 칸(급이기/도축기/수조)이 밀린다.
+        // 그래서 불러올 때는 그 세이브를 쓴 때의 필터 수로 만들고(HiddenStore.Read 가 정함), 다 불러온 뒤 10칸으로 늘린다 (0.11.5).
+        internal static int BuildFilters = FilterCount;
+
+        // 게임 필터 칸은 4x1 고정 배열 → 배열을 5x2 로 늘리고 새 칸을 원래 칸과 같은 규칙으로 붙인다.
+        // 원래 4칸은 첫 줄(인덱스 0~3)이라 너비를 바꿔도 자리가 그대로다.
         // 밤 처리(TickTank)는 기계를 만들 때 잡아 둔 필터 목록을 쓰므로 그 목록에도 새 칸을 넣는다.
-        private static void ExtendFilters(GameItem m)
+        private static void ExtendFilters(GameItem m, int count)
         {
             GridPixelElement g = MachineRAS.GetFilterGrid(m);
             if (g == null) { Debug.LogWarning("[ShopExpansion] tank filter grid not found"); return; }
-            int old = g.gridWidth * g.gridHeight;
-            if (old >= FilterCount) return;
             var t = Traverse.Create(g);
             var inners = t.Field("childInners").GetValue() as TreeNodeRender[];
             var elems = t.Field("childElements").GetValue() as PixelElement[];
             var mins = t.Field("childMinimumSize").GetValue() as (int, int)[];
             TreeNodeRender inner = (t.Property("inner").GetValue() ?? t.Field("inner").GetValue()) as TreeNodeRender;
             if (inners == null || elems == null || mins == null || inner == null) { Debug.LogWarning("[ShopExpansion] tank filter grid fields not found"); return; }
-            int rows = (FilterCount + g.gridWidth - 1) / g.gridWidth;
-            int n = g.gridWidth * rows;
-            var ni = new TreeNodeRender[n];
-            var ne = new PixelElement[n];
-            var nm = new (int, int)[n];
-            Array.Copy(inners, ni, inners.Length);
-            Array.Copy(elems, ne, elems.Length);
-            Array.Copy(mins, nm, mins.Length);
-            for (int i = inners.Length; i < n; i++) ni[i] = TreeNodeRender.Instantiate().SetParent(inner);
-            t.Field("childInners").SetValue(ni);
-            t.Field("childElements").SetValue(ne);
-            t.Field("childMinimumSize").SetValue(nm);
-            t.Field("gridHeight").SetValue(rows);
+            int have = 0;
+            foreach (PixelElement e in elems) if (e != null) have++;
+            if (have >= count) return;
+            int cols = Math.Max(g.gridWidth, FilterColumns);
+            int rows = (FilterCount + cols - 1) / cols;
+            int n = cols * rows;
+            if (elems.Length < n)
+            {
+                var ni = new TreeNodeRender[n];
+                var ne = new PixelElement[n];
+                var nm = new (int, int)[n];
+                Array.Copy(inners, ni, inners.Length);
+                Array.Copy(elems, ne, elems.Length);
+                Array.Copy(mins, nm, mins.Length);
+                for (int i = inners.Length; i < n; i++) ni[i] = TreeNodeRender.Instantiate().SetParent(inner);
+                t.Field("childInners").SetValue(ni);
+                t.Field("childElements").SetValue(ne);
+                t.Field("childMinimumSize").SetValue(nm);
+                t.Field("gridWidth").SetValue(cols);
+                t.Field("gridHeight").SetValue(rows);
+            }
 
             List<GameSlotInventory> tickList = null;
             object target = m.onCycleEndSlotItemFunc?.Target;
             if (target != null) tickList = Traverse.Create(target).Field("filterSlots").GetValue() as List<GameSlotInventory>;
             if (tickList == null) Debug.LogWarning("[ShopExpansion] tank filter list not found: extra filters will not clean water");
             var proto = g.GetElement(0, 0) as GameSlotInventory;
-            for (int i = old; i < FilterCount; i++)
+            for (int i = have; i < count; i++)
             {
-                var s = new GameSlotInventory();
+                var s = new GameSlotInventory().SetMachineryStyle(); // 기계 칸 모양 (안 하면 빨간 안쪽 테두리가 남는다)
                 if (proto != null)
                 {
                     s.slotPriorityFunc = proto.slotPriorityFunc;
@@ -91,7 +103,7 @@ namespace ShopExpansion
                 }
                 s.EnableTag("RAS_FILTER_SLOT_TAG");
                 s.SetBackgroundFadeSprite("Items/items_amenities", "water_filter");
-                g.Attach(s, i % g.gridWidth, i / g.gridWidth, 5, 5);
+                g.Attach(s, i % cols, i / cols, 5, 5);
                 tickList?.Add(s);
             }
             g.Validate();
