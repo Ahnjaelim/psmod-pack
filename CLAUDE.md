@@ -1,6 +1,6 @@
 # Notes for Claude Code (handoff)
 
-Personal mods for the Unity game **Probably Stolen** (Steam). The user writes in Korean; answer in Korean.
+Personal mods for the Unity game **Probably Stolen** (Steam). The user writes in Korean; answer in English (user asked 2026-12-17, saves tokens).
 All in-game text the mods show is Korean.
 
 ## Layout
@@ -10,12 +10,13 @@ on another machine find the Steam install). Each folder is a separate mod:
 
 | Folder | Mod name (ID) | Deployed to | Version |
 |---|---|---|---|
-| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.44.2 |
+| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.47.0 |
 | `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.43.6 |
 | `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.5 |
 | `trade-enhancer/` | 거래창 개선 (`trade-enhancer`, was ui-enhancer) | `Mods/TradeEnhancer` | 0.11.1 |
-| `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.26 |
+| `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.34 |
 | `appraisal-enhancer/` | 감정 개선 (`appraisal-enhancer`) | `Mods/AppraisalEnhancer` | 1.2.0 (split from PersonalQoLTweaks 2.27.8) |
+| `better-gun-assembly/` | 더 나은 총기 조립 (`better-gun-assembly`) | `Mods/BetterGunAssembly` | 0.4.16 (gun window layout around the gun picture + right-side fitting parts panel (owned count, owned/stat filters, slot filter, hover highlights slot, click an owned row to install, double-click an installed part to remove, gun tooltip, fixed slot size) + gun parts guide (disabled since 0.4.1: `GunPartsBook.BookEnabled = false`; data still used by the panel), split from PersonalQoLTweaks 2.46.4; book item id stays `pqt_gun_parts_book` for saves) |
 
 `map-extension/NOTES.md` is the detailed per-version design log (Korean). Read it before touching map-extension.
 
@@ -109,7 +110,7 @@ Useful anchors: `MapUIManager` (outing travel/return), `TransitUI` (outing map w
   customer (`NegociationUIManager.OpenUI`), end of day, `OnLeaveStore`, save load. Purpose per room in mod data `room/<n>/purpose`.
 - `RoomPanel.cs` — room tab buttons on the right wall (vertical, right of the poster), room header, purpose picker.
 - `HiddenStore.cs` — mod-private hidden inventories, one real game machine per key, saved as mod data `hidden/<key>` (EncodeSaveItem), ticked nightly in a `PlayerStore.EndNight` postfix (Early/normal/Late), never added to `FindAllItem`.
-- `AquaTank.cs` — aquaculture room tank = registered item `vse_aqua_tank` (game `ras` + 8 filter slots: the 4x1 filter grid arrays are extended via Traverse and the new slots added to the TickTank closure list; old `ras` tanks are migrated on load) in HiddenStore, 30x16 tank (wide) via the RAS size-upgrade tags, power fixed 100/day (= 4 RAS with full size upgrades and no efficiency upgrades, 25/day each), window laid out (left column + tank) by a `MachineryPanelRow.Validate` prefix that replaces the game layout for this row (a postfix ping-ponged with the game layout and froze the game) (panel order untouched = save-safe).
+- `AquaTank.cs` — aquaculture room tank = registered item `vse_aqua_tank` (game `ras` + 16 filter slots (8x2): the 4x1 filter grid arrays are extended via Traverse and the new slots added to the TickTank closure list; old `ras` tanks are migrated on load) in HiddenStore, 30x16 tank (wide) via the RAS size-upgrade tags, power fixed 100/day (= 4 RAS with full size upgrades and no efficiency upgrades, 25/day each), window laid out (left column + tank) by a `MachineryPanelRow.Validate` prefix that replaces the game layout for this row (a postfix ping-ponged with the game layout and froze the game) (panel order untouched = save-safe).
 - `ShopItems.cs` — the mod's own item ids registered in `DirectoryMaster` via an `ItemDirectory` MonoBehaviour added in `Init` (so saves reload them through our factories): `vse_aqua_feeder`, `vse_aqua_butcher`, `vse_aqua_water_tank` (60,000 ml) (copies of the game feeder/auto butcher, fixed into the tank, not removable).
 - `shop-expansion/NOTES.md` = per-version log.
 

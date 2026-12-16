@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>better-gun-assembly</ID>
+  <Name>(자체 모드) 더 나은 총기 조립</Name>
+  <Author>me</Author>
+  <ModVersion>0.4.16</ModVersion>
+  <Description>Gun assembly helpers. Gun mod window (double-click a gun): same gray slot panels laid out around a large copy of the gun picture (with attached parts) and leader lines. Gun parts guide (document item): one scrollable table of every gun part with icon, per-stat columns, base price, stat filter checkboxes and a gun select box (parts that fit the chosen gun). Split out of Personal QoL Tweaks 2.46.4.</Description>
+  <Assemblies>
+    <Assembly>BetterGunAssembly.dll</Assembly>
+  </Assemblies>
+  <Capabilities/>
+</Mod>
