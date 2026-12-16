@@ -31,7 +31,7 @@ namespace ShopExpansion
         private RectTransform coverRt, coverImgRt;
         private Image coverImg;
         // 방 배경 위 누를 수 있는 자리 (덮개 안 = 메인 인벤/기계 창보다 뒤라 창을 가리지 않는다)
-        private GameObject tankSpot, aquaTable, fishLayer, seaweedLayer;
+        private GameObject tankSpot, aquaTable, fishLayer, seaweedLayer, lightLayer;
 
         // 화면 좌표가 지금 보이는 수조 자리 안인가 (TankDrop: 끌어다 놓기)
         internal static bool IsOverTankSpot(Vector2 screen)
@@ -81,6 +81,7 @@ namespace ShopExpansion
                 flr.anchoredPosition = Vector2.zero;
                 flr.sizeDelta = new Vector2(1920f, 1080f);
                 fishLayer.AddComponent<FishSwim>();
+                lightLayer = LightRays.Build(coverRt); // 0.11.20: 수면에서 비쳐 드는 빛 (물고기 위)
                 tankSpot = Hotspot(coverRt, "TankSpot", 274f, 270f, 1380f, 724f, () => AquaTank.Toggle(Rooms.Current));
                 tankSpot.AddComponent<TankHover>(); // 마우스를 올리면 대형 수조 툴팁 (TankTooltip.cs)
                 var tbHolder = new GameObject("TankBorder", typeof(RectTransform)); // 0.11.12: 테두리는 수조 자리보다 사방 TankBorderPad 만큼 바깥
@@ -123,6 +124,7 @@ namespace ShopExpansion
             tankSpot.SetActive(cp != null && cp.Key == "aquaculture");
             fishLayer.SetActive(cp != null && cp.Key == "aquaculture");
             if (seaweedLayer != null) seaweedLayer.SetActive(cp != null && cp.Key == "aquaculture");
+            if (lightLayer != null) lightLayer.SetActive(cp != null && cp.Key == "aquaculture");
             aquaTable.SetActive(cp != null && cp.Key == "aquaculture");
             cover.SetActive(true);
             KeepBehindWindows();
@@ -345,7 +347,7 @@ namespace ShopExpansion
             if (built != shownBuilt) BuildTabs(built);
             foreach (var t in tabs)
             {
-                string label = t.room == 0 ? "가게" : "방 " + t.room + " · " + Rooms.RoomName(t.room);
+                string label = t.room == 0 ? "가게" : Rooms.RoomName(t.room); // 0.11.18: "방 N · " 없이 이름만 (바꾼 이름 → 용도 → 빈 방)
                 if (t.label.text != label) ScriptFontSwap.Apply(t.label, label);
                 t.bg.color = t.room == Rooms.Current ? BtnOn : BtnBg;
             }
@@ -353,7 +355,7 @@ namespace ShopExpansion
             if (roomHeader.activeSelf != inRoom) roomHeader.SetActive(inRoom);
             if (inRoom)
             {
-                string name = "방 " + Rooms.Current + " · " + Rooms.RoomName(Rooms.Current);
+                string name = Rooms.RoomName(Rooms.Current);
                 if (headerText.text != name) SetEmphasis(headerText, name);
                 bool empty = Rooms.Purpose(Rooms.Current) == null;
                 string hl = empty ? "개조" : "폐쇄";

@@ -26,7 +26,7 @@ namespace ShopExpansion
 
         private static Holder Get(string key)
         {
-            if (holders.TryGetValue(key, out Holder h)) return h;
+            if (holders.TryGetValue(key, out Holder h) && Alive(h)) return h;
             (PixelWindow win, GameInventory inv) = DirectoryUtils.CreateInventoryWindow(HolderW, HolderH);
             GameItem box = ItemDirectory.CreateEmptyItem("vse_hidden_holder").SetContentWindow(win).SetSpriteAndShape("Items/items_container", "evidence_box");
             box.name = "숨김 보관 " + key;
@@ -34,6 +34,20 @@ namespace ShopExpansion
             h = new Holder { Win = win, Inv = inv, Box = box };
             holders[key] = h;
             return h;
+        }
+
+        // 메인 메뉴로 나갔다가 다시 불러오면 씬이 바뀌면서 보관함 창(Unity 오브젝트)이 파괴된다.
+        // 죽은 보관함에 넣으면 게임이 NRE 를 내고 아이템을 건너뛰므로(=기계 증발), 죽은 건 새로 만든다.
+        private static bool Alive(Holder h)
+        {
+            try { return h?.Inv is GameGridInventory g && g.inner?.rectTransform != null; }
+            catch { return false; }
+        }
+
+        private static void DropDead()
+        {
+            foreach (string k in new List<string>(holders.Keys))
+                if (!Alive(holders[k])) holders.Remove(k);
         }
 
         // 이름표의 기계 (없으면 null)
@@ -153,6 +167,7 @@ namespace ShopExpansion
         // 세이브를 불러온 직후: 비우고 다시 채운다 (다른 세이브와 섞이지 않게)
         internal static void Read()
         {
+            DropDead();
             foreach (Holder h in holders.Values)
             {
                 try

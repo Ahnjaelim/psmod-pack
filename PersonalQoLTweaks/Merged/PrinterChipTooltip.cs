@@ -27,6 +27,15 @@ namespace PrinterChipTooltip
                     builder.AddLine(L("printer_chip", "Chip: {0}", chip.GetDisplayName()), true, RenderHandler.ColorPalette.LightCyan);
                 else
                     builder.AddLine(L("printer_chip_none", "Chip: none"), true, RenderHandler.ColorPalette.Gray);
+                if (chip != null && ProgrammableChipHelper.IsProgrammableChip(chip))
+                {
+                    // 프로그래밍 칩이면 지금 활성 중인 제조법도 보여 준다.
+                    string active = ProgrammableChipHelper.GetActiveId(chip);
+                    if (!string.IsNullOrEmpty(active))
+                        builder.AddLine(L("printer_chip_active", " - Active: {0}", ProgrammableChipHelper.GetRecipeName(active)), true, RenderHandler.ColorPalette.LightGreen);
+                    else
+                        builder.AddLine(L("printer_chip_active_none", " - No active recipe"), true, RenderHandler.ColorPalette.LightOrange);
+                }
             }
             catch (Exception ex)
             {

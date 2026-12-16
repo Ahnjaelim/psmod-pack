@@ -24,15 +24,18 @@ namespace ShopExpansion
 
         private static void OnGameLoaded()
         {
-            try
-            {
-                RoomUpgrades.Register();
-                Rooms.ResetOnLoad();
-                HiddenStore.Read();
-                AquaTank.AfterLoad();
-                RoomPanel.Ensure();
-            }
-            catch (Exception ex) { Debug.LogWarning("[ShopExpansion] load: " + ex.Message); }
+            // 단계마다 따로 막는다: 한 단계가 터져도 방 버튼(RoomPanel)은 꼭 만들어지게
+            Step("upgrades", RoomUpgrades.Register);
+            Step("rooms", Rooms.ResetOnLoad);
+            Step("hidden store", HiddenStore.Read);
+            Step("tank", AquaTank.AfterLoad);
+            Step("room panel", RoomPanel.Ensure);
+        }
+
+        private static void Step(string what, Action a)
+        {
+            try { a(); }
+            catch (Exception ex) { Debug.LogWarning("[ShopExpansion] load " + what + ": " + ex); }
         }
 
         public void OnDisable()

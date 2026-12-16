@@ -233,20 +233,35 @@ namespace ShopExpansion
         }
 
         // ---- 유리에 적힌 글씨: 대형 수조 기계 툴팁 내용을 흰 글씨로 (물고기 앞, 왼쪽 위) ----
-        private TextMeshProUGUI glassText;
+        private TextMeshProUGUI glassText, glassShadow;
+        private static readonly Color GlassColor = Color.white;                       // 0.11.19: 100%
+        private static readonly Color GlassShadowColor = new Color(0.04f, 0.32f, 0.58f, 1f); // 진한 하늘색 그림자
+        private static readonly Vector2 GlassShadowOffset = new Vector2(2f, -2f);
         private const float GlassPad = 22f, GlassW = 460f, GlassFont = 15f;
 
         private void UpdateGlassText()
         {
             if (glassText == null)
             {
-                var go = new GameObject("GlassText", typeof(RectTransform));
+                glassShadow = MakeGlassText("GlassTextShadow", GlassShadowColor, GlassShadowOffset);
+                glassText = MakeGlassText("GlassText", GlassColor, Vector2.zero);
+            }
+            glassShadow.transform.SetAsLastSibling();
+            glassText.transform.SetAsLastSibling(); // 물고기 앞 (유리 위 글씨), 그림자는 그 바로 뒤
+            GameItem tank = Rooms.InRoom ? AquaTank.Get(Rooms.Current) : null;
+            string text = tank != null ? GlassLines(tank) : "";
+            if (glassText.text != text) { ScriptFontSwap.Apply(glassText, text); ScriptFontSwap.Apply(glassShadow, text); }
+        }
+
+        private TextMeshProUGUI MakeGlassText(string name, Color color, Vector2 offset)
+        {
+                var go = new GameObject(name, typeof(RectTransform));
                 go.transform.SetParent(transform, false);
-                glassText = go.AddComponent<TextMeshProUGUI>();
+                var glassText = go.AddComponent<TextMeshProUGUI>();
                 TMP_FontAsset font = FontLoader.Instance != null ? (FontLoader.Instance.notoSans_Normal ?? FontLoader.Instance.notoSans) : null;
                 if (font != null) glassText.font = font;
                 glassText.fontSize = GlassFont;
-                glassText.color = new Color(1f, 1f, 1f, 0.85f);
+                glassText.color = color;
                 glassText.alignment = TextAlignmentOptions.TopLeft;
                 glassText.enableWordWrapping = true;
                 glassText.richText = false;
@@ -254,13 +269,9 @@ namespace ShopExpansion
                 var rt = glassText.rectTransform;
                 rt.anchorMin = rt.anchorMax = Vector2.zero;
                 rt.pivot = new Vector2(0f, 1f);
-                rt.anchoredPosition = new Vector2(Area.xMin + GlassPad, Area.yMax - GlassPad);
+                rt.anchoredPosition = new Vector2(Area.xMin + GlassPad, Area.yMax - GlassPad) + offset;
                 rt.sizeDelta = new Vector2(GlassW, Area.height - GlassPad * 2f);
-            }
-            glassText.transform.SetAsLastSibling(); // 물고기 앞 (유리 위 글씨)
-            GameItem tank = Rooms.InRoom ? AquaTank.Get(Rooms.Current) : null;
-            string text = tank != null ? GlassLines(tank) : "";
-            if (glassText.text != text) ScriptFontSwap.Apply(glassText, text);
+                return glassText;
         }
 
         // 유리 글씨 = 수조 상태를 직접 읽어 적는다 (툴팁을 잘라 쓰면 태그/가격 줄 구조가 달라 어긋났다, 0.8.7)

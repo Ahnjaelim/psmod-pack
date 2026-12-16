@@ -203,3 +203,5 @@ chip_cat_glass,Glass Bottles
 chip_cat_other,Other
 chip_sort_mode_category,Sort: Category
 chip_sort_mode_saved,Sort: Saved order
+printer_chip_active, - Active: {0}
+printer_chip_active_none, - No active recipe

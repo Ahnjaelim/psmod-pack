@@ -123,3 +123,5 @@ chip_cat_glass,유리병
 chip_cat_other,기타
 chip_sort_mode_category,정렬: 카테고리
 chip_sort_mode_saved,정렬: 저장 순서
+printer_chip_active, - 활성: {0}
+printer_chip_active_none, - 활성 제조법 없음
