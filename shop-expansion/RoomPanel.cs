@@ -156,7 +156,7 @@ namespace ShopExpansion
         internal static readonly Color W98Dark = new Color32(0x80, 0x80, 0x80, 0xff);
         internal static readonly Color W98Black = Color.black;
 
-        private static RectTransform FrameButton(RectTransform parent, string label, float x, float y, float w, float h, Action click)
+        private static RectTransform FrameButton(RectTransform parent, string label, float x, float y, float w, float h, Action click, float fontSize = 13f)
         {
             var go = new GameObject("Btn", typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -187,14 +187,14 @@ namespace ShopExpansion
             press.OuterTL = Layer("OuterTL", 0f, px, px, 0f, W98White);
             press.InnerBR = Layer("InnerBR", px, px, px, px, W98Dark);
             press.InnerTL = Layer("InnerTL", px, px * 2f, px * 2f, px, W98Light);
-            Layer("Face", px * 2f, px * 2f, px * 2f, px * 2f, W98Face);
+            press.Face = Layer("Face", px * 2f, px * 2f, px * 2f, px * 2f, W98Face);
 
             var lgo = new GameObject("Label", typeof(RectTransform));
             lgo.transform.SetParent(rt, false);
             var t = lgo.AddComponent<TextMeshProUGUI>();
             TMP_FontAsset font = FontLoader.Instance != null ? (FontLoader.Instance.notoSans_Normal ?? FontLoader.Instance.notoSans) : null;
             if (font != null) t.font = font;
-            t.fontSize = 13f;
+            t.fontSize = fontSize;
             t.color = W98Black;
             t.alignment = TextAlignmentOptions.Center;
             t.enableWordWrapping = false;
@@ -255,6 +255,7 @@ namespace ShopExpansion
             rt.anchoredPosition = Vector2.zero;
             rt.sizeDelta = new Vector2(1920f, 1080f);
             instance = go.AddComponent<RoomPanel>();
+            go.AddComponent<AquaAmbience>(); // 양식장 물속 배경음 (방 패널과 함께 생기고 사라진다)
             instance.hostCanvas = host.GetComponentInParent<Canvas>()?.rootCanvas;
             instance.Build();
             instance.FitScale();
@@ -336,8 +337,10 @@ namespace ShopExpansion
             for (int i = 0; i <= built; i++)
             {
                 int room = i;
-                RectTransform b = MakeButton(tabRow.transform, "", 1920f - TabRight - TabW, 1080f - TabTop - TabH - i * (TabH + TabGap), TabW, TabH, 15f, () => Rooms.GoTo(room));
-                tabs.Add((room, b.gameObject, b.Find("Bg").GetComponent<Image>(), b.Find("Label").GetComponent<TextMeshProUGUI>()));
+                // 0.11.26: 윈도우 98 버튼 (지금 있는 방 = 눌린 채로 고정)
+                RectTransform b = FrameButton((RectTransform)tabRow.transform, "", 1920f - TabRight - TabW, 1080f - TabTop - TabH - i * (TabH + TabGap), TabW, TabH, () => Rooms.GoTo(room), 15f);
+                Win98Press wp = b.GetComponent<Win98Press>();
+                tabs.Add((room, b.gameObject, wp.Face, b.Find("Label").GetComponent<TextMeshProUGUI>()));
             }
         }
 
@@ -349,7 +352,11 @@ namespace ShopExpansion
             {
                 string label = t.room == 0 ? "가게" : Rooms.RoomName(t.room); // 0.11.18: "방 N · " 없이 이름만 (바꾼 이름 → 용도 → 빈 방)
                 if (t.label.text != label) ScriptFontSwap.Apply(t.label, label);
-                t.bg.color = t.room == Rooms.Current ? BtnOn : BtnBg;
+                bool on = t.room == Rooms.Current;
+                Win98Press wp = t.go.GetComponent<Win98Press>();
+                if (wp != null) wp.SetLatched(on); // 지금 방: 테두리 뒤집힘 + 밝은 면 + 굵은 글씨
+                t.bg.color = on ? W98Light : W98Face;
+                t.label.fontStyle = on ? FontStyles.Bold : FontStyles.Normal;
             }
             bool inRoom = Rooms.InRoom;
             if (roomHeader.activeSelf != inRoom) roomHeader.SetActive(inRoom);
@@ -996,14 +1003,22 @@ namespace ShopExpansion
     // 윈도우 98 버튼 눌림: 누르고 있는 동안 입체 테두리를 뒤집고 글씨를 오른쪽 아래로 1px
     internal class Win98Press : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler, UnityEngine.EventSystems.IPointerExitHandler
     {
-        internal Image OuterBR, OuterTL, InnerBR, InnerTL;
+        internal Image OuterBR, OuterTL, InnerBR, InnerTL, Face;
         internal RectTransform Label;
-        private bool down;
+        private bool down, latched;
 
         public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) => Set(true);
-        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) => Set(false);
-        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) => Set(false);
-        private void OnDisable() => Set(false);
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) => Set(latched);
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) => Set(latched);
+        private void OnDisable() => Set(latched);
+
+        // 눌린 채로 고정 (방 버튼: 지금 있는 방)
+        internal void SetLatched(bool on)
+        {
+            if (latched == on) return;
+            latched = on;
+            Set(on);
+        }
 
         private void Set(bool d)
         {

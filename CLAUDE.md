@@ -14,7 +14,7 @@ on another machine find the Steam install). Each folder is a separate mod:
 | `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.43.6 |
 | `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.5 |
 | `trade-enhancer/` | 거래창 개선 (`trade-enhancer`, was ui-enhancer) | `Mods/TradeEnhancer` | 0.11.1 |
-| `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.21 |
+| `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.26 |
 | `appraisal-enhancer/` | 감정 개선 (`appraisal-enhancer`) | `Mods/AppraisalEnhancer` | 1.2.0 (split from PersonalQoLTweaks 2.27.8) |
 
 `map-extension/NOTES.md` is the detailed per-version design log (Korean). Read it before touching map-extension.
