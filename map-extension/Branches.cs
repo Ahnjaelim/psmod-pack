@@ -19,13 +19,15 @@ namespace MapExtension
         public Vector2 Pos;          // 지도 위치 (0~1, 왼쪽 위 기준)
         public int Price;            // 개설 비용
         public int VisitorsMin, VisitorsMax;
-        public float PriceMult = 1f; // 판매가 = 감정가 × 배율
+        public float PriceMult = 1f; // 판매가 = 감정가 × 배율 (레벨 1)
+        public float MaxMult = 1f;   // 최대 레벨 배율
         public (string type, int weight)[] Visitors; // 손님 종류 가중치 (BranchSim.Types 키)
 
         // 세이브 상태
         public bool Owned;
         public long Earned;          // 지금까지 번 돈
         public int LastIncome;       // 오늘 아침 매출
+        public int Level = 1;        // 분점 레벨 (1~5). 경험치 = 누적 매출(Earned), 돈 내고 올림
         public int Attractiveness;   // 분점 자체 매력도 (본점과 별개, 처음 0). 손님 수 배율 = 매력도/400 (0.6~1.8)
         public readonly List<string> Logs = new List<string>(); // 최근 로그 (새 것이 앞)
         public bool AutoRestock;                 // 매일 아침 자동 채우기
@@ -70,24 +72,50 @@ namespace MapExtension
             {
                 Key = "lower", Name = "하층민 구역 분점", Pos = new Vector2(0.17f, 0.74f),
                 Desc = "골목 끝 빈 점포. 싸구려 물건이 꾸준히 돈다.",
-                Price = 6000, VisitorsMin = 5, VisitorsMax = 9, PriceMult = 0.8f,
+                Price = 6000, VisitorsMin = 5, VisitorsMax = 9, PriceMult = 0.8f, MaxMult = 1.1f,
                 Visitors = new[] { ("worker", 40), ("family", 25), ("rebel", 15), ("broker", 10), ("believer", 10) },
             },
             new BranchSite
             {
                 Key = "downtown", Name = "시내 분점", Pos = new Vector2(0.56f, 0.46f),
                 Desc = "정거장 가는 길목의 작은 가게. 오가는 사람이 많다.",
-                Price = 15000, VisitorsMin = 3, VisitorsMax = 6, PriceMult = 1f,
+                Price = 15000, VisitorsMin = 3, VisitorsMax = 6, PriceMult = 1f, MaxMult = 1.4f,
                 Visitors = new[] { ("worker", 25), ("tourist", 25), ("security", 20), ("tech", 20), ("broker", 10) },
             },
             new BranchSite
             {
                 Key = "upper", Name = "상류층 구역 분점", Pos = new Vector2(0.76f, 0.31f),
                 Desc = "고층 건물 1층의 진열장. 손님은 적지만 한 번에 크게 쓴다.",
-                Price = 40000, VisitorsMin = 1, VisitorsMax = 3, PriceMult = 1.3f,
+                Price = 40000, VisitorsMin = 1, VisitorsMax = 3, PriceMult = 1.3f, MaxMult = 1.8f,
                 Visitors = new[] { ("noble", 45), ("cartel", 25), ("believer", 15), ("tourist", 15) },
             },
         };
+
+        // ---- 분점 레벨 ----
+        // 경험치 = 누적 매출. 다음 레벨 기준 = 개설비 × (0.5 / 1.5 / 3 / 6). 레벨업 비용 = 개설비 × 0.2 × 지금 레벨.
+        // 레벨마다 판매가 배율이 MaxMult 까지 고르게 오르고, 손님 예산도 +10%씩 (배율만 오르면 비싸서 덜 팔리므로).
+        internal const int MaxLevel = 5;
+        private static readonly float[] XpNeed = { 0.5f, 1.5f, 3f, 6f };
+
+        private static int Lv(BranchSite b) => Mathf.Clamp(b.Level, 1, MaxLevel);
+        internal static float Mult(BranchSite b) => b.PriceMult + (b.MaxMult - b.PriceMult) * (Lv(b) - 1) / (MaxLevel - 1);
+        internal static float BudgetMult(BranchSite b) => 1f + 0.1f * (Lv(b) - 1);
+        internal static long XpNeeded(BranchSite b) => Lv(b) >= MaxLevel ? 0 : (long)Math.Round(b.Price * XpNeed[Lv(b) - 1]);
+        internal static int UpgradeCost(BranchSite b) => Mathf.RoundToInt(b.Price * 0.2f * Lv(b) / 50f) * 50;
+        internal static bool CanUpgrade(BranchSite b) => b.Owned && Lv(b) < MaxLevel && b.Earned >= XpNeeded(b);
+
+        internal static string Upgrade(BranchSite b)
+        {
+            if (b == null || !b.Owned) return null;
+            if (Lv(b) >= MaxLevel) return "이미 최대 레벨이다.";
+            if (b.Earned < XpNeeded(b)) return "경험치가 모자란다. (누적 매출 " + b.Earned + " / " + XpNeeded(b) + " ₵)";
+            int cost = UpgradeCost(b);
+            int cash = PlayerStore.Instance != null ? PlayerStore.Instance.GetCash() : 0;
+            if (cash < cost) return "돈이 모자란다. (필요 " + cost + " ₵, 가진 돈 " + cash + " ₵)";
+            ModHelper.AddCredit(-cost);
+            b.Level = Lv(b) + 1;
+            return b.Name + " 레벨 " + b.Level + "! 판매가 ×" + Mult(b).ToString("0.0##") + " · 손님 예산 +" + Mathf.RoundToInt((BudgetMult(b) - 1f) * 100f) + "%";
+        }
 
         // 자동 채우기 필터 통과? (0: 손님이 좋아하는 것 전부 / 1: 허용 목록만 / 2: 손님이 좋아하는 것 중 차단 목록 빼고)
         internal static bool PassFilter(BranchSite b, GameItem i, int score)
@@ -237,7 +265,7 @@ namespace MapExtension
         {
             if (b.Owned)
                 return b.Desc + "\n<color=#9ad6cf>운영 중</color> · 재고 " + StockCount(b) + "개"
-                       + "\n오늘 아침 매출: " + b.LastIncome + " ₵ · 지금까지 " + b.Earned + " ₵"
+                       + "\n레벨 " + b.Level + " · 판매가 ×" + Mult(b).ToString("0.0##") + "\n오늘 아침 매출: " + b.LastIncome + " ₵ · 지금까지 " + b.Earned + " ₵"
                        + "\n<color=#9a9aa8>재고는 본점의 \"분점\" 버튼에서 넣는다</color>";
             return b.Desc + "\n개설 비용: " + b.Price + " ₵ · 손님 하루 " + b.VisitorsMin + "~" + b.VisitorsMax + "명"
                    + "\n<color=#9a9aa8>클릭해서 분점 내기</color>";
@@ -268,6 +296,7 @@ namespace MapExtension
             b.Owned = true;
             b.Earned = 0;
             b.LastIncome = 0;
+            b.Level = 1;
             b.Logs.Clear();
             Notify(b.Name + "을(를) 열었다. 본점의 \"분점\" 버튼으로 재고를 넣자.");
             TransitMap.Refresh();
@@ -325,7 +354,7 @@ namespace MapExtension
                     ModHelper.RemoveModData(MapExtensionMod.ModId, AutoKey(b));
                     continue;
                 }
-                ModHelper.SetModData(MapExtensionMod.ModId, Key(b), "1|" + b.Earned + "|" + b.LastIncome + "|" + b.Attractiveness);
+                ModHelper.SetModData(MapExtensionMod.ModId, Key(b), "1|" + b.Earned + "|" + b.LastIncome + "|" + b.Attractiveness + "|" + b.Level);
                 string stock = null;
                 if (b.StockInv != null && b.StockInv.childItems.Count > 0)
                     stock = PlayerStore.Instance.EncodeSaveItem("save_bag", (PixelElement)b.StockInv, b.StockBox.contentWindow);
@@ -357,6 +386,7 @@ namespace MapExtension
                 b.Earned = 0;
                 b.LastIncome = 0;
                 b.Attractiveness = 0;
+                b.Level = 1;
                 b.Logs.Clear();
                 b.AutoRestock = false;
                 b.HoldOnPriceDrop = false;
@@ -370,6 +400,7 @@ namespace MapExtension
                 if (p.Length > 1) long.TryParse(p[1], out b.Earned);
                 if (p.Length > 2) int.TryParse(p[2], out b.LastIncome);
                 if (p.Length > 3) int.TryParse(p[3], out b.Attractiveness); // 예전 세이브엔 없음 → 0
+                if (p.Length > 4 && int.TryParse(p[4], out int lv)) b.Level = Mathf.Clamp(lv, 1, MaxLevel);
                 if (!b.Owned) continue;
                 owned++;
                 string stock = ModHelper.GetModData(MapExtensionMod.ModId, StockKey(b));
@@ -460,7 +491,7 @@ namespace MapExtension
             {
                 VisitorType t = PickType(b);
                 if (t == null) continue;
-                int budget = UnityEngine.Random.Range(t.BudgetMin, t.BudgetMax + 1);
+                int budget = Mathf.RoundToInt(UnityEngine.Random.Range(t.BudgetMin, t.BudgetMax + 1) * Branches.BudgetMult(b));
                 int wallet = budget; // 기록용: 들고 온 돈
                 int liked = 0, cheapest = int.MaxValue; // 기록용: 빈손 이유
                 var bought = new List<string>();
@@ -639,7 +670,7 @@ namespace MapExtension
         {
             long v;
             try { v = i.GetCurrentValue(true, true, true, false, 0L); } catch { v = i.unitValue; }
-            return (int)Math.Max(0, Math.Round(v * b.PriceMult));
+            return (int)Math.Max(0, Math.Round(v * Branches.Mult(b)));
         }
 
         // 기록에 남는 표시 이름 → 아이템 ID (이번 실행 동안만. 기록 표의 아이템 그림용)

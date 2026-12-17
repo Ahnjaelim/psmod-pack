@@ -89,6 +89,25 @@ namespace MapExtension
             selected = mgr.selectedColor;
             bodyFont = mgr.detailDescriptionTMP;
 
+            // 달력 글자 폰트는 게임(TMPLocalizer)이 창이 켜질 때 언어에 맞춰 넣는다.
+            // 달력을 아직 안 연 채 복제하면 원래 영어 폰트가 복사되고 한글은 대체 글꼴로 나오므로, 복제 전에 먼저 맞춘다.
+            try
+            {
+                var locale = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale;
+                if (FontLoader.Instance != null && locale != null)
+                    foreach (TMPLocalizer loc in src.GetComponentsInChildren<TMPLocalizer>(true))
+                    {
+                        if (loc == null || loc.IsTooltipContainer) continue;
+                        TMP_Text tt = loc.GetComponent<TMP_Text>();
+                        TMP_FontAsset fa = FontLoader.Instance.GetFontByRole(loc.fontRole, locale);
+                        if (tt != null && fa != null) tt.font = fa;
+                    }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[MapExtension] monitor fonts: " + ex.Message);
+            }
+
             // 비활성 부모 밑에 복제 → 게임 스크립트 제거
             var holder = new GameObject("VME_Holder");
             holder.SetActive(false);
@@ -364,7 +383,7 @@ namespace MapExtension
             int stock = list.Sum(x => Branches.StockCount(x));
             int today = list.Sum(x => x.LastIncome);
             long total = list.Sum(x => x.Earned);
-            return (b == null ? "운영 " + list.Count + "곳\n" : "") + "재고 " + N(stock) + "개\n오늘 아침 " + N(today) + " ₵\n누적 " + N(total) + " ₵";
+            return (b == null ? "운영 " + list.Count + "곳\n" : "레벨 " + b.Level + (Branches.CanUpgrade(b) ? " (업 가능)" : "") + "\n") + "재고 " + N(stock) + "개\n오늘 아침 " + N(today) + " ₵\n누적 " + N(total) + " ₵";
         }
 
         // ---- 재고 ----
@@ -431,7 +450,7 @@ namespace MapExtension
             {
                 float am = BranchSim.AttractivenessMult(b, out int av);
                 status.text = "물건 " + count + "개 · " + rows.Count + "가지 · " + slots + "칸 · 손님 하루 " + Mathf.RoundToInt(b.VisitorsMin * am) + "~" + Mathf.RoundToInt(b.VisitorsMax * am)
-                              + "명 (매력도 " + av + ") · 판매가 ×" + b.PriceMult.ToString("0.0#");
+                              + "명 (매력도 " + av + ") · 판매가 ×" + Branches.Mult(b).ToString("0.0##");
             }
             else status.text = "분점 " + Owned.Count() + "곳 재고 합계 " + count + "개 · " + rows.Count + "가지 · " + slots + "칸";
 
@@ -840,7 +859,15 @@ namespace MapExtension
         private static void RenderSettings(BranchSite b)
         {
             status.text = b != null ? "자동 채우기와 판매 규칙" : "분점별 설정 요약 (바꾸려면 위에서 분점을 고른다)";
-            if (b != null) ToolButton(0, "설정 바꾸기", OpenRestockSettings);
+            if (b != null)
+            {
+                ToolButton(0, "설정 바꾸기", OpenRestockSettings);
+                string up = b.Level >= Branches.MaxLevel ? "최대 레벨"
+                          : !Branches.CanUpgrade(b) ? "경험치 부족"
+                          : upgradeArmed == b ? "확인: " + N(Branches.UpgradeCost(b)) + " ₵"
+                          : "레벨업 " + N(Branches.UpgradeCost(b)) + " ₵";
+                ToolButton(1, up, OnUpgrade);
+            }
             foreach (BranchSite site in b != null ? new List<BranchSite> { b } : Owned.ToList())
             {
                 string mode = site.FilterMode == 1 ? "허용 목록 " + site.FilterIds.Count + "개만"
@@ -848,6 +875,12 @@ namespace MapExtension
                             : "손님이 좋아하는 것 전부";
                 var sb = new System.Text.StringBuilder();
                 sb.Append("<b>").Append(site.Name).Append("</b>\n");
+                sb.Append(" - 레벨 ").Append(site.Level).Append(" / ").Append(Branches.MaxLevel)
+                  .Append(" · 판매가 ×").Append(Branches.Mult(site).ToString("0.0##")).Append(" (최대 ×").Append(site.MaxMult.ToString("0.0#")).Append(")")
+                  .Append(" · 손님 예산 +").Append(Mathf.RoundToInt((Branches.BudgetMult(site) - 1f) * 100f)).Append("%\n");
+                if (site.Level < Branches.MaxLevel)
+                    sb.Append(" - 경험치(누적 매출): ").Append(N(site.Earned)).Append(" / ").Append(N(Branches.XpNeeded(site))).Append(" ₵")
+                      .Append(" · 레벨업 비용 ").Append(N(Branches.UpgradeCost(site))).Append(" ₵").Append(Branches.CanUpgrade(site) ? " <color=#9ad6cf>(가능)</color>" : "").Append('\n');
                 sb.Append(" - 매일 아침 자동 채우기: ").Append(site.AutoRestock ? "켜짐" : "꺼짐").Append('\n');
                 sb.Append(" - 채울 물건: ").Append(mode).Append('\n');
                 sb.Append(" - 가격 하락 이벤트 중인 물건: ").Append(site.HoldOnPriceDrop ? "안 팖" : "그냥 팖").Append('\n');
@@ -859,6 +892,28 @@ namespace MapExtension
                 }
                 Para(sb.ToString());
             }
+        }
+
+        // 레벨업: 한 번 누르면 "확인" 으로 바뀌고, 한 번 더 눌러야 돈을 낸다
+        private static BranchSite upgradeArmed;
+
+        private static void OnUpgrade()
+        {
+            BranchSite b = Site;
+            if (b == null) return;
+            Click();
+            if (!Branches.CanUpgrade(b))
+            {
+                upgradeArmed = null;
+                string why = Branches.Upgrade(b); // 이유 문구만 받음 (조건이 안 되면 아무것도 안 바뀜)
+                if (!string.IsNullOrEmpty(why)) StoreUIManager.Instance.Notify(why);
+                return;
+            }
+            if (upgradeArmed != b) { upgradeArmed = b; Render(); return; }
+            upgradeArmed = null;
+            string msg = Branches.Upgrade(b);
+            if (!string.IsNullOrEmpty(msg)) StoreUIManager.Instance.Notify(msg);
+            Render();
         }
 
         private static void OpenRestockSettings()
