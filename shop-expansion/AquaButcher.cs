@@ -25,6 +25,16 @@ namespace ShopExpansion
         internal const string MaxWeightTag = "VSE_AB_MAX_WEIGHT_INT";
         internal const int MaxWeightLimit = 2000, MaxWeightStep = 50;
         private const int HeavyGrams = 600, OldDays = 13;
+        // 0.11.35: 종류별 최대 개체수 (0 = 끔). 태그 VSE_AB_MAX_<종>_INT
+        private static readonly (string id, string name)[] Species =
+        {
+            ("FISH_TILAPIA", "틸라피아"), ("FISH_GUTTER_TILAPIA", "하수 틸라피아"), ("FISH_GRAFT_TILAPIA", "이식용 틸라피아"),
+        };
+        private static string SpeciesTag(string id) => "VSE_AB_MAX_" + id + "_INT";
+        internal static int SpeciesMax(GameItem m, string id) => m.IsTag(SpeciesTag(id)) ? Mathf.Clamp(m.GetTagReadonly(SpeciesTag(id)).GetInt(), 0, MaxCountLimit) : 0;
+        internal static bool AnySpeciesMax(GameItem m) => Species.Any(sp => SpeciesMax(m, sp.id) > 0);
+        private static string SpeciesCaption(string name, int n) => name + " 최대: " + (n > 0 ? n + "마리" : "제한 없음");
+        private static string SpeciesOf(GameItem f) => f.GetTagReadonly("FISH_SPECIES_TAG").GetString() ?? "";
 
         private static readonly HashSet<string> Tilapia = new HashSet<string> { "FISH_TILAPIA", "FISH_GUTTER_TILAPIA", "FISH_GRAFT_TILAPIA" };
 
@@ -66,6 +76,22 @@ namespace ShopExpansion
                 m.ModifyTag(MaxCountTag, s => s.Enable().SetInt(n));
                 maxText.SetText(MaxCaption(n));
             };
+            var spTexts = new List<MachineryText>();
+            var spSliders = new List<MachinerySlider>();
+            foreach (var sp in Species)
+            {
+                var sp1 = sp;
+                MachineryText t = new MachineryText(SpeciesCaption(sp1.name, 0), 6, HorizontalAlignmentOptions.Left, uppercase: false);
+                MachinerySlider sl = new MachinerySlider(0).SetRange(0, MaxCountLimit, MaxCountStep);
+                sl.onChanged = v =>
+                {
+                    int n = Mathf.RoundToInt(v);
+                    m.ModifyTag(SpeciesTag(sp1.id), x => x.Enable().SetInt(n));
+                    t.SetText(SpeciesCaption(sp1.name, n));
+                };
+                spTexts.Add(t);
+                spSliders.Add(sl);
+            }
             on = new MachineryRadioButton("틸라피아 물 관리 도축", true, v =>
             {
                 m.ModifyTag(OnTag, s => s.Enable().SetBool(v));
@@ -92,6 +118,9 @@ namespace ShopExpansion
                 wSlider,
                 maxText,
                 max,
+                spTexts[0], spSliders[0],
+                spTexts[1], spSliders[1],
+                spTexts[2], spSliders[2],
                 new MachineryText("넘으면 어린 개체부터 잡음 (치어 무리 제외)", 6, HorizontalAlignmentOptions.Left, uppercase: false));
             page.SetAlign(MachineryStack.Align.Start);
 
@@ -117,6 +146,12 @@ namespace ShopExpansion
                     int n = MaxCount(m);
                     max.SetValue(n);
                     maxText.SetText(MaxCaption(n));
+                    for (int i = 0; i < Species.Length; i++)
+                    {
+                        int c = SpeciesMax(m, Species[i].id);
+                        spSliders[i].SetValue(c);
+                        spTexts[i].SetText(SpeciesCaption(Species[i].name, c));
+                    }
                 }
                 catch (Exception ex) { Debug.LogWarning("[ShopExpansion] aqua butcher sync: " + ex.Message); }
             }
@@ -181,6 +216,22 @@ namespace ShopExpansion
                 }
                 if (culledW > 0) Debug.Log("[ShopExpansion] aqua butcher: weight >= " + maxG + "g, culled " + culledW + " tilapia");
             }
+            // 0.11.35: 종류별 최대 개체수 (그 종 안에서 어린 개체부터)
+            foreach (var sp in Species)
+            {
+                int capN = SpeciesMax(m, sp.id);
+                if (capN <= 0) continue;
+                List<GameItem> mine = fish.Where(f => SpeciesOf(f) == sp.id && !AquacultureHelper.IsDead(f) && !AquacultureHelper.IsGroup(f)).ToList();
+                int overS = mine.Count - capN, culledS = 0;
+                foreach (GameItem f in mine.Where(f => !MachineAutoButcher.IsProtected(f)).OrderBy(Age).ThenBy(AquacultureHelper.GetWeightGrams).ToList())
+                {
+                    if (overS <= 0) break;
+                    int r = ButcherCalls.ProcessFish(m, f, tray, dispenser);
+                    if (r == 0) { count++; culledS++; overS--; fish.Remove(f); }
+                    else if (r == 1) { Debug.Log("[ShopExpansion] aqua butcher: tray full"); return; }
+                }
+                if (culledS > 0) Debug.Log("[ShopExpansion] aqua butcher: " + sp.id + " cap " + capN + ", culled " + culledS);
+            }
             // 0.11.33: 최대 개체수를 넘으면 어린 개체부터 (같은 나이면 가벼운 것부터)
             int maxN = MaxCount(m);
             if (maxN > 0)
@@ -237,7 +288,7 @@ namespace ShopExpansion
     {
         private static bool Prefix(GameItem machine, IEnumerable<GameItem> items, GameItem dispenser, GameGridInventory tray, ref int count)
         {
-            if (machine == null || machine.identifier != ShopItems.AquaButcher || (!AquaButcher.IsOn(machine) && AquaButcher.MaxCount(machine) == 0 && AquaButcher.MaxWeight(machine) == 0)) return true;
+            if (machine == null || machine.identifier != ShopItems.AquaButcher || (!AquaButcher.IsOn(machine) && AquaButcher.MaxCount(machine) == 0 && AquaButcher.MaxWeight(machine) == 0 && !AquaButcher.AnySpeciesMax(machine))) return true;
             try { AquaButcher.Run(machine, items, dispenser, tray, ref count); }
             catch (Exception ex) { Debug.LogWarning("[ShopExpansion] aqua butcher run: " + ex); }
             return false;
