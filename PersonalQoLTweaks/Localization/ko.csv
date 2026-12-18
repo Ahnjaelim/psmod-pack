@@ -125,3 +125,7 @@ chip_sort_mode_category,정렬: 카테고리
 chip_sort_mode_saved,정렬: 저장 순서
 printer_chip_active, - 활성: {0}
 printer_chip_active_none, - 활성 제조법 없음
+modname_Pen_mod_selflearning,자가 학습 강화기
+moddesc_Pen_mod_selflearning,"자가 학습 강화기를 추가합니다. 매일 밤 안에 넣은 모듈의 자가 학습을 진행시킵니다. 품질 50%마다 1회 더 진행되고, 효율이 높을수록 전력을 덜 씁니다. 그림은 「克莱菲Krafie」가 새로 그렸습니다."
+modname_phonelayout,전화 화면 개선
+moddesc_phonelayout,"다이얼 패드를 위로 올리고 단축 다이얼 목록을 한 화면 6줄로 늘립니다. 자주 쓰는 거래처 이름 옆에 용도 메모(광석, 마취제, 드림 더스트, 혁명군)를 붙입니다."

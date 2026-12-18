@@ -10,9 +10,9 @@ on another machine find the Steam install). Each folder is a separate mod:
 
 | Folder | Mod name (ID) | Deployed to | Version |
 |---|---|---|---|
-| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.48.0 |
-| `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.44.10 |
-| `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.5 |
+| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.48.5 |
+| `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.44.21 |
+| `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.8 |
 | `trade-enhancer/` | 거래창 개선 (`trade-enhancer`, was ui-enhancer) | `Mods/TradeEnhancer` | 0.11.1 |
 | `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.35 |
 | `appraisal-enhancer/` | 감정 개선 (`appraisal-enhancer`) | `Mods/AppraisalEnhancer` | 1.2.0 (split from PersonalQoLTweaks 2.27.8) |
@@ -92,6 +92,11 @@ Useful anchors: `MapUIManager` (outing travel/return), `TransitUI` (outing map w
 - `data/mod-translations/corppresence-ko.csv` = Korean for the CorpPresence workshop mod (3828913695). The build copies it into that
   mod's folder as `Localization/ko.csv` (the game's ModLoader loads `<mod>/Localization/<locale>.csv`; CorpPresence reads it via
   `LoadedMod.Localization`). Only keyed strings; unkeyed `L.T(zh,en)` text stays English. Rebuild after a CorpPresence update.
+- `data/mod-translations/pen-selflearning-ko.csv` (0.5.6) = Korean for Pen's Self-Learning Reinforcer (3828925546, `Pen_mod_selflearning` 1.1.5), copied
+  the same way into its `Localization/ko.csv`. Mod-list name/description: PersonalQoLTweaks `modname_/moddesc_Pen_mod_selflearning`.
+- `PhoneLayoutKo.cs` (0.5.7) = Korean for Phone Layout (3830672174, `phonelayout` 1.1.0): its speed-dial notes are hardcoded Chinese in static
+  dictionaries `PhoneLayoutController.Notes`/`NameOverrides`; on assembly load the values are replaced with Korean and the name override is cleared.
+  Mod-list name/description: PersonalQoLTweaks `modname_/moddesc_phonelayout`.
 - `ArtisanWorkshopKo.cs` (0.5.0) = Korean for the Artisan Workshop workshop mod (3844812991, 0.2.12): prefix on its `Loc.TryResolve` returns
   `data/mod-translations/artisan-workshop-ko-keys.tsv` (key = its `Localization/en.csv` key, 369 keys incl. `guide.*` manual and `pack.*` names;
   `{item:<id>}` = name of a real game item created once per id, since table keys vary). Old `ModEntry.Text` postfix + `artisan-workshop-ko.tsv` kept for the few unkeyed strings.

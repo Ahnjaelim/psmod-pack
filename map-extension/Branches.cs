@@ -156,7 +156,8 @@ namespace MapExtension
                 {
                     locations = new List<BranchLocation>();
                     foreach (BranchSite b in All)
-                        locations.Add(new BranchLocation { Site = b, Key = "branch_" + b.Key, Name = b.Name, Desc = b.Desc });
+                        locations.Add(new BranchLocation { Site = b, Key = "branch_" + b.Key, Name = b.Name, Desc = b.Desc,
+                                                          BackgroundFile = "bg_branch_" + b.Key + ".png" }); // 0.44.16: 없으면 임시 배경
                 }
                 return locations;
             }

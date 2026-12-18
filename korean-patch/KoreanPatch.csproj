@@ -42,10 +42,15 @@
        CorpPresence (Workshop 3828913695): 모드 업데이트로 파일이 지워지면 다시 빌드하면 된다. -->
   <PropertyGroup>
     <CorpPresenceDir>$(MSBuildThisFileDirectory)..\..\..\..\workshop\content\4348910\3828913695</CorpPresenceDir>
+    <PenSelfLearningDir>$(MSBuildThisFileDirectory)..\..\..\..\workshop\content\4348910\3828925546</PenSelfLearningDir>
   </PropertyGroup>
   <Target Name="CopyModTranslations" AfterTargets="CopyToMods" Condition="Exists('$(CorpPresenceDir)\CorpPresence.dll')">
     <MakeDir Directories="$(CorpPresenceDir)\Localization" />
     <Copy SourceFiles="$(MSBuildThisFileDirectory)data\mod-translations\corppresence-ko.csv" DestinationFiles="$(CorpPresenceDir)\Localization\ko.csv" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Pen的自学习强化机 (Workshop 3828925546, Pen_mod_selflearning): 같은 방식, Localization/ko.csv -->
+  <Target Name="CopyPenSelfLearningKo" AfterTargets="CopyToMods" Condition="Exists('$(PenSelfLearningDir)\manifest.xml')">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)data\mod-translations\pen-selflearning-ko.csv" DestinationFiles="$(PenSelfLearningDir)\Localization\ko.csv" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

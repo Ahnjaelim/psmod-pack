@@ -24,15 +24,38 @@ namespace CalendarTodayTooltip
         private static int _cachedDay = -1;
         private static bool _sizingSet;
         private static string _lastBase, _lastCached, _combined;
+        private static float _lastRun = -10f;
+        private const float Interval = 0.5f;
+
+        // 2.48.4: 원본 Update 는 매 프레임 글을 새로 만들어 넣고, 여기서 또 덧붙여서 TMP 가 매 프레임(자동 크기 포함) 다시 배치됐다.
+        // 우리 글이 그대로 붙어 있으면 0.5초에 한 번만 원본 + 덧붙이기를 돌린다 (날짜 · 월세 표시는 늦어도 0.5초).
+        // 2.48.5: Harmony 는 원본을 건너뛰어도 Postfix 를 부른다. 건너뛴 프레임에 Postfix 가 돌면 이미 덧붙인 글 뒤에 또 붙어서
+        // 줄이 끝없이 늘어났다 (2.48.4 버그). 건너뛴 프레임은 Postfix 도 쉰다.
+        private static bool _skipped;
+
+        private static bool Prefix(StoreCalendar __instance)
+        {
+            _skipped = false;
+            try
+            {
+                var tmp = __instance.dayTMP;
+                if (tmp == null || _combined == null) return true;
+                if (Time.unscaledTime - _lastRun < Interval && ReferenceEquals(tmp.text, _combined)) { _skipped = true; return false; }
+            }
+            catch { }
+            return true;
+        }
 
         private static void Postfix(StoreCalendar __instance)
         {
+            if (_skipped) return;
             try
             {
                 var tmp = __instance.dayTMP;
                 if (tmp == null || StoreStation.Instance == null) return;
                 int today = StoreStation.Instance.dayCounter;
-                if (_cached == null || _cachedDay != today || Time.unscaledTime - _cachedAt > 1f)
+                _lastRun = Time.unscaledTime;
+                if (_cached == null || _cachedDay != today || Time.unscaledTime - _cachedAt > 5f)
                 {
                     _cached = BuildScreenLines(today);
                     _cachedDay = today;

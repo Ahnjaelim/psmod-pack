@@ -909,10 +909,6 @@ namespace MapExtension
         private static void RenderSettings(BranchSite b)
         {
             status.text = b != null ? "자동 채우기와 판매 규칙" : "분점별 설정 요약 (바꾸려면 위에서 분점을 고른다)";
-            if (b != null)
-            {
-                ToolButton(0, "설정 바꾸기", OpenRestockSettings);
-            }
             // 0.44.6: 표 형식 (항목 | 값), 분점마다 구역(레벨 / 자동 채우기 / 목록)
             float[] cols = { 0f, 0.34f, 1f };
             HeaderRow(cols, new[] { "항목", "값" });
@@ -932,26 +928,83 @@ namespace MapExtension
                     Cell(r, cols[0], cols[1], "  " + key, dim);
                     Cell(r, cols[1], cols[2], value, vc ?? Ink);
                 }
+                // 0.44.14: 켜고 끄는 옵션은 표 행 안의 [켜짐]/[꺼짐] 버튼 (눌린 상태 = 켜짐)
+                void Toggle(string key, bool on, string desc, Action flip)
+                {
+                    RectTransform r = Row(n++);
+                    Cell(r, cols[0], cols[1], "  " + key, dim);
+                    // 0.44.15: 사용자 그림 ON/OFF 버튼 (Map/btn_on.png · btn_off.png, 128x60)
+                    // 0.44.21: 그림 비율을 그대로 (지금 그림은 35x35 체크 상자)
+                    Sprite tsp = ToggleSprite(on);
+                    float aspect = tsp != null && tsp.rect.height > 0f ? tsp.rect.width / tsp.rect.height : 1f;
+                    float bh = RowHeight * 0.68f, bw = bh * aspect;
+                    var go = new GameObject("Toggle_" + key, typeof(RectTransform));
+                    go.transform.SetParent(r, false);
+                    var rt = (RectTransform)go.transform;
+                    rt.anchorMin = rt.anchorMax = new Vector2(cols[1], 0.5f);
+                    rt.pivot = new Vector2(0f, 0.5f);
+                    rt.sizeDelta = new Vector2(bw, bh);
+                    var img = go.AddComponent<Image>();
+                    img.sprite = tsp;
+                    img.preserveAspect = true;
+                    if (img.sprite == null) img.color = on ? Green : dim;
+                    go.AddComponent<Button>().onClick.AddListener(() => { Click(); flip(); Render(); });
+                    RectTransform dc = Cell(r, cols[1], cols[2], desc, on ? Ink : dim).rectTransform;
+                    dc.offsetMin = new Vector2(dc.offsetMin.x + bw + 10f, dc.offsetMin.y);
+                }
                 if (b == null) Section(site.Name);
 
                 Section("자동 채우기 · 판매 규칙");
-                Pair("매일 아침 자동 채우기", site.AutoRestock ? "켜짐" : "꺼짐", site.AutoRestock ? Green : dim);
+                BranchSite s0 = site;
+                Toggle("매일 아침 자동 채우기", site.AutoRestock, site.AutoRestock ? "아침마다 본점에서 채움" : "직접 넣은 것만 팖",
+                       () => s0.AutoRestock = !s0.AutoRestock);
                 string mode = site.FilterMode == 1 ? "허용 목록에 있는 것만 (" + site.FilterIds.Count + "개)"
                             : site.FilterMode == 2 ? "손님이 좋아하는 것 (차단 " + site.FilterIds.Count + "개 제외)"
                             : "손님이 좋아하는 것 전부";
                 Pair("채울 물건", mode);
-                Pair("가격 하락 이벤트 중", site.HoldOnPriceDrop ? "안 팖 (이벤트 끝날 때까지 보류)" : "그냥 팖", site.HoldOnPriceDrop ? (Color?)null : dim);
+                Toggle("가격 하락 이벤트 중 보류", site.HoldOnPriceDrop, site.HoldOnPriceDrop ? "안 팖 (이벤트 끝날 때까지)" : "그냥 팖",
+                       () => s0.HoldOnPriceDrop = !s0.HoldOnPriceDrop);
                 Pair("밀수품", "안 팖 (재고에 넣어 둘 수는 있음)", dim);
 
-                if (site.FilterIds.Count > 0)
+                if (site.FilterIds.Count > 0 || b != null)
                 {
                     Section((site.FilterMode == 2 ? "차단 목록" : "허용 목록") + " (" + site.FilterIds.Count + "개)");
-                    var names = site.FilterIds.Select(id => ItemIndex.Describe(id).name).ToList();
-                    for (int k = 0; k < names.Count; k += 2)
+                    // 0.44.12: 채울 물건 고르는 창은 목록 제목 옆 버튼으로
+                    if (b != null)
                     {
-                        RectTransform r = Row(n++);
-                        Cell(r, 0f, 0.5f, "  · " + names[k]);
-                        if (k + 1 < names.Count) Cell(r, 0.5f, 1f, "· " + names[k + 1]);
+                        RectTransform hr = (RectTransform)body.GetChild(body.childCount - 1);
+                        Win98Button.Create(hr, "채울 물건 지정", bodyFont, baseSize * 0.5f, 0.34f, 0.06f, 0.6f, 0.94f, OpenRestockSettings);
+                    }
+                    // 0.44.20: 목록은 표 대신 카드 (그림 + 이름, 한 줄 3장) — 채울 물건 창과 같은 모양
+                    const int PerRow = 3;
+                    const float Gap = 0.012f;
+                    float w = (1f - Gap * (PerRow - 1)) / PerRow;
+                    var ids = site.FilterIds.ToList();
+                    for (int k = 0; k < ids.Count; k += PerRow)
+                    {
+                        var line = new GameObject("CardRow", typeof(RectTransform));
+                        line.transform.SetParent(body, false);
+                        line.AddComponent<LayoutElement>().preferredHeight = RowHeight * 2.3f;
+                        var lrt = (RectTransform)line.transform;
+                        for (int j = 0; j < PerRow && k + j < ids.Count; j++)
+                        {
+                            var (name, sprite) = ItemIndex.Describe(ids[k + j]);
+                            float x0 = j * (w + Gap);
+                            RectTransform card = Box(lrt, "Card", x0, 0.05f, x0 + w, 0.95f);
+                            var bg = card.gameObject.AddComponent<Image>();
+                            bg.color = new Color(Ink.r, Ink.g, Ink.b, 0.09f);
+                            bg.raycastTarget = false;
+                            if (sprite != null)
+                            {
+                                RectTransform ic = Box(card, "Icon", 0.3f, 0.1f, 0.7f, 0.52f);
+                                var img = ic.gameObject.AddComponent<Image>();
+                                img.sprite = sprite;
+                                img.preserveAspect = true;
+                                img.raycastTarget = false;
+                            }
+                            TextMeshProUGUI t = Cell(card, 0.04f, 0.96f, name, Ink, 0.56f, 0.94f);
+                            t.alignment = TextAlignmentOptions.Center;
+                        }
                     }
                 }
             }
@@ -960,22 +1013,12 @@ namespace MapExtension
         // 0.44.9: 업그레이드 탭 = 레벨(지금 효과 · 다음 레벨 · 레벨별 표 · 레벨업 버튼) + 와일드 네트워크 개보수 I~III 상태
         private static void RenderUpgrades(BranchSite b)
         {
-            status.text = b != null ? "레벨업은 누적 매출(경험치)이 차면 · 개보수는 언제든 (둘 다 버튼을 두 번 눌러 확인)"
-                                    : "분점별 업그레이드 요약 (레벨업하려면 위에서 분점을 고른다)";
-            if (b != null)
-            {
-                string up = b.Level >= Branches.MaxLevel ? "최대 레벨"
-                          : !Branches.CanUpgrade(b) ? "경험치 부족"
-                          : upgradeArmed == b ? "확인: " + N(Branches.UpgradeCost(b)) + " ₵"
-                          : "레벨업 " + N(Branches.UpgradeCost(b)) + " ₵";
-                ToolButton(0, up, OnUpgrade);
-                string rl = b.Renovation >= BranchRenovation.Levels ? "개보수 완료"
-                          : renovArmed == b ? "확인: " + N(BranchRenovation.Cost(b, b.Renovation)) + " ₵"
-                          : "개보수 " + BranchRenovation.Roman[b.Renovation] + " " + N(BranchRenovation.Cost(b, b.Renovation)) + " ₵";
-                ToolButton(1, rl, OnRenovate);
-            }
-            float[] cols = { 0f, 0.14f, 0.32f, 0.48f, 0.76f, 1f };
-            HeaderRow(cols, new[] { "레벨", ">판매가 배율", ">손님 예산", ">필요 경험치", ">레벨업 비용" });
+            status.text = "레벨업은 누적 매출(경험치)이 차면 · 개보수는 언제든 (표 안 버튼을 두 번 눌러 확인)";
+            // 0.44.13: 레벨업 · 개보수 버튼은 도구 줄 대신 표의 해당 행 끝 칸에
+            float[] cols = { 0f, 0.11f, 0.27f, 0.41f, 0.6f, 0.78f, 1f };
+            HeaderRow(cols, new[] { "레벨", ">판매가 배율", ">손님 예산", ">필요 경험치", ">레벨업 비용", "" });
+            void RowButton(RectTransform r, string label, Action click)
+                => Win98Button.Create(r, label, bodyFont, baseSize * 0.5f, cols[5] + 0.02f, 0.06f, cols[6], 0.94f, click);
             Color dim = new Color(Ink.r, Ink.g, Ink.b, 0.55f);
             foreach (BranchSite site in b != null ? new List<BranchSite> { b } : Owned.ToList())
             {
@@ -1006,6 +1049,11 @@ namespace MapExtension
                     bool last = lv >= Branches.MaxLevel;
                     NumCell(r, cols[3], cols[4], B(last ? "-" : N(Branches.XpNeededAt(site, lv)) + " ₵"), c);
                     NumCell(r, cols[4], cols[5], B(last ? "-" : N(Branches.UpgradeCostAt(site, lv)) + " ₵"), c);
+                    if (cur && !last)
+                    {
+                        BranchSite s0 = site;
+                        RowButton(r, !Branches.CanUpgrade(site) ? "경험치 부족" : upgradeArmed == site ? "확인" : "레벨업", () => OnUpgrade(s0));
+                    }
                 }
 
                 // 개보수 (조 와일드 네트워크)
@@ -1020,6 +1068,11 @@ namespace MapExtension
                     NumCell(r, cols[2], cols[3], "+" + BranchRenovation.PerLevel, got ? dim : Ink);
                     NumCell(r, cols[3], cols[4], got ? "완료" : "미구매", got ? Green : dim);
                     NumCell(r, cols[4], cols[5], N(BranchRenovation.Cost(site, lv)) + " ₵", got ? dim : Ink);
+                    if (!got && lv == site.Renovation)
+                    {
+                        BranchSite s0 = site;
+                        RowButton(r, renovArmed == site ? "확인" : "구매", () => OnRenovate(s0));
+                    }
                 }
             }
         }
@@ -1027,9 +1080,8 @@ namespace MapExtension
         // 개보수: 레벨업과 같이 두 번 눌러 산다
         private static BranchSite renovArmed;
 
-        private static void OnRenovate()
+        private static void OnRenovate(BranchSite b)
         {
-            BranchSite b = Site;
             if (b == null) return;
             Click();
             upgradeArmed = null;
@@ -1044,9 +1096,8 @@ namespace MapExtension
         // 레벨업: 한 번 누르면 "확인" 으로 바뀌고, 한 번 더 눌러야 돈을 낸다
         private static BranchSite upgradeArmed;
 
-        private static void OnUpgrade()
+        private static void OnUpgrade(BranchSite b)
         {
-            BranchSite b = Site;
             if (b == null) return;
             Click();
             if (!Branches.CanUpgrade(b))
@@ -1149,6 +1200,26 @@ namespace MapExtension
         }
 
         private static float RowHeight => baseSize * 1.25f;
+
+        private static Sprite toggleOn, toggleOff;
+        private static Sprite ToggleSprite(bool on)
+        {
+            Sprite cached = on ? toggleOn : toggleOff;
+            if (cached != null) return cached;
+            try
+            {
+                byte[] bytes = ModHelper.ReadModFileBytes(MapExtensionMod.ModId, on ? "Map/btn_on.png" : "Map/btn_off.png");
+                if (bytes == null || bytes.Length == 0) return null;
+                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (!tex.LoadImage(bytes)) return null;
+                tex.filterMode = FilterMode.Point;
+                tex.wrapMode = TextureWrapMode.Clamp;
+                cached = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+            }
+            catch (Exception ex) { Debug.LogWarning("[MapExtension] toggle sprite: " + ex.Message); }
+            if (on) toggleOn = cached; else toggleOff = cached;
+            return cached;
+        }
 
         private static RectTransform Row(int n)
         {

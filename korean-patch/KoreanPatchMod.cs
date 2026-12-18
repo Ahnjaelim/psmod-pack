@@ -23,6 +23,7 @@ namespace KoreanPatch
             Translation.JosaPatch.Apply();        // 조사 교정 (0.4.1: 속성 대신 직접 패치)
             ArtisanWorkshopKo.Init();            // 창작마당 Artisan Workshop 한국어 (0.4.0)
             SkillTreeKo.Init();                 // 창작마당 Talent Tree (skilltree) 한국어 (0.5.0)
+            PhoneLayoutKo.Init();               // 창작마당 Phone Layout 단축 다이얼 메모 한국어 (0.5.7)
         }
 
         public void OnEnable()

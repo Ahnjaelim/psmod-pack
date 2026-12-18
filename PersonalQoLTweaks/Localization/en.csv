@@ -205,3 +205,5 @@ chip_sort_mode_category,Sort: Category
 chip_sort_mode_saved,Sort: Saved order
 printer_chip_active, - Active: {0}
 printer_chip_active_none, - No active recipe
+modname_Pen_mod_selflearning,Self-Learning Reinforcer
+modname_phonelayout,Phone Layout

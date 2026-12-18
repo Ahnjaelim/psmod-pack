@@ -19,6 +19,8 @@ public class KoreanTableFiller : MonoBehaviour
 {
 	private static readonly Dictionary<string, int> filled = new Dictionary<string, int>();
 
+	private static float nextScan;
+
 	private static bool refreshPending;
 
 	private static bool handFontFixed;
@@ -168,6 +170,12 @@ public class KoreanTableFiller : MonoBehaviour
 			}
 			return;
 		}
+		// 0.5.8: 표 15개를 매 프레임 GetTable 로 확인하던 것을 0.25초에 한 번으로 (읽기 직전 확인 EnsureBeforeRead 는 그대로)
+		if (!refreshPending && Time.unscaledTime < nextScan)
+		{
+			return;
+		}
+		nextScan = Time.unscaledTime + 0.25f;
 		Locale selectedLocale = LocalizationSettings.SelectedLocale;
 		bool flag = false;
 		foreach (string key in KoreanMod.Data.Keys)

@@ -31,15 +31,10 @@ namespace MapExtension
             query = "";
             if (UseSearch) ItemIndex.EnsureBuilding();
 
-            CustomUIBuilder ui = CustomUIManager.Instance.CreateWindow(WindowId, b.Name + " · 자동 채우기", "paper", null, CustomUIManager.Style.Machinery)
+            CustomUIBuilder ui = CustomUIManager.Instance.CreateWindow(WindowId, b.Name + " · 채울 물건", "paper", null, CustomUIManager.Style.Machinery)
                 .SetSize(700f, 760f).SetDraggable(true).SetCloseOnEscape()
                 .OnClose(() => { resultHost = null; listHost = null; StopPick(); BranchMonitor.Refresh(); });
 
-            ui.AddToggle("매일 자동 채우기 (아침에 손님이 오기 전)", b.AutoRestock, on => { b.AutoRestock = on; Click(); BranchMonitor.Refresh(); });
-            ui.AddToggle("가격 하락 이벤트 중인 물건은 안 팔기", b.HoldOnPriceDrop, on => { b.HoldOnPriceDrop = on; Click(); BranchMonitor.Refresh(); })
-              .WithTooltip("켜면 오늘 시세 이벤트로 값이 내린 물건은 손님이 와도 안 판다. 이벤트가 끝나면 다시 판다.");
-            ui.AddLabel("<color=#9a9aa8>본점 인벤토리에서 옮긴다. 고정한 물건, 밀수품, 가방·상자, 기계는 안 옮긴다.</color>");
-            ui.AddSeparator();
             ui.BeginRow(6f, TextAnchor.MiddleLeft);
             ui.AddLabel("필터");
             ui.AddFlexibleSpace();

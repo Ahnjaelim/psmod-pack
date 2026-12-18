@@ -49,6 +49,8 @@ internal static class ChemBatch
 
 		public bool Installed;
 
+		public bool ResetHooked;
+
 		public bool RefreshScheduled;
 
 		public bool LogScheduledTiming;
@@ -192,6 +194,7 @@ internal static class ChemBatch
 				return;
 			}
 			refs.Machine = machine;
+			HookContainerReset(refs);
 			if (!ModSettings.ChemBatch || refs.Installed || !Callbacks.TryGetValue(refs.OutputButton, out var value))
 			{
 				return;
@@ -433,6 +436,41 @@ internal static class ChemBatch
 		{
 			Log.Debug("chem batch setup failed: " + ex.Message);
 		}
+	}
+
+	// 2.48.1: taking the container out clears the control panel (selected recipe + chosen quantity).
+	private static void HookContainerReset(Refs refs)
+	{
+		if (refs.ResetHooked || refs.Container == null)
+		{
+			return;
+		}
+		refs.ResetHooked = true;
+		Action<GameItem, GameInventory, SlotMarker> prev = refs.Container.onSlotRemoveItemEndFunc;
+		refs.Container.onSlotRemoveItemEndFunc = delegate(GameItem item, GameInventory inv, SlotMarker marker)
+		{
+			prev?.Invoke(item, inv, marker);
+			try
+			{
+				GameItem m = refs.Machine;
+				if (m != null && m.IsTag("SELECTED_CHEM_ID_TAG"))
+				{
+					m.DisableTag("SELECTED_CHEM_ID_TAG");
+				}
+				refs.Preferred = 0;
+				refs.RestoreToMax = ModSettings.ChemBatchDefaultMax;
+				refs.LastRecipe = null;
+				if (refs.Slider != null && refs.SliderShown)
+				{
+					Rebuild(refs, false);
+					refs.SliderShown = false;
+				}
+			}
+			catch (Exception ex)
+			{
+				Log.Debug("chem finisher reset failed: " + ex.Message);
+			}
+		};
 	}
 
 	private static void StepValue(Refs refs, int delta)
