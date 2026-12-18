@@ -17,6 +17,7 @@ namespace MapExtension
     internal static class BranchMonitor
     {
         private static GameObject current;
+        private static RectTransform frameRect; // 모니터 창 그림 (아이템 끌어 놓기 판정)
         private static readonly List<Button> tabs = new List<Button>(); // [0] = 전체, [1..] = Branches.All
         private static readonly List<Win98Button> menu = new List<Win98Button>();
         private static Color normal, selected;
@@ -37,7 +38,7 @@ namespace MapExtension
         private static readonly Color Red = new Color32(0x8a, 0x24, 0x16, 0xff);
         private static readonly Color Green = new Color32(0x2f, 0x6b, 0x2a, 0xff);
 
-        private static readonly string[] Pages = { "재고", "판매 기록", "손님", "통계", "설정" };
+        private static readonly string[] Pages = { "재고", "판매 기록", "손님", "통계", "업그레이드", "설정" };
         private static readonly string[] SortNames = { "가격", "이름", "수량", "이벤트" };
 
         internal static bool IsOpen => current != null && current.activeInHierarchy;
@@ -181,6 +182,7 @@ namespace MapExtension
             // ---- 내용 칸 = 베이지 종이 안쪽, 탭 아래 ----
             RectTransform frame = FindFrame(go);
             if (frame == null) { Close(); return; }
+            frameRect = frame;
             BlockItemsBehind(frame.gameObject);
             BlockItemsBehind(go);
             RectTransform crt = Box(frame, "VME_Content", 0f, 0f, 1f, 1f);
@@ -205,7 +207,7 @@ namespace MapExtension
             {
                 int pi = i;
                 // 높이 = 도구 버튼과 같게 (도구 버튼: 본문 높이 0.085 × 0.84, 사이드 메뉴 칸은 본문 높이의 0.6)
-                const float H = 0.085f * 0.84f / 0.6f, Step = H + 0.035f;
+                const float H = 0.085f * 0.84f / 0.6f, Step = H + 0.025f; // 6칸이 메뉴 영역(0.12~0.72)에 들어감
                 float y0 = i * Step;
                 Win98Button mb = Win98Button.Create(sideMenu, Pages[i], bodyFont, baseSize * 0.55f, 0f, y0, 1f, y0 + H, () => { Click(); page = pi; Render(); });
                 menu.Add(mb);
@@ -371,6 +373,7 @@ namespace MapExtension
                 case 1: RenderLog(b); break;
                 case 2: RenderVisitors(b); break;
                 case 3: RenderStats(b); break;
+                case 4: RenderUpgrades(b); break;
                 default: RenderSettings(b); break;
             }
             ScrollTop();
@@ -526,10 +529,11 @@ namespace MapExtension
             foreach (var e in entries)
             {
                 string[] lines = e.text.Split('\n');
-                string head = Commas(lines[0]); // 쉼표는 색 태그(#8a2416) 붙이기 전에
-                if (b == null) head = "<color=#8a2416>" + e.site.Replace(" 분점", "") + "</color>  " + head;
-                Para("<b>" + head + "</b>");
-                HeaderRow(cols, new[] { "손님", ">소지금", "산 것", ">금액", "비고" }); // 요약 줄 아래에 표 머리
+                // 0.44.7: 그날 요약 = 카드 (손님 / 구매 / 매출 / 매력도). 형식이 다른 옛 기록이면 예전처럼 글 한 줄
+                if (b == null) { RectTransform sr = Row(-1); Cell(sr, 0f, 1f, "<b>" + e.site + "</b>", Red); }
+                if (!SummaryCards(lines[0]))
+                    Para("<b>" + Commas(lines[0]) + "</b>");
+                HeaderRow(cols, new[] { "손님", ">소지금", "산 것", ">금액", "비고" }, Row(-1)); // 요약 줄 아래, 표 안에 머리줄
                 int n = 0, shown = 0;
                 for (int i = 1; i < lines.Length; i++)
                 {
@@ -549,6 +553,52 @@ namespace MapExtension
                 }
                 if (emptyOnly && shown == 0) Cell(Row(0), cols[0], cols[5], "빈손으로 간 손님 없음", dim);
             }
+        }
+
+        private static readonly Regex SummaryRx = new Regex(@"손님 (\d+)명 \(매력도 (-?\d+), ×([\d.]+)\) · 구매 (\d+)명 · 매출 (-?\d+) ₵(.*)$");
+
+        private static bool SummaryCards(string head)
+        {
+            Match mt = SummaryRx.Match(head ?? "");
+            if (!mt.Success) return false;
+            int visitors = int.Parse(mt.Groups[1].Value), buyers = int.Parse(mt.Groups[4].Value);
+            long sales = long.Parse(mt.Groups[5].Value);
+            bool noStock = mt.Groups[6].Value.Contains("재고 없음");
+            int rate = visitors > 0 ? Mathf.RoundToInt(buyers * 100f / visitors) : 0;
+            var cards = new List<(string label, string value, string sub, Color color)>
+            {
+                ("손님", N(visitors) + "명", "", Ink),
+                ("구매", N(buyers) + "명", "구매율 " + rate + "%", Ink),
+                ("매출", N(sales) + " ₵", noStock ? "재고 없음" : "", sales > 0 ? Green : Ink),
+                ("매력도", mt.Groups[2].Value, "손님 ×" + mt.Groups[3].Value, Ink),
+            };
+            var go = new GameObject("Cards", typeof(RectTransform));
+            go.transform.SetParent(body, false);
+            go.AddComponent<LayoutElement>().preferredHeight = RowHeight * 2.4f;
+            var rt = (RectTransform)go.transform;
+            const float Gap = 0.012f;
+            float w = (1f - Gap * (cards.Count - 1)) / cards.Count;
+            Color dim = new Color(Ink.r, Ink.g, Ink.b, 0.6f);
+            for (int i = 0; i < cards.Count; i++)
+            {
+                float x0 = i * (w + Gap);
+                var card = new GameObject("Card", typeof(RectTransform));
+                card.transform.SetParent(rt, false);
+                var crt = (RectTransform)card.transform;
+                crt.anchorMin = new Vector2(x0, 0.08f);
+                crt.anchorMax = new Vector2(x0 + w, 0.92f);
+                crt.offsetMin = crt.offsetMax = Vector2.zero;
+                var img = card.AddComponent<Image>();
+                img.color = new Color(Ink.r, Ink.g, Ink.b, 0.09f);
+                img.raycastTarget = false;
+                var (label, value, sub, color) = cards[i];
+                TextMeshProUGUI l = Cell(crt, 0.06f, 1f, label, dim, 0.62f, 0.96f);
+                TextMeshProUGUI v = Cell(crt, 0.06f, 1f, "<b>" + value + "</b>", color, 0.24f, 0.66f);
+                v.fontSizeMax = baseSize * 0.75f;
+                v.fontSize = baseSize * 0.75f;
+                if (sub.Length > 0) Cell(crt, 0.06f, 1f, sub, sub == "재고 없음" ? Red : dim, 0.02f, 0.3f);
+            }
+            return true;
         }
 
         private class LogLine
@@ -862,36 +912,133 @@ namespace MapExtension
             if (b != null)
             {
                 ToolButton(0, "설정 바꾸기", OpenRestockSettings);
+            }
+            // 0.44.6: 표 형식 (항목 | 값), 분점마다 구역(레벨 / 자동 채우기 / 목록)
+            float[] cols = { 0f, 0.34f, 1f };
+            HeaderRow(cols, new[] { "항목", "값" });
+            Color dim = new Color(Ink.r, Ink.g, Ink.b, 0.55f);
+            foreach (BranchSite site in b != null ? new List<BranchSite> { b } : Owned.ToList())
+            {
+                int n = 0;
+                void Section(string title)
+                {
+                    RectTransform r = Row(-1);
+                    Cell(r, cols[0], cols[2], "<b>" + title + "</b>", Red);
+                    n = 0;
+                }
+                void Pair(string key, string value, Color? vc = null)
+                {
+                    RectTransform r = Row(n++);
+                    Cell(r, cols[0], cols[1], "  " + key, dim);
+                    Cell(r, cols[1], cols[2], value, vc ?? Ink);
+                }
+                if (b == null) Section(site.Name);
+
+                Section("자동 채우기 · 판매 규칙");
+                Pair("매일 아침 자동 채우기", site.AutoRestock ? "켜짐" : "꺼짐", site.AutoRestock ? Green : dim);
+                string mode = site.FilterMode == 1 ? "허용 목록에 있는 것만 (" + site.FilterIds.Count + "개)"
+                            : site.FilterMode == 2 ? "손님이 좋아하는 것 (차단 " + site.FilterIds.Count + "개 제외)"
+                            : "손님이 좋아하는 것 전부";
+                Pair("채울 물건", mode);
+                Pair("가격 하락 이벤트 중", site.HoldOnPriceDrop ? "안 팖 (이벤트 끝날 때까지 보류)" : "그냥 팖", site.HoldOnPriceDrop ? (Color?)null : dim);
+                Pair("밀수품", "안 팖 (재고에 넣어 둘 수는 있음)", dim);
+
+                if (site.FilterIds.Count > 0)
+                {
+                    Section((site.FilterMode == 2 ? "차단 목록" : "허용 목록") + " (" + site.FilterIds.Count + "개)");
+                    var names = site.FilterIds.Select(id => ItemIndex.Describe(id).name).ToList();
+                    for (int k = 0; k < names.Count; k += 2)
+                    {
+                        RectTransform r = Row(n++);
+                        Cell(r, 0f, 0.5f, "  · " + names[k]);
+                        if (k + 1 < names.Count) Cell(r, 0.5f, 1f, "· " + names[k + 1]);
+                    }
+                }
+            }
+        }
+
+        // 0.44.9: 업그레이드 탭 = 레벨(지금 효과 · 다음 레벨 · 레벨별 표 · 레벨업 버튼) + 와일드 네트워크 개보수 I~III 상태
+        private static void RenderUpgrades(BranchSite b)
+        {
+            status.text = b != null ? "레벨업은 누적 매출(경험치)이 차면 · 개보수는 언제든 (둘 다 버튼을 두 번 눌러 확인)"
+                                    : "분점별 업그레이드 요약 (레벨업하려면 위에서 분점을 고른다)";
+            if (b != null)
+            {
                 string up = b.Level >= Branches.MaxLevel ? "최대 레벨"
                           : !Branches.CanUpgrade(b) ? "경험치 부족"
                           : upgradeArmed == b ? "확인: " + N(Branches.UpgradeCost(b)) + " ₵"
                           : "레벨업 " + N(Branches.UpgradeCost(b)) + " ₵";
-                ToolButton(1, up, OnUpgrade);
+                ToolButton(0, up, OnUpgrade);
+                string rl = b.Renovation >= BranchRenovation.Levels ? "개보수 완료"
+                          : renovArmed == b ? "확인: " + N(BranchRenovation.Cost(b, b.Renovation)) + " ₵"
+                          : "개보수 " + BranchRenovation.Roman[b.Renovation] + " " + N(BranchRenovation.Cost(b, b.Renovation)) + " ₵";
+                ToolButton(1, rl, OnRenovate);
             }
+            float[] cols = { 0f, 0.14f, 0.32f, 0.48f, 0.76f, 1f };
+            HeaderRow(cols, new[] { "레벨", ">판매가 배율", ">손님 예산", ">필요 경험치", ">레벨업 비용" });
+            Color dim = new Color(Ink.r, Ink.g, Ink.b, 0.55f);
             foreach (BranchSite site in b != null ? new List<BranchSite> { b } : Owned.ToList())
             {
-                string mode = site.FilterMode == 1 ? "허용 목록 " + site.FilterIds.Count + "개만"
-                            : site.FilterMode == 2 ? "손님이 좋아하는 것 (차단 " + site.FilterIds.Count + "개 제외)"
-                            : "손님이 좋아하는 것 전부";
-                var sb = new System.Text.StringBuilder();
-                sb.Append("<b>").Append(site.Name).Append("</b>\n");
-                sb.Append(" - 레벨 ").Append(site.Level).Append(" / ").Append(Branches.MaxLevel)
-                  .Append(" · 판매가 ×").Append(Branches.Mult(site).ToString("0.0##")).Append(" (최대 ×").Append(site.MaxMult.ToString("0.0#")).Append(")")
-                  .Append(" · 손님 예산 +").Append(Mathf.RoundToInt((Branches.BudgetMult(site) - 1f) * 100f)).Append("%\n");
+                if (b == null) { RectTransform t = Row(-1); Cell(t, 0f, 1f, "<b>" + site.Name + "</b>", Red); }
+
+                // 지금 상태
+                RectTransform r0 = Row(-1);
                 if (site.Level < Branches.MaxLevel)
-                    sb.Append(" - 경험치(누적 매출): ").Append(N(site.Earned)).Append(" / ").Append(N(Branches.XpNeeded(site))).Append(" ₵")
-                      .Append(" · 레벨업 비용 ").Append(N(Branches.UpgradeCost(site))).Append(" ₵").Append(Branches.CanUpgrade(site) ? " <color=#9ad6cf>(가능)</color>" : "").Append('\n');
-                sb.Append(" - 매일 아침 자동 채우기: ").Append(site.AutoRestock ? "켜짐" : "꺼짐").Append('\n');
-                sb.Append(" - 채울 물건: ").Append(mode).Append('\n');
-                sb.Append(" - 가격 하락 이벤트 중인 물건: ").Append(site.HoldOnPriceDrop ? "안 팖" : "그냥 팖").Append('\n');
-                sb.Append(" - 밀수품: 안 팖 (재고에 넣어 둘 수는 있음)");
-                if (site.FilterIds.Count > 0)
                 {
-                    var names = site.FilterIds.Take(12).Select(id => ItemIndex.Describe(id).name);
-                    sb.Append("\n - 목록: ").Append(string.Join(", ", names)).Append(site.FilterIds.Count > 12 ? " 외 " + (site.FilterIds.Count - 12) + "개" : "");
+                    long need = Branches.XpNeeded(site);
+                    int pct = need > 0 ? Mathf.Clamp(Mathf.FloorToInt(site.Earned * 100f / need), 0, 100) : 100;
+                    bool can = Branches.CanUpgrade(site);
+                    Cell(r0, 0f, 1f, "레벨 " + site.Level + " / " + Branches.MaxLevel + " · 경험치 " + N(site.Earned) + " / " + N(need) + " ₵ (" + pct + "%)"
+                                     + (can ? " · 레벨업 가능" : ""), can ? Green : Ink);
                 }
-                Para(sb.ToString());
+                else Cell(r0, 0f, 1f, "레벨 " + Branches.MaxLevel + " / " + Branches.MaxLevel + " · 최대 레벨", Green);
+
+                // 레벨별 표 (지금 레벨 굵게, 지난 레벨 흐리게)
+                for (int lv = 1; lv <= Branches.MaxLevel; lv++)
+                {
+                    RectTransform r = Row(lv);
+                    bool cur = lv == site.Level, past = lv < site.Level;
+                    Color c = past ? dim : Ink;
+                    string B(string t) => cur ? "<b>" + t + "</b>" : t;
+                    Cell(r, cols[0], cols[1], B((cur ? "▶ " : "   ") + lv), cur ? Red : c);
+                    NumCell(r, cols[1], cols[2], B("×" + Branches.MultAt(site, lv).ToString("0.0##")), c);
+                    NumCell(r, cols[2], cols[3], B("+" + Mathf.RoundToInt((Branches.BudgetMultAt(lv) - 1f) * 100f) + "%"), c);
+                    bool last = lv >= Branches.MaxLevel;
+                    NumCell(r, cols[3], cols[4], B(last ? "-" : N(Branches.XpNeededAt(site, lv)) + " ₵"), c);
+                    NumCell(r, cols[4], cols[5], B(last ? "-" : N(Branches.UpgradeCostAt(site, lv)) + " ₵"), c);
+                }
+
+                // 개보수 (조 와일드 네트워크)
+                RectTransform h = Row(-1);
+                int bonus = BranchRenovation.Bonus(site);
+                Cell(h, 0f, 1f, "<b>개보수</b>  매력도 +" + bonus + " · 지금 매력도 " + (site.Attractiveness + bonus), Red);
+                for (int lv = 0; lv < 3; lv++)
+                {
+                    RectTransform r = Row(lv);
+                    bool got = BranchRenovation.Bought(site, lv);
+                    Cell(r, cols[0], cols[2], "   개보수 " + BranchRenovation.Roman[lv], got ? dim : Ink);
+                    NumCell(r, cols[2], cols[3], "+" + BranchRenovation.PerLevel, got ? dim : Ink);
+                    NumCell(r, cols[3], cols[4], got ? "완료" : "미구매", got ? Green : dim);
+                    NumCell(r, cols[4], cols[5], N(BranchRenovation.Cost(site, lv)) + " ₵", got ? dim : Ink);
+                }
             }
+        }
+
+        // 개보수: 레벨업과 같이 두 번 눌러 산다
+        private static BranchSite renovArmed;
+
+        private static void OnRenovate()
+        {
+            BranchSite b = Site;
+            if (b == null) return;
+            Click();
+            upgradeArmed = null;
+            if (b.Renovation >= BranchRenovation.Levels) { renovArmed = null; return; }
+            if (renovArmed != b) { renovArmed = b; Render(); return; }
+            renovArmed = null;
+            string msg = BranchRenovation.Buy(b);
+            if (!string.IsNullOrEmpty(msg)) StoreUIManager.Instance.Notify(msg);
+            Render();
         }
 
         // 레벨업: 한 번 누르면 "확인" 으로 바뀌고, 한 번 더 눌러야 돈을 낸다
@@ -909,6 +1056,7 @@ namespace MapExtension
                 if (!string.IsNullOrEmpty(why)) StoreUIManager.Instance.Notify(why);
                 return;
             }
+            renovArmed = null;
             if (upgradeArmed != b) { upgradeArmed = b; Render(); return; }
             upgradeArmed = null;
             string msg = Branches.Upgrade(b);
@@ -1016,14 +1164,15 @@ namespace MapExtension
             return (RectTransform)go.transform;
         }
 
-        private static void HeaderRow(float[] cols, string[] heads)
+        private static void HeaderRow(float[] cols, string[] heads, RectTransform into = null)
         {
+            RectTransform parent = into ?? header;
             for (int i = 0; i < heads.Length && i + 1 < cols.Length; i++)
             {
                 if (heads[i].Length == 0) continue;
                 bool right = heads[i].StartsWith(">"); // ">" = 숫자 열 (오른쪽 정렬)
                 string h = right ? heads[i].Substring(1) : heads[i];
-                TextMeshProUGUI t = Cell(header, cols[i], cols[i + 1], "<b>" + h + "</b>", Red, 0f, 1f, right ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI t = Cell(parent, cols[i], cols[i + 1], "<b>" + h + "</b>", Red, 0f, 1f, right ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
                 if (right) t.rectTransform.offsetMax = new Vector2(-NumPad, 0f);
             }
         }
@@ -1281,6 +1430,38 @@ namespace MapExtension
         }
 
         // [자동 채우기]: 본점 인벤토리에서 이 분점 손님이 좋아하는 물건을 재고로 (고정한 물건은 안 건드림)
+        // 아이템을 끌어 모니터 위에 놓으면: 분점 탭을 골라 둔 상태면 그 분점 재고로 넣는다 (ItemMouseDragHandler.EndDrag 앞에서 호출)
+        internal static bool TryDropOnMonitor(GameItem item, int count)
+        {
+            if (!IsOpen || frameRect == null || item == null) return false;
+            Canvas c = frameRect.GetComponentInParent<Canvas>()?.rootCanvas;
+            Camera cam = c != null && c.renderMode != RenderMode.ScreenSpaceOverlay ? c.worldCamera : null;
+            if (!RectTransformUtility.RectangleContainsScreenPoint(frameRect, Input.mousePosition, cam)) return false;
+            if (index < 0 || index >= Branches.All.Count)
+            {
+                Notify("위 탭에서 분점을 하나 고르고 놓아 주세요.");
+                return false;
+            }
+            if (!Branches.DropToStock(Branches.All[index], item, count)) return false;
+            try { Render(); } catch { }
+            return true;
+        }
+
+        private static void Notify(string msg) => Branches.Notify(msg);
+
+        // 모니터 위에 놓았고 분점 탭이 골라져 있으면 그 분점 (여러 개 끌기용). 모니터 위지만 전체 탭이면 알림 후 null
+        internal static BranchSite SiteAtMouse(out bool overMonitor)
+        {
+            overMonitor = false;
+            if (!IsOpen || frameRect == null) return null;
+            Canvas c = frameRect.GetComponentInParent<Canvas>()?.rootCanvas;
+            Camera cam = c != null && c.renderMode != RenderMode.ScreenSpaceOverlay ? c.worldCamera : null;
+            if (!RectTransformUtility.RectangleContainsScreenPoint(frameRect, Input.mousePosition, cam)) return null;
+            overMonitor = true;
+            if (index < 0 || index >= Branches.All.Count) { Notify("위 탭에서 분점을 하나 고르고 놓아 주세요."); return null; }
+            return Branches.All[index];
+        }
+
         private static void AutoFill()
         {
             if (index < 0 || index >= Branches.All.Count) return;
@@ -1632,6 +1813,84 @@ namespace MapExtension
             if (rt == null) return;
             float f = canvas != null && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
             rt.anchoredPosition += e.delta / f;
+        }
+    }
+}
+
+namespace MapExtension
+{
+    // 아이템을 끌어 바닥의 분점 상자 버튼 / 분점 모니터 위에서 놓으면 그 분점 재고로 (게임 쪽 놓을 곳이 없을 때만)
+    [HarmonyLib.HarmonyPatch(typeof(ItemMouseDragHandler), "EndDrag")]
+    internal static class BranchMonitorDropPatch
+    {
+        private static void Prefix(ItemMouseDragHandler __instance, bool cancelled)
+        {
+            if (cancelled || __instance == null) return;
+            try
+            {
+                var t = HarmonyLib.Traverse.Create(__instance);
+                if (t.Field("lastInventory").GetValue() != null || t.Field("lastItem").GetValue() != null) return;
+                GameItem item = t.Field("currentItem").GetValue() as GameItem;
+                object rem = t.Field("currentRemove").GetValue();
+                int count = rem is int r ? r : 1;
+                if (!BranchPanel.TryDropOnBox(item, count)) BranchMonitor.TryDropOnMonitor(item, count);
+            }
+            catch (System.Exception ex)
+            {
+                UnityEngine.Debug.LogWarning("[MapExtension] monitor drop: " + ex.Message);
+            }
+        }
+    }
+}
+
+namespace MapExtension
+{
+    // 여러 개 골라 끌기(ItemMultiSelectHandler)로 분점 상자/모니터에 놓을 때. 게임 쪽 놓을 곳이 없을 때만 먼저 넣고, 원래 함수가 뒷정리
+    [HarmonyLib.HarmonyPatch(typeof(ItemMultiSelectHandler), "EndGroupDrag")]
+    internal static class BranchGroupDropPatch
+    {
+        private static void Prefix(ItemMultiSelectHandler __instance)
+        {
+            try
+            {
+                Vector2 mouse = Input.mousePosition;
+                if (RenderHandler.RaycastElement<GameItem>(mouse) != null) return;
+                if (RenderHandler.RaycastFindParentElement<GameInventory>(mouse) != null) return;
+                BranchSite site = BranchPanel.BoxAtMouse();
+                bool box = site != null;
+                if (site == null)
+                {
+                    site = BranchMonitor.SiteAtMouse(out bool over);
+                    if (site == null) return;
+                }
+                var items = HarmonyLib.Traverse.Create(__instance).Field("selectedItems").GetValue() as List<GameItemElement>;
+                if (items == null || items.Count == 0) return;
+                if (!site.Owned) { Branches.Notify("아직 열지 않은 분점이다."); return; }
+                int moved = 0, skipped = 0, full = 0;
+                foreach (GameItemElement item in new List<GameItemElement>(items))
+                {
+                    if (item == null || item.IsDestroyed() || item.parentInventory == null || !item.MayRemove()) { skipped++; continue; }
+                    GameInventory from = item.parentInventory;
+                    if (Branches.DropToStock(site, item, Math.Max(1, item.unitCount), quiet: true)) moved++;
+                    else if (item.parentInventory == from) { if (Branches.Stock(site) != null && IsAllowed(item)) full++; else skipped++; }
+                }
+                string msg = site.Name + " 재고로 " + moved + "개 넣었다.";
+                if (full > 0) msg += " 재고가 꽉 차서 " + full + "개는 못 넣음.";
+                if (skipped > 0) msg += " " + skipped + "개는 넣을 수 없는 물건 (남의 것/상자·기계/밀수품).";
+                Branches.Notify(msg);
+                if (moved > 0) { try { AudioManager.Instance.Play2("click_vintage"); } catch { } }
+                BranchMonitor.Refresh();
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[MapExtension] branch group drop: " + ex.Message);
+            }
+        }
+
+        private static bool IsAllowed(GameItem i)
+        {
+            try { return GeneralHelper.IsItemOwned(i) && i.contentWindow == null && !i.IsGameItemType("MACHINE") && !BranchSim.IsContraband(i); }
+            catch { return false; }
         }
     }
 }

@@ -187,6 +187,39 @@ namespace MapExtension
             }
         }
 
+        // 마우스 아래 바닥 분점 상자 (없으면 null)
+        internal static BranchSite BoxAtMouse()
+        {
+            if (instance == null) return null;
+            foreach (var (site, b) in instance.stockButtons)
+            {
+                if (b == null || !b.activeInHierarchy) continue;
+                var rt = (RectTransform)b.transform;
+                Canvas c = rt.GetComponentInParent<Canvas>()?.rootCanvas;
+                Camera cam = c != null && c.renderMode != RenderMode.ScreenSpaceOverlay ? c.worldCamera : null;
+                if (RectTransformUtility.RectangleContainsScreenPoint(rt, Input.mousePosition, cam)) return site;
+            }
+            return null;
+        }
+
+        // 아이템을 끌어 바닥의 분점 상자 위에 놓으면 그 분점 재고로 (ItemMouseDragHandler.EndDrag Prefix 에서 호출)
+        internal static bool TryDropOnBox(GameItem item, int count)
+        {
+            if (instance == null || item == null) return false;
+            foreach (var (site, b) in instance.stockButtons)
+            {
+                if (b == null || !b.activeInHierarchy) continue;
+                var rt = (RectTransform)b.transform;
+                Canvas c = rt.GetComponentInParent<Canvas>()?.rootCanvas;
+                Camera cam = c != null && c.renderMode != RenderMode.ScreenSpaceOverlay ? c.worldCamera : null;
+                if (!RectTransformUtility.RectangleContainsScreenPoint(rt, Input.mousePosition, cam)) continue;
+                if (!Branches.DropToStock(site, item, count)) return true; // 상자 위에서 놓았으니 모니터 쪽은 안 봄
+                try { AudioManager.Instance.Play2("click_vintage"); } catch { }
+                return true;
+            }
+            return false;
+        }
+
         // 상자 그림 버튼 + 아래쪽에 분점 이름 (그림을 못 읽으면 글자 버튼)
         private GameObject BoxButton(Transform parent, string label, Action click)
         {

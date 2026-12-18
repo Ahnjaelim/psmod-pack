@@ -1,78 +1,58 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace MapExtension
 {
-    // 조 와일드 네트워크 "Advanced"(엔드 콘텐츠) 탭: 분점 개보수 I~III (본점 "가게 개보수"와 같은 방식, 단계마다 매력도 +150).
-    // 산 단계는 게임 네트워크 업그레이드 저장에 남으므로, 매력도 보너스는 산 업그레이드 수로 계산한다 (따로 저장 안 함).
+    // 분점 개보수 I~III (본점 "가게 개보수"와 같은 방식, 단계마다 매력도 +150).
+    // 0.44.10: 조 와일드 네트워크에서 빼고 분점 모니터 [업그레이드] 탭에서 산다. 산 단계 = BranchSite.Renovation (분점 저장 데이터).
+    // 예전 세이브의 네트워크 업그레이드(VME_BRANCH_RENOVATION_*)는 불러올 때 한 번 옮겨 온다 (LegacyCount).
     internal static class BranchRenovation
     {
+        internal const int Levels = 3;
         internal const int PerLevel = 150;            // 본점 개보수와 같음 (NetworkUpgradeList.RENOVATION_ATTRACTIVENESS)
         private static readonly int[] BaseCost = { 500, 750, 1000 }; // 본점 개보수 비용
-        private static readonly string[] Roman = { "I", "II", "III" };
-        private static readonly List<string> registered = new List<string>();
+        internal static readonly string[] Roman = { "I", "II", "III" };
 
-        internal static string Id(BranchSite b, int level) => "VME_BRANCH_RENOVATION_" + b.Key.ToUpperInvariant() + (level + 1);
+        private static string LegacyId(BranchSite b, int level) => "VME_BRANCH_RENOVATION_" + b.Key.ToUpperInvariant() + (level + 1);
 
         // 분점 개설 비용에 비례 (하층민 6000 → 본점과 같은 500/750/1000)
-        private static int Cost(BranchSite b, int level)
+        internal static int Cost(BranchSite b, int level)
         {
             float k = Mathf.Max(1f, b.Price / 6000f);
             return Mathf.RoundToInt(BaseCost[level] * k / 50f) * 50;
         }
 
-        internal static void Register()
-        {
-            foreach (BranchSite site in Branches.All)
-            {
-                BranchSite b = site;
-                for (int lv = 0; lv < 3; lv++)
-                {
-                    int level = lv;
-                    string id = Id(b, level);
-                    try
-                    {
-                        ModHelper.AddNetworkUpgrade(MapExtensionMod.ModId, id, Cost(b, level), "Store",
-                            () => b.Name + " 개보수 " + Roman[level],
-                            () => "와일드가 업자를 보내 " + b.Name + "을(를) " + (level == 0 ? "소규모로" : level == 1 ? "대규모로" : "전면") + " 개보수합니다. "
-                                  + "분점 매력도가 " + PerLevel + "점 오릅니다 (분점 손님 수 = 매력도/400배, 0.6~1.8)."
-                                  + (b.Owned ? "" : "\n아직 분점을 열지 않았다. 열어야 효과가 있다."),
-                            () => { Notify(b.Name + " 개보수 " + Roman[level] + " 완료: 분점 매력도 +" + PerLevel); BranchMonitor.Refresh(); },
-                            tab: "Advanced",
-                            prerequisites: level > 0 ? new[] { Id(b, level - 1) } : null,
-                            subtitleLabel: () => "분점");
-                        registered.Add(id);
-                    }
-                    catch (Exception ex)
-                    {
-                        Debug.LogWarning("[MapExtension] renovation upgrade " + id + ": " + ex.Message);
-                    }
-                }
-            }
-        }
+        internal static bool Bought(BranchSite b, int level) => b != null && level < b.Renovation;
 
-        internal static void Unregister()
-        {
-            try { ModHelper.RemoveNetworkUpgrades(MapExtensionMod.ModId); } catch { }
-            registered.Clear();
-        }
+        internal static int Bonus(BranchSite b) => b != null ? Mathf.Clamp(b.Renovation, 0, Levels) * PerLevel : 0;
 
-        // 산 개보수 단계 수 × 150
-        internal static int Bonus(BranchSite b)
+        // 예전 네트워크 업그레이드로 산 단계 수 (게임 세이브의 networkUpgrade 에 남아 있으면)
+        internal static int LegacyCount(BranchSite b)
         {
-            if (b == null) return 0;
             int n = 0;
-            for (int lv = 0; lv < 3; lv++)
+            for (int lv = 0; lv < Levels; lv++)
             {
-                try { if (ModHelper.IsNetworkUpgradeUnlocked(Id(b, lv))) n++; } catch { }
+                try
+                {
+                    var dict = PlayerStore.Instance != null ? PlayerStore.Instance.networkUpgrade : null;
+                    if (dict != null && dict.ContainsKey(LegacyId(b, lv)) && dict[LegacyId(b, lv)].IsUnlocked()) n = lv + 1;
+                }
+                catch { }
             }
-            return n * PerLevel;
+            return n;
         }
 
-        private static void Notify(string text)
+        // 다음 단계 구매. 성공/실패 문구를 돌려준다.
+        internal static string Buy(BranchSite b)
         {
-            try { StoreUIManager.Instance.Notify(text); } catch { }
+            if (b == null || !b.Owned) return null;
+            if (b.Renovation >= Levels) return "개보수를 모두 마쳤다.";
+            int cost = Cost(b, b.Renovation);
+            int cash = PlayerStore.Instance != null ? PlayerStore.Instance.GetCash() : 0;
+            if (cash < cost) return "돈이 모자란다. (필요 " + cost + " ₵, 가진 돈 " + cash + " ₵)";
+            ModHelper.AddCredit(-cost);
+            b.Renovation++;
+            return b.Name + " 개보수 " + Roman[b.Renovation - 1] + " 완료: 분점 매력도 +" + PerLevel;
         }
     }
 }

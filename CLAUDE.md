@@ -10,11 +10,11 @@ on another machine find the Steam install). Each folder is a separate mod:
 
 | Folder | Mod name (ID) | Deployed to | Version |
 |---|---|---|---|
-| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.47.0 |
-| `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.44.1 |
+| `PersonalQoLTweaks/` | 개인 편의성 패치 (`personal-qol-tweak`) | `Mods/PersonalQoLTweaks` | 2.48.0 |
+| `map-extension/` | 지도 확장 (`map-extension`) | `Mods/MapExtension` | 0.44.10 |
 | `korean-patch/` | 한국어 패치 (`korean-patch`) | `Mods/KoreanPatch` | 0.5.5 |
 | `trade-enhancer/` | 거래창 개선 (`trade-enhancer`, was ui-enhancer) | `Mods/TradeEnhancer` | 0.11.1 |
-| `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.34 |
+| `shop-expansion/` | 가게 증축 (`shop-expansion`) | `Mods/ShopExpansion` | 0.11.35 |
 | `appraisal-enhancer/` | 감정 개선 (`appraisal-enhancer`) | `Mods/AppraisalEnhancer` | 1.2.0 (split from PersonalQoLTweaks 2.27.8) |
 | `better-gun-assembly/` | 더 나은 총기 조립 (`better-gun-assembly`) | `Mods/BetterGunAssembly` | 0.4.16 (gun window layout around the gun picture + right-side fitting parts panel (owned count, owned/stat filters, slot filter, hover highlights slot, click an owned row to install, double-click an installed part to remove, gun tooltip, fixed slot size) + gun parts guide (disabled since 0.4.1: `GunPartsBook.BookEnabled = false`; data still used by the panel), split from PersonalQoLTweaks 2.46.4; book item id stays `pqt_gun_parts_book` for saves) |
 

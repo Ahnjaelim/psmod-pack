@@ -28,6 +28,7 @@ namespace MapExtension
         public long Earned;          // 지금까지 번 돈
         public int LastIncome;       // 오늘 아침 매출
         public int Level = 1;        // 분점 레벨 (1~5). 경험치 = 누적 매출(Earned), 돈 내고 올림
+        public int Renovation;       // 산 개보수 단계 (0~3), 0.44.10부터 분점 UI에서 구매 (예전엔 조 와일드 네트워크)
         public int Attractiveness;   // 분점 자체 매력도 (본점과 별개, 처음 0). 손님 수 배율 = 매력도/400 (0.6~1.8)
         public readonly List<string> Logs = new List<string>(); // 최근 로그 (새 것이 앞)
         public bool AutoRestock;                 // 매일 아침 자동 채우기
@@ -86,7 +87,7 @@ namespace MapExtension
             {
                 Key = "upper", Name = "상류층 구역 분점", Pos = new Vector2(0.76f, 0.31f),
                 Desc = "고층 건물 1층의 진열장. 손님은 적지만 한 번에 크게 쓴다.",
-                Price = 40000, VisitorsMin = 1, VisitorsMax = 3, PriceMult = 1.3f, MaxMult = 1.8f,
+                Price = 40000, VisitorsMin = 1, VisitorsMax = 3, PriceMult = 1.15f, MaxMult = 1.8f,
                 Visitors = new[] { ("noble", 45), ("cartel", 25), ("believer", 15), ("tourist", 15) },
             },
         };
@@ -98,10 +99,15 @@ namespace MapExtension
         private static readonly float[] XpNeed = { 0.5f, 1.5f, 3f, 6f };
 
         private static int Lv(BranchSite b) => Mathf.Clamp(b.Level, 1, MaxLevel);
-        internal static float Mult(BranchSite b) => b.PriceMult + (b.MaxMult - b.PriceMult) * (Lv(b) - 1) / (MaxLevel - 1);
-        internal static float BudgetMult(BranchSite b) => 1f + 0.1f * (Lv(b) - 1);
-        internal static long XpNeeded(BranchSite b) => Lv(b) >= MaxLevel ? 0 : (long)Math.Round(b.Price * XpNeed[Lv(b) - 1]);
-        internal static int UpgradeCost(BranchSite b) => Mathf.RoundToInt(b.Price * 0.2f * Lv(b) / 50f) * 50;
+        internal static float Mult(BranchSite b) => MultAt(b, Lv(b));
+        internal static float BudgetMult(BranchSite b) => BudgetMultAt(Lv(b));
+        internal static long XpNeeded(BranchSite b) => XpNeededAt(b, Lv(b));
+        internal static int UpgradeCost(BranchSite b) => UpgradeCostAt(b, Lv(b));
+        // 레벨별 값 (업그레이드 탭 표용)
+        internal static float MultAt(BranchSite b, int lv) => b.PriceMult + (b.MaxMult - b.PriceMult) * (Mathf.Clamp(lv, 1, MaxLevel) - 1) / (MaxLevel - 1);
+        internal static float BudgetMultAt(int lv) => 1f + 0.1f * (Mathf.Clamp(lv, 1, MaxLevel) - 1);
+        internal static long XpNeededAt(BranchSite b, int lv) => lv >= MaxLevel ? 0 : (long)Math.Round(b.Price * XpNeed[Mathf.Clamp(lv, 1, MaxLevel) - 1]);
+        internal static int UpgradeCostAt(BranchSite b, int lv) => Mathf.RoundToInt(b.Price * 0.2f * Mathf.Clamp(lv, 1, MaxLevel) / 50f) * 50;
         internal static bool CanUpgrade(BranchSite b) => b.Owned && Lv(b) < MaxLevel && b.Earned >= XpNeeded(b);
 
         internal static string Upgrade(BranchSite b)
@@ -254,6 +260,30 @@ namespace MapExtension
             }
         }
 
+        // 끌어 놓은 아이템을 그 분점 재고로 (안 되면 이유 알림, 아이템은 게임이 제자리로 돌린다)
+        internal static bool DropToStock(BranchSite b, GameItem item, int count, bool quiet = false)
+        {
+            if (b == null || item == null) return false;
+            if (!b.Owned) { if (!quiet) Notify("아직 열지 않은 분점이다."); return false; }
+            try
+            {
+                if (!GeneralHelper.IsItemOwned(item)) { if (!quiet) Notify("내 물건만 분점 재고로 보낼 수 있다."); return false; }
+                if (item.contentWindow != null || item.IsGameItemType("MACHINE")) { if (!quiet) Notify("상자/가방/기계는 분점 재고로 못 보낸다."); return false; }
+            }
+            catch { return false; }
+            if (BranchSim.IsContraband(item)) { if (!quiet) Notify("밀수품은 분점에서 안 팔린다."); return false; }
+            GameInventory stock = Stock(b);
+            if (stock == null) return false;
+            int n = Math.Max(1, count);
+            int left = n;
+            try { left = GraphUtils.TryAcceptAll(stock, item, n); }
+            catch (Exception ex) { Debug.LogWarning("[MapExtension] drop to stock: " + ex.Message); }
+            if (left >= n) { if (!quiet) Notify(b.Name + " 재고가 꽉 찼다."); return false; }
+            if (left > 0 && !quiet) Notify(b.Name + " 재고 칸이 모자라 " + (n - left) + "개만 넣었다.");
+            if (!quiet) try { BranchMonitor.Refresh(); } catch { }
+            return true;
+        }
+
         internal static void CloseAllStock()
         {
             foreach (BranchSite b in All)
@@ -354,7 +384,7 @@ namespace MapExtension
                     ModHelper.RemoveModData(MapExtensionMod.ModId, AutoKey(b));
                     continue;
                 }
-                ModHelper.SetModData(MapExtensionMod.ModId, Key(b), "1|" + b.Earned + "|" + b.LastIncome + "|" + b.Attractiveness + "|" + b.Level);
+                ModHelper.SetModData(MapExtensionMod.ModId, Key(b), "1|" + b.Earned + "|" + b.LastIncome + "|" + b.Attractiveness + "|" + b.Level + "|" + b.Renovation);
                 string stock = null;
                 if (b.StockInv != null && b.StockInv.childItems.Count > 0)
                     stock = PlayerStore.Instance.EncodeSaveItem("save_bag", (PixelElement)b.StockInv, b.StockBox.contentWindow);
@@ -387,6 +417,7 @@ namespace MapExtension
                 b.LastIncome = 0;
                 b.Attractiveness = 0;
                 b.Level = 1;
+                b.Renovation = 0;
                 b.Logs.Clear();
                 b.AutoRestock = false;
                 b.HoldOnPriceDrop = false;
@@ -401,6 +432,9 @@ namespace MapExtension
                 if (p.Length > 2) int.TryParse(p[2], out b.LastIncome);
                 if (p.Length > 3) int.TryParse(p[3], out b.Attractiveness); // 예전 세이브엔 없음 → 0
                 if (p.Length > 4 && int.TryParse(p[4], out int lv)) b.Level = Mathf.Clamp(lv, 1, MaxLevel);
+                if (p.Length > 5 && int.TryParse(p[5], out int rv)) b.Renovation = Mathf.Clamp(rv, 0, BranchRenovation.Levels);
+                // 예전에 조 와일드 네트워크에서 산 개보수 옮겨 오기
+                b.Renovation = Mathf.Max(b.Renovation, BranchRenovation.LegacyCount(b));
                 if (!b.Owned) continue;
                 owned++;
                 string stock = ModHelper.GetModData(MapExtensionMod.ModId, StockKey(b));
@@ -446,7 +480,7 @@ namespace MapExtension
             }
         }
 
-        private static void Notify(string text)
+        internal static void Notify(string text)
         {
             try { StoreUIManager.Instance.Notify(text); } catch { Debug.Log("[MapExtension] " + text); }
         }
@@ -602,7 +636,7 @@ namespace MapExtension
         // 예전엔 본점 매력도를 썼음. 지금은 분점마다 따로 (처음 0 → 최저 배율 0.6)
         internal static float AttractivenessMult(BranchSite b, out int value)
         {
-            value = b != null ? b.Attractiveness + BranchRenovation.Bonus(b) : 0; // 기본 0 + 와일드 네트워크 분점 개보수
+            value = b != null ? b.Attractiveness + BranchRenovation.Bonus(b) : 0; // 기본 0 + 분점 개보수
             return Mathf.Clamp(value / 400f, 0.6f, 1.8f);
         }
 
