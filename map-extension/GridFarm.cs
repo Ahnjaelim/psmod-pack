@@ -925,7 +925,7 @@ namespace MapExtension
 
         private (GameItem, GameInventory) Box(int i, string title)
         {
-            if (boxes.TryGetValue(i, out var b) && b.box != null) return b;
+            if (boxes.TryGetValue(i, out var b) && b.box != null && Branches.WindowAlive(b.box.contentWindow)) return b; // 0.44.23: 씬이 바뀌어 지워졌으면 새로
             (PixelWindow win, GameInventory inv) = DirectoryUtils.CreateInventoryWindow(8, 8);
             try { win.SetTitle(title); } catch { }
             GameItem box = ItemDirectory.CreateEmptyItem("vme_search_box").SetContentWindow(win).SetSpriteAndShape("Items/items_container", "evidence_box");

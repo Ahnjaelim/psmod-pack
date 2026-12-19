@@ -178,6 +178,7 @@ namespace MapExtension
         // ---- 가상 재고 ----
         internal static GameInventory Stock(BranchSite b)
         {
+            DropIfDead(b);
             if (b.StockInv != null) return b.StockInv;
             (PixelWindow win, GameInventory inv) = DirectoryUtils.CreateInventoryWindow(StockW, StockH);
             try { win.SetTitle(b.Name + " 재고"); } catch { }
@@ -187,6 +188,27 @@ namespace MapExtension
             b.StockBox = box;
             b.StockInv = inv;
             return inv;
+        }
+
+        // 0.44.23: 메인 메뉴로 나갔다가 다시 불러오면 씬이 바뀌어 재고 창의 유니티 오브젝트가 지워진다.
+        // 정적 참조만 남아 있으면 창이 안 열리고 아침 판매도 NRE가 난다 → 죽었으면 버리고 새로 만든다.
+        internal static bool WindowAlive(PixelWindow w)
+        {
+            try
+            {
+                TreeNodeRender h = w?.handler;
+                return h != null && h.gameObject != null;
+            }
+            catch { return false; }
+        }
+
+        private static void DropIfDead(BranchSite b)
+        {
+            if (b.StockInv == null) return;
+            if (WindowAlive(b.StockBox?.contentWindow)) return;
+            Debug.Log("[MapExtension] " + b.Key + " stock window was destroyed (scene change), rebuilding");
+            b.StockInv = null;
+            b.StockBox = null;
         }
 
         internal static int StockCount(BranchSite b)
@@ -470,6 +492,7 @@ namespace MapExtension
 
         private static void ResetStock(BranchSite b)
         {
+            DropIfDead(b);
             if (b.StockInv == null) return;
             try
             {

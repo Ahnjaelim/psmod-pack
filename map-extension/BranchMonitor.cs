@@ -1016,7 +1016,7 @@ namespace MapExtension
             status.text = "레벨업은 누적 매출(경험치)이 차면 · 개보수는 언제든 (표 안 버튼을 두 번 눌러 확인)";
             // 0.44.13: 레벨업 · 개보수 버튼은 도구 줄 대신 표의 해당 행 끝 칸에
             float[] cols = { 0f, 0.11f, 0.27f, 0.41f, 0.6f, 0.78f, 1f };
-            HeaderRow(cols, new[] { "레벨", ">판매가 배율", ">손님 예산", ">필요 경험치", ">레벨업 비용", "" });
+            string[] heads = { "레벨", ">판매가 배율", ">손님 예산", ">필요 경험치", ">레벨업 비용", "" };
             void RowButton(RectTransform r, string label, Action click)
                 => Win98Button.Create(r, label, bodyFont, baseSize * 0.5f, cols[5] + 0.02f, 0.06f, cols[6], 0.94f, click);
             Color dim = new Color(Ink.r, Ink.g, Ink.b, 0.55f);
@@ -1024,17 +1024,9 @@ namespace MapExtension
             {
                 if (b == null) { RectTransform t = Row(-1); Cell(t, 0f, 1f, "<b>" + site.Name + "</b>", Red); }
 
-                // 지금 상태
-                RectTransform r0 = Row(-1);
-                if (site.Level < Branches.MaxLevel)
-                {
-                    long need = Branches.XpNeeded(site);
-                    int pct = need > 0 ? Mathf.Clamp(Mathf.FloorToInt(site.Earned * 100f / need), 0, 100) : 100;
-                    bool can = Branches.CanUpgrade(site);
-                    Cell(r0, 0f, 1f, "레벨 " + site.Level + " / " + Branches.MaxLevel + " · 경험치 " + N(site.Earned) + " / " + N(need) + " ₵ (" + pct + "%)"
-                                     + (can ? " · 레벨업 가능" : ""), can ? Green : Ink);
-                }
-                else Cell(r0, 0f, 1f, "레벨 " + Branches.MaxLevel + " / " + Branches.MaxLevel + " · 최대 레벨", Green);
+                // 0.44.22: 지금 상태(경험치 막대)가 위, 표 머리가 아래. 분점 하나를 볼 땐 상태를 고정 머리 칸에 둔다
+                XpSummary(b != null ? header : Row(-1), site);
+                HeaderRow(cols, heads, Row(-1));
 
                 // 레벨별 표 (지금 레벨 굵게, 지난 레벨 흐리게)
                 for (int lv = 1; lv <= Branches.MaxLevel; lv++)
@@ -1075,6 +1067,27 @@ namespace MapExtension
                     }
                 }
             }
+        }
+
+        // 레벨 + 경험치 막대 + 숫자 한 줄
+        private static void XpSummary(RectTransform row, BranchSite site)
+        {
+            bool max = site.Level >= Branches.MaxLevel;
+            long need = max ? 0 : Branches.XpNeeded(site);
+            float f = max ? 1f : need > 0 ? Mathf.Clamp01(site.Earned / (float)need) : 1f;
+            bool can = !max && Branches.CanUpgrade(site);
+            Cell(row, 0f, 0.15f, "<b>레벨 " + site.Level + " / " + Branches.MaxLevel + "</b>", Ink);
+            RectTransform bar = Box(row, "XpBar", 0.15f, 0.28f, 0.6f, 0.72f);
+            var bg = bar.gameObject.AddComponent<Image>();
+            bg.color = new Color(Ink.r, Ink.g, Ink.b, 0.15f);
+            bg.raycastTarget = false;
+            RectTransform fill = Box(bar, "Fill", 0f, 0f, f, 1f);
+            var fi = fill.gameObject.AddComponent<Image>();
+            fi.color = max || can ? Green : new Color(Red.r, Red.g, Red.b, 0.8f);
+            fi.raycastTarget = false;
+            string txt = max ? "최대 레벨"
+                : N(site.Earned) + " / " + N(need) + " ₵ (" + Mathf.FloorToInt(f * 100f) + "%)" + (can ? " · 레벨업 가능" : "");
+            TextMeshProUGUI t = Cell(row, 0.62f, 1f, txt, max || can ? Green : Ink);
         }
 
         // 개보수: 레벨업과 같이 두 번 눌러 산다

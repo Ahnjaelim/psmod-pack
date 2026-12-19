@@ -315,6 +315,8 @@ namespace MapExtension
 
         private GameInventory FloorStash()
         {
+            // 0.44.23: 메인 메뉴 → 다시 불러오기로 씬이 바뀌면 창이 지워진다 → 새로 만든다
+            if (floorStash != null && !Branches.WindowAlive(floorStashWindow)) { floorStash = null; floorStashWindow = null; }
             if (floorStash == null)
             {
                 (PixelWindow win, GameInventory inv) = DirectoryUtils.CreateInventoryWindow(30, 20, false);
